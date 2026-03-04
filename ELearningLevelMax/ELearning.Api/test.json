@@ -1,0 +1,53 @@
+{
+  "Curriculum": [
+    {
+      "SectionTitle": "Section 1: Watch before you start",
+      "Lessons": [
+        {
+          "Title": "1. Important to know - Mindset of the course",
+          "ContentType": "Video",
+          "VideoUrl": "https://res.cloudinary.com/demo/video/upload/v1/course/intro.mp4",
+          "VideoDuration": 360,
+          "IsPreview": true,
+          "TextContent": null,
+          "Resources": [
+            {
+              "FileName": "Mindset_Guide.pdf",
+              "FileUrl": "https://res.cloudinary.com/demo/image/upload/v1/course/docs/guide.pdf",
+              "FileType": "pdf"
+            }
+          ]
+        },
+        {
+          "Title": "2. Important to know - Bugs and Q&A",
+          "ContentType": "Video",
+          "VideoUrl": "https://res.cloudinary.com/demo/video/upload/v1/course/qa.mp4",
+          "VideoDuration": 300,
+          "IsPreview": false,
+          "TextContent": null,
+          "Resources": []
+        }
+      ]
+    },
+    {
+      "SectionTitle": "Section 2: Crash Course",
+      "Lessons": [
+        {
+          "Title": "4. Important to know - Crash Course",
+          "ContentType": "Text",
+          "VideoUrl": null,
+          "VideoDuration": 0,
+          "IsPreview": false,
+          "TextContent": "Chào mừng bạn đến với chương học cấp tốc. Hãy đọc kỹ các tài liệu bên dưới trước khi bắt đầu.",
+          "Resources": [
+            {
+              "FileName": "Source_Code_Final.zip",
+              "FileUrl": "https://res.cloudinary.com/demo/raw/upload/v1/course/codes/project.zip",
+              "FileType": "zip"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+// ...existing code...
+using ELearning.Application.DTOs;
+using ELearning.Application.Features.Auth.Commands.GoogleLogin;
+using ELearning.Application.Features.Auth.Commands.Login;
+using ELearning.Application.Features.Auth.Commands.Logout;
+using ELearning.Application.Features.Auth.Commands.RefreshAccessToken;
+using ELearning.Application.Features.Auth.Commands.Register;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ELearning.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public AuthController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpPost("Login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            var result = await _mediator.Send(new LoginCommand(request.Username, request.Password));
+
+            Response.Cookies.Append("refreshToken", result.RefreshToken, new CookieOptions
+            {
+                HttpOnly = true,
+                Expires = result.RefreshTokenExpiresAt,
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+            });
+
+            return Ok(new
+            {
+                message = "Đăng nhập thành công",
+                accessToken = result.AccessToken,
+            });
+        }
+
+        [HttpPost("Register")]
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+        {
+            var result = await _mediator.Send(
+                new RegisterCommand(
+                    request.Username,
+                    request.Email,
+                    request.FirstName,
+                    request.LastName,
+                    request.Password));
+
+            return Ok(result);
+
+        }
+
+        [HttpPost("Logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var refreshToken = Request.Cookies["refreshToken"];
+            if (string.IsNullOrEmpty(refreshToken))
+                return BadRequest("Không tìm thấy refresh token");
+
+            await _mediator.Send(new LogoutCommand(refreshToken));
+            Response.Cookies.Delete("refreshToken");
+
+            return Ok(new { message = "Đăng xuất thành công" });
+        }
+
+        [HttpPost("google-login")]
+        public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
+        {
+            var result = await _mediator.Send(new GoogleLoginCommand(request.IdToken));
+
+            Response.Cookies.Append("refreshToken", result.RefreshToken, new CookieOptions
+            {
+                HttpOnly = true,
+                Expires = result.RefreshTokenExpiresAt,
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+            });
+
+            return Ok(new
+            {
+                message = "Đăng nhập thành công",
+                accessToken = result.AccessToken,
+            });
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh()
+        {
+            var refreshToken = Request.Cookies["refreshToken"];
+            if (string.IsNullOrEmpty(refreshToken))
+                return BadRequest("Không tìm thấy refresh token");
+
+            var accessToken = await _mediator.Send(new RefreshAccessTokenCommand(refreshToken));
+            return Ok(accessToken);
+        }
+    }
+}
+// ...existing code...

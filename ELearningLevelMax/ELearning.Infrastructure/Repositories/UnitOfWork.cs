@@ -1,0 +1,79 @@
+using System.Collections.Concurrent;
+using ELearning.Application.IRepositories;
+using ELearning.Infrastructure.Context;
+using Microsoft.EntityFrameworkCore.Storage;
+
+namespace ELearning.Infrastructure.Repositories;
+
+
+public class UnitOfWork : IUnitOfWork
+{
+    private readonly AppDbContext _context;
+    private IDbContextTransaction? _transaction;
+    private readonly ConcurrentDictionary<Type, object> _repositories = new(); //GIải thích: Sử dụng ConcurrentDictionary để lưu trữ các repository đã tạo, đảm bảo thread-safe khi truy cập từ nhiều luồng khác nhau.
+
+    public UnitOfWork(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public IGenericRepository<T> Repository<T>() where T : class
+    {
+        var type = typeof(T);
+        if (_repositories.TryGetValue(type, out var repo)) return (IGenericRepository<T>)repo;
+
+        var newRepo = new GenericRepository<T>(_context);
+        _repositories[type] = newRepo!;
+        return newRepo;
+    }
+
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
+
+    public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (_transaction != null) return; // already in a transaction
+        _transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+    }
+
+    public async Task CommitAsync(CancellationToken cancellationToken = default)
+    {
+        if (_transaction == null) return;
+        await _transaction.CommitAsync(cancellationToken);
+        await _transaction.DisposeAsync();
+        _transaction = null;
+    }
+
+    public async Task RollbackAsync(CancellationToken cancellationToken = default)
+    {
+        if (_transaction == null) return;
+        await _transaction.RollbackAsync(cancellationToken);
+        await _transaction.DisposeAsync();
+        _transaction = null;
+    }
+
+    public async Task ExecuteInTransactionAsync(Func<Task> operation, CancellationToken cancellationToken = default)
+    {
+        await BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await operation();
+            await CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            await RollbackAsync(cancellationToken);
+            throw;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_transaction != null)
+        {
+            await _transaction.DisposeAsync();
+            _transaction = null;
+        }
+        await _context.DisposeAsync();
+    }
+}

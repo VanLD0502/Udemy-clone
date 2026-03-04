@@ -1,0 +1,10 @@
+using ELearning.Application.Common.DTOs;
+using ELearning.Application.DTOs.Cart;
+using ELearning.Domain.Entities;
+
+namespace ELearning.Application.Interfaces;
+
+public interface ICartService
+{
+    public Task<List<CartItemResponse>> CalculateCartAsync(CartList cart);
+};

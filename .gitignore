@@ -1,0 +1,18 @@
+# --- Frontend (React/Node) ---
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.eslintcache
+
+# --- Backend (ASP.NET Core) ---
+backend/bin/
+backend/obj/
+backend/appsettings.Development.json
+backend/.vs/
+backend/out/
+
+# --- OS / IDE General ---
+.DS_Store
+Thumbs.db
+.vscode/
