@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualBasic;
 using ELearning.Application.Features.Courses.Commands.SubmitCourseDraft;
+using ELearning.Application.Features.Courses.Queries.GetCourses;
 
 namespace ELearning.Controllers;
 
@@ -38,4 +39,14 @@ public class CourseController : ControllerBase
         return BadRequest(result.Message);
     }
 
-}
+    [HttpGet("instructor")]
+    public async Task<IActionResult> GetInstructorCourses([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        var query = new GetCoursesQuery(page, pageSize);
+        var result = await _mediator.Send(query);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+};

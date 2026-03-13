@@ -32,9 +32,10 @@ import CourseDetailPage from "./pages/CourseDetailPage.tsx";
 import CourseDraft from "./components/CourseDraft/CourseDraft.tsx";
 import CourseDraftBasicInfo from "./components/CourseDraft/CourseDraftBasicInfo.tsx";
 import CourseDraftPricing from "./components/CourseDraft/CourseDraftPricing.tsx";
-import CourseDraftCurriculum from "./components/CourseDraft/CourseDraftCurriculum.tsx";
+import CourseDraftCurriculum from "./components/CourseDraft/Curriculum/CourseDraftCurriculum.tsx";
 import InstructorDashboard from "./components/Instructor/InstructorDashboard.tsx";
 import CreateCourseFlow from "./components/Course/CreateCourseFlow.tsx";
+import Forbidden from "./pages/Forbidden.tsx";
 const router = createBrowserRouter([
 	// --- PUBLIC ROUTES (Ai cũng vào được) ---
 	{ path: "/", element: <LandingPage /> },
@@ -43,28 +44,6 @@ const router = createBrowserRouter([
 	{ path: "/courses/", element: <Dashboard /> },
 	{ path: "/course/:courseSlug", element: <CourseDetailPage /> },
 	{
-		path: "/instructor/course/:id/manage",
-		element: <CourseDraft />, // Đây là Layout chứa Sidebar và <Outlet />
-		children: [
-			// Khi vào link manage, tự động nhảy vào basic-info
-			{ index: true, element: <Navigate to="basic-info" replace /> },
-
-			{ path: "basic-info", element: <CourseDraftBasicInfo /> },
-			{
-				path: "curriculum",
-				element: <CourseDraftCurriculum />,
-			},
-			{
-				path: "pricing",
-				element: <CourseDraftPricing />,
-			},
-			{
-				path: "publish",
-				element: <div className="p-8">Component Publish</div>,
-			},
-		],
-	},
-	{
 		path: "/instructor",
 		element: <InstructorDashboard />,
 	},
@@ -72,6 +51,7 @@ const router = createBrowserRouter([
 		path: "/instructor/course/create/:step",
 		element: <CreateCourseFlow />,
 	},
+
 	// --- PROTECTED ROUTES (Cần đăng nhập) ---
 	{
 		element: <ProtectedRoute />,
@@ -95,11 +75,36 @@ const router = createBrowserRouter([
 			{ path: "exams/:examId/details", element: <ExamDetailPage /> },
 			{ path: "exams/:examId/prepare", element: <ExamDoInfoPage /> },
 			{ path: "exams/:examId/do", element: <ExamDoPage /> },
+			{
+				path: "/instructor/course/:courseId/manage",
+				element: <CourseDraft />, // Đây là Layout chứa Sidebar và <Outlet />
+				children: [
+					// Khi vào link manage, tự động nhảy vào basic-info
+					{
+						index: true,
+						element: <Navigate to="basic-info" replace />,
+					},
+
+					{ path: "basic-info", element: <CourseDraftBasicInfo /> },
+					{
+						path: "curriculum",
+						element: <CourseDraftCurriculum />,
+					},
+					{
+						path: "pricing",
+						element: <CourseDraftPricing />,
+					},
+					{
+						path: "publish",
+						element: <div className="p-8">Component Publish</div>,
+					},
+				],
+			},
 		],
 	},
 
 	// 404
-	{ path: "*", element: <NotFound /> },
+	{ path: "*", element: <Forbidden /> },
 ]);
 
 // ...existing code...
@@ -107,21 +112,27 @@ const router = createBrowserRouter([
 const queryClient = new QueryClient();
 
 function App() {
+	const [isInitializing, setIsInitializing] = useState(true); // Thêm state này
+	const { fetchMe, clearState, setAccessToken } = useAuthStore();
+
 	useEffect(() => {
 		const initializeApp = async () => {
 			try {
-				// const accessToken = await authService.refresh();
-				const { setAccessToken, fetchMe } = useAuthStore.getState();
-				// setAccessToken(accessToken);
+				const accessToken = await authService.refresh();
+				setAccessToken(accessToken);
 				await fetchMe();
 			} catch {
-				useAuthStore.getState().clearState();
+				clearState();
 			} finally {
+				setIsInitializing(false);
 			}
 		};
-
 		initializeApp();
 	}, []);
+
+	if (isInitializing) {
+		return <div>Loading</div>;
+	}
 
 	return (
 		<GoogleOAuthProvider clientId="...">

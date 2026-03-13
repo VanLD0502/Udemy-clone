@@ -43,7 +43,7 @@ public class UpdateCourseCurriculumHandler : IRequestHandler<UpdateCourseCurricu
                 : JsonSerializer.Deserialize<CourseDto>(draft.ContentJson, _jsonOptions) ?? new CourseDto();
 
             Console.WriteLine($"Received {request.Sections.Count} sections");
-            courseDto.Curriculum = request.Sections;
+            // courseDto.Curriculum =  request.Sections;
 
             draft.ContentJson = JsonSerializer.Serialize(courseDto, _jsonOptions);
             draft.UpdatedAt = DateTime.UtcNow;

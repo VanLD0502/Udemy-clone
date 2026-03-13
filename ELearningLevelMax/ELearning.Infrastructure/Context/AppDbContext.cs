@@ -15,12 +15,15 @@ namespace ELearning.Infrastructure.Context
         public DbSet<CourseDraft> CourseDrafts { get; set; }
         public DbSet<Course> Courses { get; set; }
         public DbSet<Media> Medias { get; set; }
-        public DbSet<CourseVideo> Videos { get; set; }
+        public DbSet<Asset> Assets { get; set; }
         public DbSet<PriceTier> PriceTiers { get; set; }
         public DbSet<CurrencyConfig> CurrencyConfigs { get; set; }
         public DbSet<Coupon> Coupons { get; set; }
         public DbSet<CourseReview> CourseReviews { get; set; }
         public DbSet<ReviewError> ReviewErrors { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<CourseSection> Sections { get; set; }
+        public DbSet<Lesson> Lessons { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
@@ -75,6 +78,9 @@ namespace ELearning.Infrastructure.Context
             builder.Entity<CurrencyConfig>()
                 .Property(c => c.ExchangeRate)
                 .HasPrecision(18, 4);
+
+
+
         }
     }
 }

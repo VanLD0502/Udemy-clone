@@ -8,9 +8,9 @@ public class Course : BaseEntity
     public string? Title { get; set; } = null!;
     public string? Slug { get; set; } = null!;
     public string? Description { get; set; } = null!;
-    public string? ThumbnailUrl { get; set; } = null!;
-    public string? ThumbnailPublicId { get; set; } = null!;
+    public string? ThumbnailKey { get; set; }
     public int? CategoryId { get; set; }
+    public int? SubCategoryId { get; set; }
     public CourseLevel? Level { get; set; }
     public int? PriceTierId { get; set; }
     public decimal? DiscountPrice { get; set; }
@@ -19,7 +19,8 @@ public class Course : BaseEntity
     public string? WhatYouWillLearn { get; set; }
     public CourseStatus? Status { get; set; }
 
+    public string Curriculum { get; set; } = "{}";
+
     //Khóa ngoại
     public virtual PriceTier? PriceTier { get; set; }
-    public virtual ICollection<CourseSection> Sections { get; set; } = new List<CourseSection>();
 }

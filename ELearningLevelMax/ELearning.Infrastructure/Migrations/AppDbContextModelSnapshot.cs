@@ -146,6 +146,63 @@ namespace ELearning.Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("ELearning.Domain.Entities.Asset", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AssetType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Class")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentSummary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.PrimitiveCollection<string>("ProcessingErrors")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("TimeEstimation")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Assets");
+                });
+
             modelBuilder.Entity("ELearning.Domain.Entities.AttemptExam", b =>
                 {
                     b.Property<Guid>("Id")
@@ -211,6 +268,40 @@ namespace ELearning.Infrastructure.Migrations
                     b.ToTable("AuthTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ELearning.Domain.Entities.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ParentCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentCategoryId");
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("ELearning.Domain.Entities.Course", b =>
                 {
                     b.Property<Guid>("Id")
@@ -222,6 +313,10 @@ namespace ELearning.Infrastructure.Migrations
 
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Curriculum")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
@@ -252,10 +347,10 @@ namespace ELearning.Infrastructure.Migrations
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("ThumbnailPublicId")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("SubCategoryId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("ThumbnailUrl")
+                    b.Property<string>("ThumbnailKey")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
@@ -351,9 +446,6 @@ namespace ELearning.Infrastructure.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("OrderIndex")
-                        .HasColumnType("int");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -365,42 +457,7 @@ namespace ELearning.Infrastructure.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("CourseSection");
-                });
-
-            modelBuilder.Entity("ELearning.Domain.Entities.CourseVideo", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("HslMasterUrl")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("S3Key")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Videos");
+                    b.ToTable("Sections");
                 });
 
             modelBuilder.Entity("ELearning.Domain.Entities.Exam", b =>
@@ -502,7 +559,7 @@ namespace ELearning.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("CourseSectionId")
+                    b.Property<Guid>("CourseId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("CreatedAt")
@@ -510,15 +567,6 @@ namespace ELearning.Infrastructure.Migrations
 
                     b.Property<bool>("IsPreview")
                         .HasColumnType("bit");
-
-                    b.Property<Guid>("MediaId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("OrderIndex")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SectionId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -529,9 +577,9 @@ namespace ELearning.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CourseSectionId");
+                    b.HasIndex("CourseId");
 
-                    b.ToTable("Lesson");
+                    b.ToTable("Lessons");
                 });
 
             modelBuilder.Entity("ELearning.Domain.Entities.PriceTier", b =>
@@ -818,6 +866,15 @@ namespace ELearning.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ELearning.Domain.Entities.Category", b =>
+                {
+                    b.HasOne("ELearning.Domain.Entities.Category", "ParentCategory")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("ParentCategoryId");
+
+                    b.Navigation("ParentCategory");
+                });
+
             modelBuilder.Entity("ELearning.Domain.Entities.Course", b =>
                 {
                     b.HasOne("ELearning.Domain.Entities.PriceTier", "PriceTier")
@@ -841,7 +898,7 @@ namespace ELearning.Infrastructure.Migrations
             modelBuilder.Entity("ELearning.Domain.Entities.CourseSection", b =>
                 {
                     b.HasOne("ELearning.Domain.Entities.Course", "Course")
-                        .WithMany("Sections")
+                        .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -881,9 +938,13 @@ namespace ELearning.Infrastructure.Migrations
 
             modelBuilder.Entity("ELearning.Domain.Entities.Lesson", b =>
                 {
-                    b.HasOne("ELearning.Domain.Entities.CourseSection", null)
-                        .WithMany("Lessons")
-                        .HasForeignKey("CourseSectionId");
+                    b.HasOne("ELearning.Domain.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("ELearning.Domain.Entities.ReviewError", b =>
@@ -948,19 +1009,14 @@ namespace ELearning.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ELearning.Domain.Entities.Course", b =>
+            modelBuilder.Entity("ELearning.Domain.Entities.Category", b =>
                 {
-                    b.Navigation("Sections");
+                    b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("ELearning.Domain.Entities.CourseReview", b =>
                 {
                     b.Navigation("Errors");
-                });
-
-            modelBuilder.Entity("ELearning.Domain.Entities.CourseSection", b =>
-                {
-                    b.Navigation("Lessons");
                 });
 #pragma warning restore 612, 618
         }

@@ -44,7 +44,7 @@ namespace ELearning.Application.Features.Courses.PublishCourseHandler
             if (basicInfo == null || curriculum == null || pricing == null) return;
 
             var course = basicInfo.Adapt<Course>();
-            course.Sections = curriculum.Adapt<List<CourseSection>>();
+            // course.Sections = curriculum.Adapt<List<CourseSection>>();
             course = pricing.Adapt(course);
             _unitOfWork.Repository<Course>().Add(course);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

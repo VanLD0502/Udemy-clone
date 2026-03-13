@@ -2,11 +2,15 @@ import React, { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import CreateCourseStepTitle from "./CreateCourseStepTitle";
 import CreateCourseStepCategory from "./CreateCourseStepCategory";
+import { useCategoryStore } from "@/stores/useCategoryStore";
 
 const CreateCourseFlow = () => {
 	const { step } = useParams();
 	const navigate = useNavigate();
+	const [isLoading, setIsLoading] = React.useState(true);
 	const stepNumber = parseInt(step || "1");
+
+	const { getCategories } = useCategoryStore();
 
 	useEffect(() => {
 		// Nếu step không phải là 1 hoặc 2, quay lại step 1
@@ -15,6 +19,10 @@ const CreateCourseFlow = () => {
 		}
 	}, [stepNumber, navigate]);
 
+	useEffect(() => {
+		getCategories().then(() => setIsLoading(false));
+	}, []);
+
 	// Render component tương ứng dựa trên step
 	switch (stepNumber) {
 		case 1:
@@ -22,7 +30,7 @@ const CreateCourseFlow = () => {
 		case 2:
 			return <CreateCourseStepCategory />;
 		default:
-			return null; // Hoặc một cái Loading
+			return null;
 	}
 };
 

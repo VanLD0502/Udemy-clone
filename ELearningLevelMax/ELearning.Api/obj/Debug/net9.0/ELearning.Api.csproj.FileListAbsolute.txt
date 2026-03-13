@@ -408,3 +408,9 @@ D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\obj\Debug\net9.0\staticweb
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\obj\Debug\net9.0\ELearnin.181007F0.Up2Date
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\obj\Debug\net9.0\ELearning.Api.genruntimeconfig.cache
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\obj\Debug\net9.0\ref\ELearning.Api.dll
+D:\AMyProjectWeb\YaYa\ElearningLevelMax\ELearning.Api\obj\Debug\net9.0\ELearning.Api.sourcelink.json
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\bin\Debug\net9.0\SixLabors.ImageSharp.dll
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\bin\Debug\net9.0\ELearning.Contracts.dll
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\bin\Debug\net9.0\ELearning.Contracts.pdb
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\bin\Debug\net9.0\BouncyCastle.Cryptography.dll
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Api\bin\Debug\net9.0\MimeKit.dll

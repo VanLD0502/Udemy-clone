@@ -1,8 +1,25 @@
 
 using Backend.Configurations;
+using ELearning.Infrastructure.Context;
 
 var builder = WebApplication.CreateBuilder(args).ConfigureBuilder();
 var app = builder.Build().ConfigureApp();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<AppDbContext>();
+        // Gọi hàm seed ở đây - Đảm bảo hàm này là async hoặc dùng .GetAwaiter().GetResult()
+        await DbInitializer.SeedCategoriesAsync(context);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Có biến khi nạp dữ liệu mẫu bác ơi!");
+    }
+}
 
 app.Run();
 

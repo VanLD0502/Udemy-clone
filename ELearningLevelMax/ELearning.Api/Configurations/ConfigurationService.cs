@@ -58,7 +58,7 @@ public static class ConfigurationService
             options.AddDefaultPolicy(
                 policy =>
                 {
-                    policy.WithOrigins("http://127.0.0.1:5500", "http://localhost:5500", "http://localhost:3000")
+                    policy.WithOrigins("http://127.0.0.1:5173", "http://localhost:5173", "http://localhost:3000")
                           .AllowAnyHeader()
                           .AllowAnyMethod()
                           .AllowCredentials();

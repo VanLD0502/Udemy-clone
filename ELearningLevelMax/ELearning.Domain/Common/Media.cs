@@ -6,7 +6,7 @@ public enum MediaType
     File,
     Image
 }
-
+ 
 public class Media : BaseEntity
 {
     public string OwnerId { get; set; } = null!;
@@ -15,5 +15,5 @@ public class Media : BaseEntity
 
     public string ContentType { get; set; } = null!;
     public long FileSize { get; set; }
-    public int? Duration { get; set; } // Chỉ áp dụng cho Video
+    public int? Duration { get; set; }
 }

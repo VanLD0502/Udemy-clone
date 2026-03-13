@@ -2,7 +2,7 @@ namespace ELearning.Application.DTOs
 {
     public class SectionDto
     {
-        public string Title { get; set; } = null!;
-        public List<LessonDto> Lessons { get; set; } = new();
+        public Guid Id { get; set; }
+        public string Title { get; set; } = string.Empty;
     }
 }

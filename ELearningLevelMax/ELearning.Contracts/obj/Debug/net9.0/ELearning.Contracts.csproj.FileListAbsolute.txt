@@ -20,3 +20,4 @@ D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Contracts\obj\Debug\net9.0\ELe
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Contracts\obj\Debug\net9.0\refint\ELearning.Contracts.dll
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Contracts\obj\Debug\net9.0\ELearning.Contracts.pdb
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Contracts\obj\Debug\net9.0\ref\ELearning.Contracts.dll
+D:\AMyProjectWeb\YaYa\ElearningLevelMax\ELearning.Contracts\obj\Debug\net9.0\ELearning.Contracts.sourcelink.json

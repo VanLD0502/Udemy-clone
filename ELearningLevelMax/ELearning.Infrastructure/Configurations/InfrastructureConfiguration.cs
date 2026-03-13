@@ -4,14 +4,17 @@ using CloudinaryDotNet;
 using ELearning.Application.Common.Settings;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
+using ELearning.Application.Messaging;
 using ELearning.Common.Settings;
 using ELearning.Domain.Entities;
 using ELearning.Infrastructure.Context;
 using ELearning.Infrastructure.Filters;
+using ELearning.Infrastructure.Messaging;
 using ELearning.Infrastructure.Repositories;
 using ELearning.Infrastructure.Services;
 using ELearning.Services;
 using Mapster;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -25,71 +28,6 @@ namespace ELearning.Infrastructure.Configurations;
 
 public static class InfrastructureConfiguration
 {
-    private static async Task ConfigureMinioCors(IAmazonS3 s3Client, string bucketName)
-    {
-        try
-        {
-            await s3Client.PutCORSConfigurationAsync(new PutCORSConfigurationRequest
-            {
-                BucketName = bucketName,
-                Configuration = new CORSConfiguration
-                {
-                    Rules = new List<CORSRule>
-                {
-                    new CORSRule
-                    {
-                        AllowedHeaders = new List<string> { "*" },
-                        AllowedMethods = new List<string> { "GET", "HEAD" },
-                        AllowedOrigins = new List<string> { "*" },
-                        ExposeHeaders = new List<string> {
-                            "ETag",
-                            "Content-Length",
-                            "Content-Range",
-                            "Access-Control-Allow-Origin" // Thêm cái này
-                        },
-                        MaxAgeSeconds = 3000
-                    }
-                }
-                }
-            });
-        }
-        catch { /* Log lỗi nếu bucket chưa tồn tại */ }
-    }
-
-    private static async Task MakeBucketPublic(IAmazonS3 s3Client, string bucketName)
-    {
-        // Chính sách cho phép bất kỳ ai cũng có thể đọc file (GetObject)
-        string policy = $@"{{
-    ""Version"": ""2012-10-17"",
-    ""Statement"": [
-        {{
-            ""Effect"": ""Allow"",
-            ""Principal"": ""*"",
-            ""Action"": [
-                ""s3:GetBucketLocation"",
-                ""s3:ListBucket""
-            ],
-            ""Resource"": [""arn:aws:s3:::{bucketName}""]
-        }},
-        {{
-            ""Effect"": ""Allow"",
-            ""Principal"": ""*"",
-            ""Action"": [""s3:GetObject""],
-            ""Resource"": [""arn:aws:s3:::{bucketName}/*""]
-        }}
-    ]
-}}";
-
-        try
-        {
-            await s3Client.PutBucketPolicyAsync(bucketName, policy);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Không thể set Public: {ex.Message}");
-        }
-    }
-
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
@@ -105,16 +43,10 @@ public static class InfrastructureConfiguration
             };
 
             var client = new AmazonS3Client(
-                "minioadmin",       // access key
-                "minioadmin",       // secret key
+                "admin",       // access key
+                "password123",       // secret key
                 config
             );
-
-            string realBucketName = "elearning-videos";
-
-            Task.Run(async () => await ConfigureMinioCors(client, realBucketName)).Wait();
-            Task.Run(async () => await MakeBucketPublic(client, realBucketName)).Wait();
-
             return client;
         });
 
@@ -176,7 +108,7 @@ public static class InfrastructureConfiguration
         services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IStorageService, S3StorageService>();
-        services.AddScoped<IMessagePublisher, RabbitMqMessagePublisher>();
+        services.AddScoped<MessagePublisher>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IVideoService, VideoService>();
@@ -184,7 +116,15 @@ public static class InfrastructureConfiguration
         services.AddScoped<ICacheService, RedisCacheService>();
         services.AddScoped<ICouponService, CouponService>();
         services.AddScoped<ICartService, CartService>();
+        services.AddScoped<ICoursePermissionService, CoursePermissionService>();
+        var config = TypeAdapterConfig.GlobalSettings;
+        // Quét assembly chứa MappingRegister (ELearning.Application)
+        config.Scan(typeof(ELearning.Application.Mapping.MappingRegister).Assembly);
+        services.AddSingleton(config);
+        services.AddScoped<IMapper, ServiceMapper>();
 
+        services.AddSingleton<RabbitMQConnection>();
+        // Hoặc nếu bạn dùng Interface;
 
 
         services.AddMapster();

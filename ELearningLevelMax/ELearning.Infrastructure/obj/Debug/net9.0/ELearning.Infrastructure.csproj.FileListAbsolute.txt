@@ -36,3 +36,6 @@ D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Infrastructure\obj\Debug\net9.
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Infrastructure\obj\Debug\net9.0\ELearnin.B2E2C4DE.Up2Date
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Infrastructure\obj\Debug\net9.0\ELearning.Infrastructure.genruntimeconfig.cache
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Infrastructure\obj\Debug\net9.0\ref\ELearning.Infrastructure.dll
+D:\AMyProjectWeb\YaYa\ElearningLevelMax\ELearning.Infrastructure\obj\Debug\net9.0\ELearning.Infrastructure.sourcelink.json
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Infrastructure\bin\Debug\net9.0\ELearning.Contracts.dll
+D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Infrastructure\bin\Debug\net9.0\ELearning.Contracts.pdb

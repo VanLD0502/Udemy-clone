@@ -111,7 +111,7 @@ public class CartService : ICartService
                 CourseId = item.CourseId,
                 Title = course?.Title ?? "",
                 Price = price,
-                Thumbnail = course?.ThumbnailUrl ?? "",
+                Thumbnail = course?.ThumbnailKey ?? "",
                 Discount = discount,
                 CouponCode = couponCode ?? "",
                 IsCouponValid = isValid,

@@ -91,17 +91,17 @@ public class CourseService : ICourseService
 
         CourseBasicInfoDto basicInfo = Mapster.TypeAdapter.Adapt<CourseBasicInfoRequest, CourseBasicInfoDto>(dto);
 
-        if (dto.Thumbnail != null)
-        {
-            // Upload thumbnail to Cloudinary
-            var uploadResult = await _cloudinaryService.UploadTmpImageAsync(dto.Thumbnail, "course-thumbnails");
-            basicInfo.ThumbnailUrl = uploadResult.SecureUrl.ToString();
-            basicInfo.ThumbnailPublicId = uploadResult.PublicId;
-        }
-        else
-        {
-            Console.WriteLine("No thumbnail provided.");
-        }
+        // if (dto.Thumbnail != null)
+        // {
+        //     // Upload thumbnail to Cloudinary
+        //     var uploadResult = await _cloudinaryService.UploadTmpImageAsync(dto.Thumbnail, "course-thumbnails");
+        //     basicInfo.ThumbnailUrl = uploadResult.SecureUrl.ToString();
+        //     basicInfo.ThumbnailPublicId = uploadResult.PublicId;
+        // }
+        // else
+        // {
+        //     Console.WriteLine("No thumbnail provided.");
+        // }
 
         courseDto.BasicInfo = basicInfo;
 
@@ -148,7 +148,7 @@ public class CourseService : ICourseService
             ? new CourseDto()
             : JsonSerializer.Deserialize<CourseDto>(draft.ContentJson, _jsonOptions) ?? new CourseDto();
 
-        courseDto.Curriculum = sections;
+        // courseDto.Curriculum = sections;
 
         draft.ContentJson = JsonSerializer.Serialize(courseDto, _jsonOptions);
         draft.UpdatedAt = DateTime.UtcNow;

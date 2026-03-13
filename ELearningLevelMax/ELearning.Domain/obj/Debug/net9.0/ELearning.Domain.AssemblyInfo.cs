@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ELearning.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+83362689e920b8c4a3511ec9e15be50d2a7dd71c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5adc5ea0dd6690569edf56206eaac470858e39ef")]
 [assembly: System.Reflection.AssemblyProductAttribute("ELearning.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ELearning.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

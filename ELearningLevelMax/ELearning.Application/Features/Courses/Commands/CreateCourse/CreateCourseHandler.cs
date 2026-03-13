@@ -1,4 +1,6 @@
+using System.Text.Json;
 using ELearning.Application.Common;
+using ELearning.Application.Dtos;
 using ELearning.Application.DTOs;
 using ELearning.Application.Features.Courses.Commands.CreateCourse;
 using ELearning.Application.Interfaces;
@@ -25,17 +27,26 @@ public class CreateCourseHandler : IRequestHandler<CreateCourseCommand, Result<C
             var course = new Course
             {
                 InstructorId = _identityService.GetUserId(),
-                Title = "No name",
+                Title = request.Title,
+                CategoryId = request.CategoryId,
                 Status = CourseStatus.Draft
             };
             _unitOfWork.Repository<Course>().Add(course);
             await _unitOfWork.SaveChangesAsync();
 
+            var courseDto = new CourseDto
+            {
+                BasicInfo = new CourseBasicInfoDto()
+                {
+                    Title = course.Title,
+                    CategoryId = course.CategoryId
+                }
+            };
             var draft = new CourseDraft
             {
                 CourseId = course.Id,
                 InstructorId = _identityService.GetUserId(),
-                ContentJson = "{}"
+                ContentJson = JsonSerializer.Serialize(courseDto)
             };
             _unitOfWork.Repository<CourseDraft>().Add(draft);
             await _unitOfWork.SaveChangesAsync();

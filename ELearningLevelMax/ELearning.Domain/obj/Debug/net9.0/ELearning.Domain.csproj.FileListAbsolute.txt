@@ -22,3 +22,4 @@ D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Domain\obj\Debug\net9.0\ELearn
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Domain\obj\Debug\net9.0\refint\ELearning.Domain.dll
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Domain\obj\Debug\net9.0\ELearning.Domain.pdb
 D:\AMyProjectWeb\YaYa\ELearningLevelMax\ELearning.Domain\obj\Debug\net9.0\ref\ELearning.Domain.dll
+D:\AMyProjectWeb\YaYa\ElearningLevelMax\ELearning.Domain\obj\Debug\net9.0\ELearning.Domain.sourcelink.json

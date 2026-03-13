@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AuthState } from "../types/auth";
+import type { AuthState } from "@/types/store";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";

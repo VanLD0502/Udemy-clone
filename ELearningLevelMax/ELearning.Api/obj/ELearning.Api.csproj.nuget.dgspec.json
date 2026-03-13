@@ -161,6 +161,9 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
+              "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Contracts\\ELearning.Contracts.csproj": {
+                "projectPath": "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Contracts\\ELearning.Contracts.csproj"
+              },
               "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Domain\\ELearning.Domain.csproj": {
                 "projectPath": "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Domain\\ELearning.Domain.csproj"
               }
@@ -212,6 +215,71 @@
               "version": "[5.0.17, )"
             }
           },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.300/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Contracts\\ELearning.Contracts.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Contracts\\ELearning.Contracts.csproj",
+        "projectName": "ELearning.Contracts",
+        "projectPath": "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Contracts\\ELearning.Contracts.csproj",
+        "packagesPath": "C:\\Users\\Tường Vân\\.nuget\\packages\\",
+        "outputPath": "D:\\AMyProjectWeb\\YaYa\\ELearningLevelMax\\ELearning.Contracts\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\Tường Vân\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
           "imports": [
             "net461",
             "net462",
@@ -366,7 +434,7 @@
             },
             "AWSSDK.S3": {
               "target": "Package",
-              "version": "[4.0.18.6, )"
+              "version": "[4.0.18.7, )"
             },
             "Google.Apis.Auth": {
               "target": "Package",
@@ -410,6 +478,10 @@
               "target": "Package",
               "version": "[1.6.22, )"
             },
+            "MimeKit": {
+              "target": "Package",
+              "version": "[4.15.1, )"
+            },
             "Minio": {
               "target": "Package",
               "version": "[7.0.0, )"
@@ -417,6 +489,10 @@
             "RabbitMQ.Client": {
               "target": "Package",
               "version": "[7.2.0, )"
+            },
+            "SixLabors.ImageSharp": {
+              "target": "Package",
+              "version": "[3.1.12, )"
             },
             "StackExchange.Redis": {
               "target": "Package",

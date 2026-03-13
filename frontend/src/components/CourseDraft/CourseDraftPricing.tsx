@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import CreateCouponModal from "./CreateCouponModal";
 import CouponList from "./CouponList";
+import CourseDraftHeader from "./CourseDraftHeader";
 
 // --- LOGIC DATA ---
 interface PriceTier {
@@ -75,15 +76,19 @@ const CourseDraftPricing = () => {
 				<div className="flex flex-col max-w-[960px] w-full gap-8">
 					<div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 						{/* CỘT TRÁI: THIẾT LẬP */}
-						<div className="lg:col-span-8 flex flex-col gap-6">
-							<div className="flex flex-col gap-2 mb-2">
+						<div className="lg:col-span-12 flex flex-col gap-6">
+							{/* <div className="flex flex-col gap-2 mb-2">
 								<h1 className="text-3xl font-bold text-slate-900 dark:text-white">
 									Pricing & Promotions
 								</h1>
 								<p className="text-slate-500 dark:text-slate-400">
 									Thiết lập giá và các chương trình ưu đãi.
 								</p>
-							</div>
+							</div> */}
+							<CourseDraftHeader
+								title="Pricing & Promotions"
+								description="Thiết lập giá và các chương trình ưu đãi."
+							/>
 
 							<div className="bg-white dark:bg-[#1a222d] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-8 flex flex-col gap-8 transition-all">
 								{/* Lựa chọn loại khóa học */}
@@ -250,7 +255,7 @@ const CourseDraftPricing = () => {
 						</div>
 
 						{/* CỘT PHẢI: TÓM TẮT (SUMMARY) */}
-						<div className="lg:col-span-4 flex flex-col gap-6">
+						{/* <div className="lg:col-span-4 flex flex-col gap-6">
 							<div className="bg-white dark:bg-[#1a222d] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sticky top-24 shadow-sm">
 								<h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
 									<span className="material-symbols-outlined text-primary">
@@ -304,7 +309,7 @@ const CourseDraftPricing = () => {
 									</div>
 								</div>
 							</div>
-						</div>
+						</div> */}
 					</div>
 				</div>
 			</main>

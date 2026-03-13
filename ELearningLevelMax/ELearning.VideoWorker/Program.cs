@@ -1,6 +1,7 @@
 using Amazon.S3;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
+using ELearning.Application.Messaging;
 using ELearning.Infrastructure.Context;
 using ELearning.Infrastructure.Repositories;
 using ELearning.Infrastructure.Services;
@@ -23,15 +24,17 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
             };
 
             return new AmazonS3Client(
-                "minioadmin",       // access key
-                "minioadmin",       // secret key
+                "admin",       // access key
+                "password123",       // secret key
                 config
             );
         });
-builder.Services.AddHostedService<Worker>();
-builder.Services.AddScoped<IStorageService, S3StorageService>();
+builder.Services.AddHostedService<TranscodeVideoWorker>();
+builder.Services.AddTransient<IStorageService, S3StorageService>();
 // Đăng ký repository nếu bạn dùng generic repository kiểu unitOfWork.Repository<T>()
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddSingleton<RabbitMQConnection>();
+builder.Services.AddSingleton<RabbitMQConsumer>();
 var host = builder.Build();
 host.Run();

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace ELearning.Application.Features.Videos.Queries.GetAllVideos;
 
-public class GetVideoHandler : IRequestHandler<GetVideoQuery, (Guid, string, string)>
+public class GetVideoHandler : IRequestHandler<GetVideoQuery, (long, string, string)>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -13,15 +13,15 @@ public class GetVideoHandler : IRequestHandler<GetVideoQuery, (Guid, string, str
     {
         _unitOfWork = unitOfWork;
     }
-    public async Task<(Guid, string, string)> Handle(GetVideoQuery request, CancellationToken cancellationToken)
+    public async Task<(long, string, string)> Handle(GetVideoQuery request, CancellationToken cancellationToken)
     {
-        var video = await _unitOfWork.Repository<CourseVideo>().FirstOrDefaultAsync(v => true);
+        var video = await _unitOfWork.Repository<Asset>().FirstOrDefaultAsync(v => true);
 
         if (video == null)
         {
             throw new Exception("No videos found.");
         }
         Console.WriteLine($"Video found: {video.Title} (ID: {video.Id})");
-        return (video.Id, video.Title, video.S3Key);
+        return (video.Id, video.Title, video.Key);
     }
 }
