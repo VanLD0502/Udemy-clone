@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
+using System.Data;
 using ELearning.Application.IRepositories;
 using ELearning.Infrastructure.Context;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ELearning.Infrastructure.Repositories;
@@ -10,7 +12,10 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly AppDbContext _context;
     private IDbContextTransaction? _transaction;
-    private readonly ConcurrentDictionary<Type, object> _repositories = new(); //GIải thích: Sử dụng ConcurrentDictionary để lưu trữ các repository đã tạo, đảm bảo thread-safe khi truy cập từ nhiều luồng khác nhau.
+    private readonly ConcurrentDictionary<Type, object> _repositories = new();
+    private ICurriculumRepository? _curriculumRepository;
+
+    public ICurriculumRepository CurriculumRepository => _curriculumRepository ??= new CurriculumRepository(_context);
 
     public UnitOfWork(AppDbContext context)
     {
@@ -75,5 +80,10 @@ public class UnitOfWork : IUnitOfWork
             _transaction = null;
         }
         await _context.DisposeAsync();
+    }
+
+    public IDbConnection GetConnection()
+    {
+        return _context.Database.GetDbConnection();
     }
 }

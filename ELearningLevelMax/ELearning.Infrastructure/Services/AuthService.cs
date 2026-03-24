@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
 using ELearning.Domain.Entities;
 using ELearning.Infrastructure.Context;
@@ -28,17 +29,28 @@ public sealed class AuthService : IAuthService
         _configuration = configuration;
     }
 
-    public async Task<AuthTokenResult> LoginAsync(string username, string password, CancellationToken cancellationToken)
+    public async Task<Result<AppUser>> LoginAsync(string username, string password, CancellationToken cancellationToken)
     {
-        Console.WriteLine($"Attempting login for user: {username}");
-        var user = await _userManager.FindByNameAsync(username);
-        if (user is null || !await _userManager.CheckPasswordAsync(user, password))
-            throw new UnauthorizedAccessException("Tên tài khoản hoặc mật khẩu không đúng");
+        try
+        {
+            Console.WriteLine($"Attempting login for user: {username}");
+            var user = await _userManager.FindByNameAsync(username);
+            if (user is null || !await _userManager.CheckPasswordAsync(user, password))
+            {
+                return Result<AppUser>.Failure("Tên đăng nhập hoặc mật khẩu không đúng", StatusCode.Unauthorized);
+            }
 
-        return await IssueTokensAsync(user, cancellationToken);
+            return Result<AppUser>.Success(user);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Login error: {ex.Message}");
+            return Result<AppUser>.Failure("Đã xảy ra lỗi trong quá trình đăng nhập", StatusCode.InternalServerError);
+            throw;
+        }
     }
 
-    public async Task<RegisterResult> RegisterAsync(
+    public async Task<IdentityResult> RegisterAsync(
         string username,
         string email,
         string firstName,
@@ -46,29 +58,37 @@ public sealed class AuthService : IAuthService
         string password,
         CancellationToken cancellationToken)
     {
-        var isExists = await _userManager.Users.AnyAsync(
-            x => x.UserName == username || x.Email == email,
-            cancellationToken);
-
-        if (isExists)
-            throw new InvalidOperationException("Tên tài khoản đã tồn tại hoặc email đã được sử dụng");
-
-        var user = new AppUser
+        try
         {
-            UserName = username,
-            Email = email,
-            FirstName = firstName,
-            LastName = lastName
-        };
+            var isExists = await _userManager.Users.AnyAsync(
+                        x => x.UserName == username || x.Email == email,
+                        cancellationToken);
 
-        var result = await _userManager.CreateAsync(user, password);
-        if (!result.Succeeded)
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
+            if (isExists)
+                return IdentityResult.Failed(new IdentityError { Description = "Tên đăng nhập hoặc email đã tồn tại" });
 
-        return new RegisterResult("Đăng ký thành công", user.UserName ?? username);
+            var user = new AppUser
+            {
+                UserName = username,
+                Email = email,
+                FirstName = firstName,
+                LastName = lastName
+            };
+
+            IdentityResult result = await _userManager.CreateAsync(user, password);
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Registration error: {ex.Message}");
+            return IdentityResult.Failed(new IdentityError { Description = "Đã xảy ra lỗi trong quá trình đăng ký" });
+            throw;
+        }
+
     }
 
-    public async Task<AuthTokenResult> GoogleLoginAsync(string idToken, CancellationToken cancellationToken)
+    public async Task<Result<AuthTokenResult>> GoogleLoginAsync(string idToken, CancellationToken cancellationToken)
     {
         var clientId = _configuration["GoogleAuth:ClientId"];
         var payload = await GoogleJsonWebSignature.ValidateAsync(
@@ -79,7 +99,7 @@ public sealed class AuthService : IAuthService
             });
 
         if (payload is null || string.IsNullOrWhiteSpace(payload.Email))
-            throw new UnauthorizedAccessException("Invalid Google token");
+            return Result<AuthTokenResult>.Failure("Invalid Google token", StatusCode.BadRequest);
 
         var user = await _userManager.FindByEmailAsync(payload.Email);
         if (user is null)
@@ -94,10 +114,11 @@ public sealed class AuthService : IAuthService
 
             var createResult = await _userManager.CreateAsync(user);
             if (!createResult.Succeeded)
-                throw new InvalidOperationException(string.Join("; ", createResult.Errors.Select(e => e.Description)));
+                return Result<AuthTokenResult>.Failure("Failed to create user", StatusCode.InternalServerError);
         }
 
-        return await IssueTokensAsync(user, cancellationToken);
+        var authTokens = await IssueTokensAsync(user, cancellationToken);
+        return Result<AuthTokenResult>.Success(authTokens);
     }
 
     public async Task LogoutAsync(string refreshToken, CancellationToken cancellationToken)
@@ -111,24 +132,24 @@ public sealed class AuthService : IAuthService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<string> RefreshAccessTokenAsync(string refreshToken, CancellationToken cancellationToken)
+    public async Task<Result<string>> RefreshAccessTokenAsync(string refreshToken, CancellationToken cancellationToken)
     {
         var token = await _dbContext.AuthTokens
             .FirstOrDefaultAsync(x => x.Token == refreshToken, cancellationToken);
 
         if (token is null || token.ExpiresAt <= DateTime.UtcNow)
-            throw new UnauthorizedAccessException("Refresh token không hợp lệ hoặc đã hết hạn");
+            return Result<string>.Failure("Refresh token không hợp lệ hoặc đã hết hạn", StatusCode.Unauthorized);
 
         var user = await _userManager.FindByIdAsync(token.UserId.ToString());
         if (user is null)
-            throw new UnauthorizedAccessException("Người dùng không tồn tại");
+            return Result<string>.Failure("Người dùng không tồn tại", StatusCode.NotFound);
 
-        return _jwtService.CreateAccessToken(BuildClaims(user));
+        return Result<string>.Success(_jwtService.CreateAccessToken(user));
     }
 
-    private async Task<AuthTokenResult> IssueTokensAsync(AppUser user, CancellationToken cancellationToken)
+    public async Task<AuthTokenResult> IssueTokensAsync(AppUser user, CancellationToken cancellationToken)
     {
-        var accessToken = _jwtService.CreateAccessToken(BuildClaims(user));
+        var accessToken = _jwtService.CreateAccessToken(user);
         var refreshToken = _jwtService.CreateRefreshToken();
         var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(_jwtService.GetRefreshTokenExpiryInDays());
 
@@ -144,10 +165,5 @@ public sealed class AuthService : IAuthService
         return new AuthTokenResult(accessToken, refreshToken, refreshTokenExpiresAt);
     }
 
-    private static List<Claim> BuildClaims(AppUser user) =>
-    [
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
-        new Claim("DisplayName", $"{user.FirstName} {user.LastName}".Trim())
-    ];
+
 }

@@ -22,6 +22,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using PaymentDemo.Core.Services;
+using PaymentDemo.Infrastructure.Providers;
 using StackExchange.Redis;
 
 namespace ELearning.Infrastructure.Configurations;
@@ -59,7 +61,7 @@ public static class InfrastructureConfiguration
             options.UseSqlServer(connectionString);
         });
 
-        services.AddIdentity<AppUser, IdentityRole>(options =>
+        services.AddIdentity<AppUser, IdentityRole<long>>(options =>
         {
             options.Password.RequireDigit = false;
             options.Password.RequireLowercase = false;
@@ -101,11 +103,11 @@ public static class InfrastructureConfiguration
 
         var account = new Account(cloudName, apiKey, apiSecret);
         var cloudinary = new Cloudinary(account);
+        services.AddHttpClient();
         services.AddScoped<IMediaService, MediaService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<ICloudinary, Cloudinary>();
         services.AddScoped<IExamCommentService, ExamCommentService>();
-        services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IStorageService, S3StorageService>();
         services.AddScoped<MessagePublisher>();
@@ -117,6 +119,12 @@ public static class InfrastructureConfiguration
         services.AddScoped<ICouponService, CouponService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<ICoursePermissionService, CoursePermissionService>();
+        services.AddScoped<PaymentStrategyRouter>();
+        services.AddSingleton<IPriceMatrixCache, PriceMatrixCache>();
+        services.AddScoped<IPaymentProvider, PayPalProvider>();
+        services.AddScoped<IPaymentProvider, VNPayProvider>();
+        services.AddScoped<IPaymentProvider, StripeCardProvider>();
+
         var config = TypeAdapterConfig.GlobalSettings;
         // Quét assembly chứa MappingRegister (ELearning.Application)
         config.Scan(typeof(ELearning.Application.Mapping.MappingRegister).Assembly);
@@ -124,10 +132,9 @@ public static class InfrastructureConfiguration
         services.AddScoped<IMapper, ServiceMapper>();
 
         services.AddSingleton<RabbitMQConnection>();
-        // Hoặc nếu bạn dùng Interface;
-
-
         services.AddMapster();
+
+
 
 
         services.AddScoped<CheckCourseOwnershipFilter>();

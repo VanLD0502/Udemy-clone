@@ -36,6 +36,7 @@ import CourseDraftCurriculum from "./components/CourseDraft/Curriculum/CourseDra
 import InstructorDashboard from "./components/Instructor/InstructorDashboard.tsx";
 import CreateCourseFlow from "./components/Course/CreateCourseFlow.tsx";
 import Forbidden from "./pages/Forbidden.tsx";
+import CheckoutPage from "./pages/CheckoutPage.tsx";
 const router = createBrowserRouter([
 	// --- PUBLIC ROUTES (Ai cũng vào được) ---
 	{ path: "/", element: <LandingPage /> },
@@ -50,6 +51,10 @@ const router = createBrowserRouter([
 	{
 		path: "/instructor/course/create/:step",
 		element: <CreateCourseFlow />,
+	},
+	{
+		path: "/checkout",
+		element: <CheckoutPage />,
 	},
 
 	// --- PROTECTED ROUTES (Cần đăng nhập) ---

@@ -7,5 +7,5 @@ namespace ELearning.Application.Interfaces;
 
 public interface ICoursePermissionService
 {
-    Task<Result<Course>> EnsureInstructorCourse(Guid courseId);
+    Task<Result<Course>> EnsureInstructorCourse(long courseId);
 }

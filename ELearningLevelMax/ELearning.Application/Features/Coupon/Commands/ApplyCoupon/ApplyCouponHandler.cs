@@ -9,7 +9,7 @@ using ELearning.Models.Entities.Courses;
 using MediatR;
 
 
-public record ApplyCouponCommand(string Code, Guid CourseId) : IRequest<Result<decimal>>;
+public record ApplyCouponCommand(string Code, long CourseId) : IRequest<Result<decimal>>;
 
 public class ApplyCouponHandler : IRequestHandler<ApplyCouponCommand, Result<decimal>>
 {

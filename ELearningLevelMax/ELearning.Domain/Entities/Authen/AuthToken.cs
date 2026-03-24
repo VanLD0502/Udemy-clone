@@ -4,7 +4,7 @@ namespace ELearning.Domain.Entities;
 
 public class AuthToken : BaseEntity
 {
-    public string UserId { get; set; } = string.Empty;
+    public long UserId { get; set; } = 0;
     public string Token { get; set; } = string.Empty;
     public DateTime ExpiresAt { get; set; }
 }

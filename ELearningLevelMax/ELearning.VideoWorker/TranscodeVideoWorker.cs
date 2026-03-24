@@ -69,8 +69,8 @@ public class TranscodeVideoWorker : BackgroundService
                     // Lấy thông tin video: width, height, duration
                     var (duration, width, height) = await GetVideoInfo(inputPath);
                     Console.WriteLine($"[WORKER] Video {video.Id} — {width}x{height}, duration={duration}s");
-
-                    video.ContentSummary = FormatDuration(duration);
+                    video.TimeEstimation = (long)duration;
+                    video.ContentSummary = FormatDuration((long)duration);
                     video.ThumbnailUrl = await GenerateAndUploadThumbnail(inputPath, video, storageService, duration) ?? "";
 
 

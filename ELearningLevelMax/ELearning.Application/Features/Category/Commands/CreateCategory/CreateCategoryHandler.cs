@@ -42,7 +42,7 @@ public class CreateCategoryHandler : IRequestHandler<CreateCategoryCommand, Resu
                 Name = request.command.Name,
                 Slug = request.command.Slug,
                 ParentCategoryId = request.command.ParentId,
-                CreatedBy = _identityService.GetUserId() ?? "Unknown"
+                CreatedBy = _identityService.GetUserId()
             };
 
 

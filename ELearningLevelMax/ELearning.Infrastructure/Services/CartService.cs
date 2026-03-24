@@ -1,95 +1,76 @@
+using ELearning.Application.Common;
 using ELearning.Application.Common.DTOs; // ensure CartItemResponse lives here
 using ELearning.Application.DTOs.Cart;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
+using ELearning.Domain.Entities.Cart;
+using ELearning.Models.Entities;
+using FluentValidation;
+using Microsoft.VisualBasic;
 
 public class CartService : ICartService
 {
     private readonly ICouponService _couponService;
     private readonly ICacheService _cacheService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPriceMatrixCache _priceMatrixCache;
 
     public CartService(
         ICouponService couponService,
         ICacheService cacheService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IPriceMatrixCache priceMatrixCache)
     {
         _couponService = couponService;
         _cacheService = cacheService;
         _unitOfWork = unitOfWork;
+        _priceMatrixCache = priceMatrixCache;
     }
 
-    public async Task<List<CartItemResponse>> CalculateCartAsync(CartList cart)
+    public async Task<List<CartItemResponse>> CalculateCartAsync(List<CartItem> cartItems)
     {
+        if (!cartItems.Any()) return new List<CartItemResponse>();
+
         var now = DateTime.UtcNow;
 
-        // 1. load course info (cache-aside). NOTE: you can optimize by MGET/pipeline later
-        // var courseIds = cart.CartItems.Select(ci => ci.CourseId).Distinct().ToList();
-        // var courses = new Dictionary<Guid, Course>();
-        // foreach (var id in courseIds)
-        // {
-        //     var key = $"course:{id}";
-        //     var course = await _cacheService.GetAsync<Course>(key);
-        //     if (course == null)
-        //     {
-        //         course = await _unitOfWork.Repository<Course>().GetByIdAsync(id);
-        //         if (course != null)
-        //         {
-        //             // best-effort cache
-        //             await _cacheService.SetAsync(key, course, TimeSpan.FromMinutes(30));
-        //         }
-        //     }
-
-        //     if (course != null)
-        //         courses[id] = course;
-        // }
-
-        // // 2. load coupons referenced in cart (dedup)
-        // var codes = cart.CartItems
-        //     .Where(i => !string.IsNullOrEmpty(i.CouponCode))
-        //     .Select(i => i.CouponCode!)
-        //     .Distinct()
-        //     .ToList();
-
-        var courseIds = cart.CartItems.Select(ci => ci.CourseId).ToList();
-
-        var courses = await _unitOfWork.Repository<Course>().GetAllAsync(c => courseIds.Contains(c.Id), includes: c => c.PriceTier!);
-
+        var courseIds = cartItems.Select(ci => ci.CourseId).Distinct().ToList();
+        var courses = await _unitOfWork.Repository<Course>()
+            .GetAllAsync(c => courseIds.Contains(c.Id), includes: c => c.PriceTier!);
         var courseDict = courses.ToDictionary(c => c.Id);
 
 
-        // 🔹 2. lấy coupon
-        var codes = cart.CartItems
-            .Where(i => !string.IsNullOrEmpty(i.Coupon?.Code))
-            .Select(i => i.Coupon!.Code)
+        var couponIds = cartItems
+            .Where(i => i.CouponId != 0)
+            .Select(i => i.CouponId)
             .Distinct()
             .ToList();
 
+        var couponDict = new Dictionary<long, Coupon>();
+        if (couponIds.Any())
+        {
+            var coupons = await _unitOfWork.Repository<Coupon>()
+                .GetAllAsync(c => couponIds.Contains(c.Id));
+            couponDict = coupons.ToDictionary(c => c.Id);
+        }
 
-        var couponDict = await _couponService.GetCouponsAsync(codes);
-
-        // 3. build response items
         var result = new List<CartItemResponse>();
 
-        foreach (var item in cart.CartItems)
+        foreach (var item in cartItems)
         {
             courseDict.TryGetValue(item.CourseId, out var course);
 
-            var price = course?.PriceTier!.Price ?? 0;
+            var price = _priceMatrixCache.GetPrice(course?.PriceTierId ?? 0, "USD");
             var discount = 0m;
             var isValid = true;
             string? error = null;
+            string couponCode = "";
 
-            var couponCode = item.Coupon?.Code;
-            if (!string.IsNullOrEmpty(couponCode))
+            if (item.CouponId != 0 && couponDict.TryGetValue(item.CouponId ?? -1, out var coupon))
             {
-                if (!couponDict.TryGetValue(couponCode, out var coupon))
-                {
-                    isValid = false;
-                    error = "Coupon không tồn tại";
-                }
-                else if (!coupon.IsActive)
+                couponCode = coupon.Code; // Lấy Code để trả về Frontend
+
+                if (!coupon.IsActive)
                 {
                     isValid = false;
                     error = "Coupon bị vô hiệu";
@@ -104,6 +85,11 @@ public class CartService : ICartService
                     discount = coupon.DiscountValue;
                 }
             }
+            else if (item.CouponId != 0)
+            {
+                isValid = false;
+                error = "Coupon không tồn tại";
+            }
 
             result.Add(new CartItemResponse
             {
@@ -113,7 +99,7 @@ public class CartService : ICartService
                 Price = price,
                 Thumbnail = course?.ThumbnailKey ?? "",
                 Discount = discount,
-                CouponCode = couponCode ?? "",
+                CouponCode = couponCode,
                 IsCouponValid = isValid,
                 Error = error
             });
@@ -121,4 +107,45 @@ public class CartService : ICartService
 
         return result;
     }
+
+    private async Task<Result<Dictionary<string, Coupon>>> GetValidCouponDictAsync(List<string> couponCodes)
+    {
+        var distinctCodes = couponCodes
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Select(c => c.Trim())
+            .Distinct()
+            .ToList();
+
+        if (!distinctCodes.Any()) return Result<Dictionary<string, Coupon>>.Success(new Dictionary<string, Coupon>());
+
+        var coupons = await _unitOfWork.Repository<Coupon>()
+            .GetAllAsync(c => distinctCodes.Contains(c.Code));
+
+        if (coupons.Count < distinctCodes.Count)
+        {
+            var foundCodes = coupons.Select(c => c.Code).ToList();
+            var missing = distinctCodes.Except(foundCodes, StringComparer.OrdinalIgnoreCase);
+            throw new Exception($"Các Mã không tồn tại: {string.Join(", ", missing)}");
+        }
+        return Result<Dictionary<string, Coupon>>.Success(coupons.ToDictionary(c => c.Code, StringComparer.OrdinalIgnoreCase));
+    }
+
+    public async Task<Result<string>> ValidateCartSelectedAsync(long UserId, long GlobalCouponId)
+    {
+        var cart = await _unitOfWork.Repository<Cart>().FirstOrDefaultAsync(c => c.UserId == UserId, includes: c => c.CartItems!);
+        var cartItems = cart?.CartItems.Where(ci => ci.IsSelected).ToList() ?? new List<CartItem>();
+        if (!cartItems.Any())
+        {
+            return Result<string>.Failure("No items selected for checkout");
+        }
+        var globalCoupon = await _couponService.GetGlobalCouponAsync();
+
+        if (globalCoupon == null || globalCoupon.Id != GlobalCouponId)
+        {
+            return Result<string>.Failure("Coupon code is invalid or expired");
+        }
+
+        return Result<string>.Success("Cart validation passed");
+    }
+
 }

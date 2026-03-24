@@ -1,5 +1,5 @@
 
 using MediatR;
-namespace ELearning.Application.Features.Currency.Queries.GetAllValidCurrenciesQuery;
+namespace ELearning.Application.Features.Currencies.Queries.GetAllValidCurrenciesQuery;
 
 public record GetAllValidCurrenciesQuery : IRequest<List<string>>;

@@ -4,33 +4,42 @@ using Microsoft.EntityFrameworkCore;
 using ELearning.Domain.Common;
 using ELearning.Models.Entities;
 using Coupon = ELearning.Models.Entities.Coupon;
+using Microsoft.AspNetCore.Identity;
+using ELearning.Domain.Entities.Cart;
+using ELearning.Models.Entities.Courses;
 namespace ELearning.Infrastructure.Context
 {
-    public class AppDbContext : IdentityDbContext<AppUser>
+    public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>, long>
     {
         public DbSet<AuthToken> AuthTokens { get; set; }
         public DbSet<Exam> Exams { get; set; }
         public DbSet<AttemptExam> AttemptExams { get; set; }
         public DbSet<ExamComment> ExamComments { get; set; }
-        public DbSet<CourseDraft> CourseDrafts { get; set; }
         public DbSet<Course> Courses { get; set; }
         public DbSet<Media> Medias { get; set; }
         public DbSet<Asset> Assets { get; set; }
         public DbSet<PriceTier> PriceTiers { get; set; }
-        public DbSet<CurrencyConfig> CurrencyConfigs { get; set; }
+        public DbSet<Currency> Currencies { get; set; }
         public DbSet<Coupon> Coupons { get; set; }
         public DbSet<CourseReview> CourseReviews { get; set; }
         public DbSet<ReviewError> ReviewErrors { get; set; }
         public DbSet<Category> Categories { get; set; }
-        public DbSet<CourseSection> Sections { get; set; }
-        public DbSet<Lesson> Lessons { get; set; }
 
+
+        public DbSet<Lecture> Lectures { get; set; }
+        public DbSet<Quiz> Quizzes { get; set; }
+        public DbSet<Chapter> Chapters { get; set; }
+        public DbSet<CurriculumIndex> CurriculumIndexes { get; set; }
+        public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<Cart> Carts { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<Enrollment> Enrollments { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
         {
-
         }
-
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -70,15 +79,11 @@ namespace ELearning.Infrastructure.Context
             .HasForeignKey(c => c.UserId)
             .OnDelete(DeleteBehavior.NoAction);
 
-            builder.Entity<Course>()
-            .Property(c => c.DiscountPrice)
-            .HasPrecision(18, 2); // 18 chữ số, 2 chữ số sau dấu phẩy
 
             // Cấu hình cho bảng CurrencyConfig
-            builder.Entity<CurrencyConfig>()
+            builder.Entity<Currency>()
                 .Property(c => c.ExchangeRate)
                 .HasPrecision(18, 4);
-
 
 
         }

@@ -3,7 +3,7 @@
 using Microsoft.AspNetCore.Identity;
 namespace ELearning.Domain.Entities;
 
-public class AppUser : IdentityUser
+public class AppUser : IdentityUser<long>
 {
     public DateTime? CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

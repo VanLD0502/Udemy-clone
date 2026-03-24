@@ -5,7 +5,7 @@ using ELearning.Models.Entities;
 using ELearning.Models.Entities.Courses;
 using MediatR;
 
-namespace ELearning.Application.Features.Currency.Commands.UpdatePriceTier;
+namespace ELearning.Application.Features.Currencies.Commands.UpdatePriceTier;
 
 public record UpdatePriceTierCommand(int Id, decimal Price) : IRequest<Result<string>>;
 

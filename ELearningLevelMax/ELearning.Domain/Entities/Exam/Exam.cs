@@ -15,7 +15,7 @@ namespace ELearning.Domain.Entities
         public bool IsPublic { get; set; }
         public bool IsPasswordRequired { get; set; }
         public string? HashPassword { get; set; }
-        public string CreatedBy { get; set; } = string.Empty;
+        public long CreatedBy { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public string ContentJson { get; set; } = "{}";

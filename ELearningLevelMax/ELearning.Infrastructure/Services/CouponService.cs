@@ -12,7 +12,7 @@ public class CouponService : ICouponService
 {
     private readonly IDatabase _db;
     private readonly IUnitOfWork _unitOfWork;
-    private const string CouponKey = "global_coupons";
+    private const string GlobalCouponsKey = "global_coupons";
     private const string ExpiryKey = "coupon_expiry";
 
     public CouponService(IConnectionMultiplexer redis, IUnitOfWork unitOfWork)
@@ -21,79 +21,44 @@ public class CouponService : ICouponService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<(string code, decimal discountValue)?> GetBestActiveCouponAsync()
+    public async Task<Coupon?> GetGlobalCouponAsync()
     {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        string json = (await _db.StringGetAsync(GlobalCouponsKey)).ToString();
 
-        // Lấy danh sách mã từ cao xuống thấp theo Score (mức giảm)
-        var candidates = await _db.SortedSetRangeByRankWithScoresAsync(
-            CouponKey, 0, -1, Order.Descending);
+        if (string.IsNullOrEmpty(json)) return null;
 
-        foreach (var entry in candidates)
-        {
-            string code = entry.Element!;
-
-            // Kiểm tra thời gian hết hạn của mã này
-            double? expiryScore = await _db.SortedSetScoreAsync(ExpiryKey, code);
-
-            if (expiryScore.HasValue && expiryScore.Value > now)
-            {
-                return (code, (decimal)entry.Score); // Trả về mã tốt nhất đầu tiên còn hạn
-            }
-            else
-            {
-                // Nếu hết hạn, "thu hồi" (xóa) khỏi Redis ngay lập tức
-                await _db.SortedSetRemoveAsync(CouponKey, code);
-                await _db.SortedSetRemoveAsync(ExpiryKey, code);
-            }
-        }
-
-        return null; // Không có mã nào hợp lệ
+        var data = JsonSerializer.Deserialize<Coupon>(json);
+        return data;
     }
 
-    public async Task AddCouponAsync(Coupon coupon)
+    public async Task AddGlobalCouponAsymc(Coupon coupon)
     {
-        if (coupon.Type != CouponType.Global && coupon.Type != CouponType.AutoApplied)
-            throw new ArgumentException("Only global and auto-applied coupons can be added to Redis.");
+        TimeSpan expiry = coupon.ExpiryDate - DateTime.UtcNow;
 
+        if (expiry.TotalSeconds <= 0) return;
 
-        var unixExpiry = new DateTimeOffset(coupon.ExpiryDate).ToUnixTimeSeconds();
-
-        if (coupon.Type == CouponType.AutoApplied)
-        {
-            string autoKey = $"auto_applied:{coupon.CourseId}";
-
-            // Serialize đối tượng coupon thành chuỗi JSON
-            string couponJson = JsonSerializer.Serialize(coupon);
-
-            TimeSpan expiry = coupon.ExpiryDate - DateTime.Now;
-            if (expiry.TotalSeconds > 0)
-            {
-                await _db.StringSetAsync(autoKey, couponJson, expiry);
-            }
-        }
-        else
-        {
-            await _db.SortedSetAddAsync(CouponKey, coupon.Code, (double)coupon.DiscountValue);
-            await _db.SortedSetAddAsync(ExpiryKey, coupon.Code, unixExpiry);
-        }
+        string json = JsonSerializer.Serialize(coupon);
+        await _db.StringSetAsync(GlobalCouponsKey, json, expiry);
     }
 
     public async Task<Dictionary<string, Coupon>> GetCouponsAsync(List<string> codes)
     {
         var result = new Dictionary<string, Coupon>();
+        var distinctCodes = codes.Distinct().ToList();
+
+        var keys = distinctCodes.Select(code => (RedisKey)$"coupon:{code}").ToArray();
+        var values = await _db.StringGetAsync(keys);
 
         var missingCodes = new List<string>();
 
-        // 🔹 1. Lấy từ Redis
-        foreach (var code in codes.Distinct())
+        for (int i = 0; i < distinctCodes.Count; i++)
         {
-            var coupon = await _db.StringGetAsync($"coupon:{code}");
+            var code = distinctCodes[i];
+            var couponCache = values[i];
 
-            if (coupon.HasValue)
+            if (couponCache.HasValue)
             {
-                var couponObj = JsonSerializer.Deserialize<Coupon>(coupon!);
-                result[code] = couponObj!;
+                result[code] = JsonSerializer.Deserialize<Coupon>(couponCache!)!;
             }
             else
             {
@@ -101,22 +66,27 @@ public class CouponService : ICouponService
             }
         }
 
-        // 🔹 2. Fallback DB
         if (missingCodes.Any())
         {
             var couponsFromDb = await _unitOfWork.Repository<Coupon>()
                 .GetAllAsync(c => missingCodes.Contains(c.Code) && c.ExpiryDate > DateTime.UtcNow);
 
+            var tasks = new List<Task>();
             foreach (var coupon in couponsFromDb)
             {
                 result[coupon.Code] = coupon;
 
-                // set lại Redis (best effort)
-                await _db.StringSetAsync($"coupon:{coupon.Code}", JsonSerializer.Serialize(coupon),
-                    coupon.ExpiryDate - DateTime.UtcNow);
+                var expiry = coupon.ExpiryDate - DateTime.UtcNow;
+                if (expiry.TotalSeconds > 0)
+                {
+                    tasks.Add(_db.StringSetAsync($"coupon:{coupon.Code}",
+                        JsonSerializer.Serialize(coupon), expiry));
+                }
             }
+            await Task.WhenAll(tasks);
         }
 
         return result;
     }
+
 }

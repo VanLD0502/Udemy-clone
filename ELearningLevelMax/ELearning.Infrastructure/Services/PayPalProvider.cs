@@ -1,0 +1,123 @@
+// PaymentDemo.Infrastructure/Providers/PayPalProvider.cs
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text;
+using ELearning.Application.DTOs.Payment;
+using ELearning.Application.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using PaymentDemo.Application.DTOs.Payment;
+
+namespace PaymentDemo.Infrastructure.Providers;
+
+public class PayPalProvider : IPaymentProvider
+{
+    public string ProviderKey => "paypal";
+    private readonly HttpClient _httpClient;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IConfiguration _config;
+
+
+    public PayPalProvider(HttpClient httpClient, IConfiguration config, IHttpContextAccessor httpContextAccessor)
+    {
+        _httpClient = httpClient;
+        _config = config;
+        _httpContextAccessor = httpContextAccessor;
+        // Cấu hình BaseAddress tùy theo Mode
+        var baseUrl = config["PayPal:Mode"] == "live"
+            ? "https://api-m.paypal.com"
+            : "https://api-m.sandbox.paypal.com";
+        _httpClient.BaseAddress = new Uri(baseUrl);
+    }
+
+    private async Task<string> GetAccessTokenAsync(CancellationToken ct)
+    {
+        var clientId = _config["PayPal:ClientId"];
+        var secret = _config["PayPal:Secret"];
+        var auth = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{clientId}:{secret}"));
+
+        var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("grant_type", "client_credentials") });
+
+        var request = new HttpRequestMessage(HttpMethod.Post, "/v1/oauth2/token") { Content = content };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", auth);
+
+        var response = await _httpClient.SendAsync(request, ct);
+        var result = await response.Content.ReadFromJsonAsync<PayPalTokenResponse>(cancellationToken: ct);
+        return result?.AccessToken ?? throw new Exception("Could not get PayPal access token.");
+    }
+
+    public async Task<PaymentResult> ProcessAsync(PaymentRequest request, CancellationToken ct = default)
+    {
+        var token = await GetAccessTokenAsync(ct);
+        Console.WriteLine($"PayPal Access Token: {token}");
+        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var httpRequest = _httpContextAccessor.HttpContext?.Request;
+        var rqReturnUrl = $"{httpRequest!.Scheme}://{httpRequest.Host}/api/checkout/paypal/callback";
+        var body = new
+        {
+            intent = "CAPTURE",
+            //purchase_units yêu cầu phải có reference_id, nếu không sẽ bị lỗi 422 Unprocessable Entity. Đây là cách PayPal phân biệt các đơn hàng.
+            purchase_units = new[] {
+                new {
+                    reference_id = request.OrderId.ToString(),
+                    amount = new { currency_code = request.Currency, value = request.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) }
+                }
+            },
+            application_context = new
+            {
+                return_url = rqReturnUrl + "?orderId=" + request.OrderId,
+                cancel_url = rqReturnUrl + "?canceled=true"
+            }
+        };
+
+        var response = await _httpClient.PostAsJsonAsync("/v2/checkout/orders", body, ct);
+
+        var responseContent = await response.Content.ReadAsStringAsync(); // Đọc nội dung thô
+
+        if (!response.IsSuccessStatusCode)
+        {
+            // Dòng này sẽ cứu rỗi chúng ta: In ra chi tiết vì sao bị 422
+            Console.WriteLine("--- PAYPAL ERROR DETAILS ---");
+            Console.WriteLine(responseContent);
+            Console.WriteLine("----------------------------");
+
+            return PaymentResult.Fail($"PayPal Error 422: Check Console for details", ProviderKey);
+        }
+        var order = await response.Content.ReadFromJsonAsync<PayPalOrderDto>(cancellationToken: ct);
+
+        var approveUrl = order?.Links?.FirstOrDefault(l => l.Rel == "approve")?.Href;
+
+        return approveUrl is not null
+            ? PaymentResult.Ok(order!.Id, ProviderKey, approveUrl)
+            : PaymentResult.Fail("No approval URL from PayPal", ProviderKey);
+    }
+
+    public async Task<PaymentResult> HandleCallbackAsync(IReadOnlyDictionary<string, string> callbackParams, CancellationToken ct = default)
+    {
+        if (!callbackParams.TryGetValue("token", out var payPalOrderId))
+            return PaymentResult.Fail("Missing PayPal token", ProviderKey);
+
+        var token = await GetAccessTokenAsync(ct);
+        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        // SỬA Ở ĐÂY: Gửi một body rỗng "{}" kèm Content-Type application/json để tránh lỗi 415
+        var content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+
+        var response = await _httpClient.PostAsync($"/v2/checkout/orders/{payPalOrderId}/capture", content, ct);
+
+        // Kiểm tra xem có lỗi không trước khi đọc JSON
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"CAPTURE FAILED: {response.StatusCode} - {error}");
+            return PaymentResult.Fail($"PayPal Capture Error: {response.StatusCode}", ProviderKey);
+        }
+
+        var order = await response.Content.ReadFromJsonAsync<PayPalOrderDto>(cancellationToken: ct);
+
+        return order?.Status == "COMPLETED"
+            ? PaymentResult.Ok(order.Id, ProviderKey)
+            : PaymentResult.Fail($"PayPal order status: {order?.Status}", ProviderKey);
+    }
+}

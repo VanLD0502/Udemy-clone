@@ -8,7 +8,7 @@ public enum StatusCode
     Unauthorized = 401,
     Forbidden = 403,
     ValidationError = 422,
-    ServerError = 500
+    InternalServerError = 500
 }
 
 public class Result<T>

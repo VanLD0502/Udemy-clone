@@ -1,20 +1,18 @@
-using System.Security.Claims;
-using ELearning.Application.Dtos;
-using ELearning.Application.DTOs;
-using ELearning.Application.Features.Courses.Commands.UpdateCoursePricing;
 using ELearning.Application.Features.Courses.Commands.CreateCourse;
-using ELearning.Application.Features.Courses.Commands.UpdateCourseCurriculum;
-using ELearning.Application.Features.Courses.Commands.UpdateDraftBasicInfo;
-using ELearning.Application.Features.Courses.Queries.GetCourseDraft;
-using ELearning.Infrastructure.Context;
-using ELearning.Infrastructure.Services;
-using ELearning.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualBasic;
-using ELearning.Application.Features.Courses.Commands.SubmitCourseDraft;
-using ELearning.Application.Features.Courses.Queries.GetCourses;
+using ELearning.Application.Features.Chapters.Commands;
+using ELearning.Application.Features.Lectures.Commands.AddNewLecture;
+using ELearning.Application.Features.Courses.Queries.GetCourse;
+using ELearning.Application.Features.Courses.Queries.GetCourseList;
+using ELearning.Application.DTOs.Course.Curriculum;
+using ELearning.Application.Features.Courses.Commands.UpdateCourseBasicInfo;
+using ELearning.Application.Dtos;
+using ELearning.Application.DTOs.Curriculum;
+using ELearning.Application.Features.Courses.Commands.UpdateCoursePricing;
+using ELearning.Application.Features.Courses.Commands.ApproveCourse;
+using ELearning.Application.Features.Courses.Commands.RejectCourse;
 
 namespace ELearning.Controllers;
 
@@ -42,11 +40,117 @@ public class CourseController : ControllerBase
     [HttpGet("instructor")]
     public async Task<IActionResult> GetInstructorCourses([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        var query = new GetCoursesQuery(page, pageSize);
+        var query = new GetCourseListQuery(page, pageSize);
         var result = await _mediator.Send(query);
         if (result.IsSuccess)
             return Ok(result.Data);
         return BadRequest(result.Message);
     }
 
-};
+    [HttpPatch("{CourseId}/basic-info")]
+    public async Task<IActionResult> UpdateCourseBasicInfo(long CourseId, [FromForm] CourseBasicInfoRequest request)
+    {
+        var query = new UpdateCourseBasicInfoCommand(CourseId, request);
+        var result = await _mediator.Send(query);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpPost("{CourseId}/chapters")]
+    public async Task<IActionResult> AddChapter(long CourseId, [FromBody] AddNewChapterRequest request)
+    {
+        var command = new AddNewChapterCommand(CourseId, request.Title);
+        var result = await _mediator.Send(command);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpPost("{CourseId}/lectures")]
+    public async Task<IActionResult> AddLecture(long CourseId, [FromBody] AddNewLectureRequest request)
+    {
+        var command = new AddNewLectureCommand(CourseId, request.Title);
+        var result = await _mediator.Send(command);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpGet("{CourseId}/instructor-curriculum-items")]
+    public async Task<IActionResult> GetInstructorCurriculumItems(long CourseId)
+    {
+        var query = new GetCurriculumQuery(CourseId);
+        var result = await _mediator.Send(query);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpPut("{CourseId}/instructor-curriculum-items")]
+    public async Task<IActionResult> UpdateInstructorCurriculumItems(long CourseId, [FromBody] List<CurriculumItemRequest> curriculumItems)
+    {
+        var command = new UpdateCurriculumCommand(CourseId, curriculumItems);
+        var result = await _mediator.Send(command);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpPut("{CourseId}/publish")]
+    public async Task<IActionResult> PublishCourse(long CourseId)
+    {
+        // Implementation for publishing course
+        return Ok();
+    }
+
+    [HttpPut("{CourseId}/pricing")]
+    public async Task<IActionResult> UpdateCoursePricing(long CourseId, [FromBody] CoursePricingDto request)
+    {
+        var result = await _mediator.Send(new UpdateCoursePricingCommand(request, CourseId));
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpGet("{CourseId}/manage-menu")]
+    public async Task<IActionResult> GetManageMenu(long CourseId)
+    {
+        // Implementation for getting manage menu
+        var result = await _mediator.Send(new GetManageMenuQuery(CourseId));
+
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+
+    [HttpPatch("{CourseId}/submit-for-review")]
+    public async Task<IActionResult> SubmitCourseForReview(long CourseId)
+    {
+        var result = await _mediator.Send(new SubmitForReviewCommand(CourseId));
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+
+    [HttpPatch("{CourseId}/approve")]
+    public async Task<IActionResult> ApproveCourse(long CourseId)
+    {
+        var result = await _mediator.Send(new ApproveCourseCommand(CourseId));
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+
+    [HttpPatch("{CourseId}/reject")]
+    public async Task<IActionResult> RejectCourse(long CourseId)
+    {
+        var result = await _mediator.Send(new RejectCourseCommand(CourseId));
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return BadRequest(result.Message);
+    }
+}
+

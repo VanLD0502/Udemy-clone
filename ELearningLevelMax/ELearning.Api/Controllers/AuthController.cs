@@ -26,19 +26,20 @@ namespace ELearning.Controllers
         {
             var result = await _mediator.Send(new LoginCommand(request.Username, request.Password));
 
-            Response.Cookies.Append("refreshToken", result.RefreshToken, new CookieOptions
+            if (!result.IsSuccess)
+            {
+                return Unauthorized(result.Message);
+            }
+
+            Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Expires = result.RefreshTokenExpiresAt,
+                Expires = result.Data!.RefreshTokenExpiresAt,
                 Secure = false,
                 SameSite = SameSiteMode.Lax,
             });
 
-            return Ok(new
-            {
-                message = "Đăng nhập thành công",
-                accessToken = result.AccessToken,
-            });
+            return Ok(result.Data!.AccessToken);
         }
 
         [HttpPost("Register")]
@@ -74,19 +75,15 @@ namespace ELearning.Controllers
         {
             var result = await _mediator.Send(new GoogleLoginCommand(request.IdToken));
 
-            Response.Cookies.Append("refreshToken", result.RefreshToken, new CookieOptions
+            Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Expires = result.RefreshTokenExpiresAt,
+                Expires = result.Data!.RefreshTokenExpiresAt,
                 Secure = false,
                 SameSite = SameSiteMode.Lax,
             });
 
-            return Ok(new
-            {
-                message = "Đăng nhập thành công",
-                accessToken = result.AccessToken,
-            });
+            return Ok(result.Data!.AccessToken);
         }
 
         [HttpPost("refresh")]

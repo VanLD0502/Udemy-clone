@@ -17,7 +17,7 @@ public class CoursePermissionService : ICoursePermissionService
         _identityService = identityService;
     }
 
-    public async Task<Result<Course>> EnsureInstructorCourse(Guid courseId)
+    public async Task<Result<Course>> EnsureInstructorCourse(long courseId)
     {
         var instructorId = _identityService.GetUserId();
         var course = await _unitOfWork.Repository<Course>()

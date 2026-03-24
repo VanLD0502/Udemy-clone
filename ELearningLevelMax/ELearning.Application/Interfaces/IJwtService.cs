@@ -1,11 +1,12 @@
 using System.Security.Claims;
+using ELearning.Domain.Entities;
 
 namespace ELearning.Application.Interfaces;
 
 
 public interface IJwtService
 {
-    string CreateAccessToken(IEnumerable<Claim> claims);
+    string CreateAccessToken(AppUser user);
     public string CreateRefreshToken();
     public int GetRefreshTokenExpiryInDays();
 

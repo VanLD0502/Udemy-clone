@@ -5,7 +5,7 @@ namespace ELearning.Domain.Entities
     {
         public Guid Id { get; set; }
         public Guid ExamId { get; set; }
-        public string UserId { get; set; } = string.Empty;
+        public long UserId { get; set; }
         public DateTime StartedAt { get; set; } = DateTime.UtcNow;
         public DateTime? CompletedAt { get; set; }
         public int Score { get; set; } = 0;

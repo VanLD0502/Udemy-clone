@@ -177,71 +177,10 @@ const CourseDraftPricing = () => {
 												</select>
 											</div>
 										</div>
-
-										<div className="h-px bg-slate-100 dark:bg-slate-700/50"></div>
-
-										<div className="flex flex-col gap-4">
-											<h3 className="text-lg font-bold text-slate-900 dark:text-white">
-												Coupons
-											</h3>
-
-											<div
-												className={`p-6 rounded-xl border ${
-													!isPaid
-														? "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-800"
-														: "bg-white dark:bg-slate-900/50 border-slate-200 dark:border-slate-700"
-												} transition-all`}
-											>
-												<div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-													<div className="flex flex-col gap-1">
-														<span className="text-base font-bold text-slate-900 dark:text-white">
-															{!isPaid
-																? "0 coupons available"
-																: "3 coupons available"}
-														</span>
-														<p className="text-sm text-slate-500 dark:text-slate-400">
-															{!isPaid
-																? "You cannot create coupons for a free course"
-																: "You can create up to 3 coupons per month for this course."}
-														</p>
-													</div>
-
-													<button
-														disabled={!isPaid}
-														className={`px-6 py-2.5 rounded-lg font-bold transition-all whitespace-nowrap
-                                                    ${
-														!isPaid
-															? "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
-															: "bg-primary text-white shadow-md shadow-primary/20 hover:bg-blue-600 active:scale-95"
-													}
-                                                
-                                                `}
-														onClick={() =>
-															setIsOpenModal(true)
-														}
-													>
-														Create coupon
-													</button>
-												</div>
-											</div>
-
-											{isPaid && (
-												<p className="text-[13px] text-slate-400 italic px-1">
-													Note: You have updated the
-													coupon system. New limits
-													apply to free coupons.
-												</p>
-											)}
-										</div>
-
-										<CouponList />
 									</>
 								) : (
 									// Hiển thị thông báo nhẹ nhàng khi chọn Free
 									<div className="p-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl text-center bg-slate-50 dark:bg-slate-800/30">
-										<span className="material-symbols-outlined text-4xl text-slate-400 mb-2">
-											volunteer_activism
-										</span>
 										<p className="text-slate-500 dark:text-slate-400 text-sm italic">
 											Khóa học miễn phí không hỗ trợ các
 											tính năng giảm giá và tiền tệ.{" "}
@@ -251,65 +190,66 @@ const CourseDraftPricing = () => {
 										</p>
 									</div>
 								)}
-							</div>
-						</div>
 
-						{/* CỘT PHẢI: TÓM TẮT (SUMMARY) */}
-						{/* <div className="lg:col-span-4 flex flex-col gap-6">
-							<div className="bg-white dark:bg-[#1a222d] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sticky top-24 shadow-sm">
-								<h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
-									<span className="material-symbols-outlined text-primary">
-										analytics
-									</span>{" "}
-									Revenue Summary
-								</h3>
+								<div className="h-px bg-slate-100 dark:bg-slate-700/50"></div>
+
 								<div className="flex flex-col gap-4">
-									<div className="flex justify-between items-center text-sm text-slate-600 dark:text-slate-300">
-										<span>List Price</span>
-										<span className="font-medium">
-											{!isPaid
-												? "FREE"
-												: formatPrice(basePrice)}
-										</span>
+									<h3 className="text-lg font-bold text-slate-900 dark:text-white">
+										Coupons
+									</h3>
+
+									<div
+										className={`p-6 rounded-xl border ${
+											!isPaid
+												? "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-800"
+												: "bg-white dark:bg-slate-900/50 border-slate-200 dark:border-slate-700"
+										} transition-all`}
+									>
+										<div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+											<div className="flex flex-col gap-1">
+												<span className="text-base font-bold text-slate-900 dark:text-white">
+													{!isPaid
+														? "0 coupons available"
+														: "3 coupons available"}
+												</span>
+												<p className="text-sm text-slate-500 dark:text-slate-400">
+													{!isPaid
+														? "You cannot create coupons for a free course"
+														: "You can create up to 3 coupons per month for this course."}
+												</p>
+											</div>
+
+											<button
+												disabled={!isPaid}
+												className={`px-6 py-2.5 rounded-lg font-bold transition-all whitespace-nowrap
+                                                    ${
+														!isPaid
+															? "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+															: "bg-primary text-white shadow-md shadow-primary/20 hover:bg-blue-600 active:scale-95"
+													}
+                                                
+                                                `}
+												onClick={() =>
+													setIsOpenModal(true)
+												}
+											>
+												Create coupon
+											</button>
+										</div>
 									</div>
 
 									{isPaid && (
-										<div className="flex justify-between items-center text-sm text-slate-600 dark:text-slate-300">
-											<span>Discount ({discount}%)</span>
-											<span className="text-red-500 font-medium">
-												-{formatPrice(discountAmount)}
-											</span>
-										</div>
+										<p className="text-[13px] text-slate-400 italic px-1">
+											Note: You have updated the coupon
+											system. New limits apply to free
+											coupons.
+										</p>
 									)}
-
-									<div className="h-px bg-slate-100 dark:bg-slate-700 my-1"></div>
-
-									<div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-										<div className="flex flex-col gap-1">
-											<span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
-												{isPaid
-													? "Est. Instructor Revenue"
-													: "Public Status"}
-											</span>
-											<span
-												className={`text-3xl font-bold ${isPaid ? "text-primary" : "text-green-500"}`}
-											>
-												{isPaid
-													? formatPrice(
-															instructorRevenue,
-														)
-													: "Free Access"}
-											</span>
-											<span className="text-xs text-slate-400">
-												{isPaid
-													? "per sale"
-													: "Unrestricted"}
-											</span>
-										</div>
-									</div>
 								</div>
+
+								<CouponList />
 							</div>
-						</div> */}
+						</div>
 					</div>
 				</div>
 			</main>

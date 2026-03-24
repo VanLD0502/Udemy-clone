@@ -5,6 +5,7 @@ using ELearning.Application.DTOs.Cart;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
+using ELearning.Domain.Entities.Cart;
 using ELearning.Models.Entities;
 using MediatR;
 
@@ -34,57 +35,19 @@ public class GetCartListHandler : IRequestHandler<GetCartListQuery, Result<CartR
     public async Task<Result<CartResponse>> Handle(GetCartListQuery request, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.GetUserId();
-        var cacheKey = $"cart:{userId}";
 
-        var cachedCart = await _cacheService.GetAsync<CartList>(cacheKey);
-        var bestCoupon = await _couponService.GetBestActiveCouponAsync();
+        var cart = await _unitOfWork.Repository<Cart>().GetAllAsync(c => c.UserId == userId, includes: c => c.CartItems!);
 
-        if (cachedCart != null)
-        {
-            var cartResponse = await _cartService.CalculateCartAsync(cachedCart);
-            return Result<CartResponse>.Success(new CartResponse
-            {
-                GlobalCode = bestCoupon?.code ?? string.Empty,
-                GlobalDiscount = bestCoupon?.discountValue ?? 0,
-                Items = cartResponse
-            });
-        }
+        var cartItems = cart.SelectMany(c => c.CartItems).ToList();
 
-        var cartList = await _unitOfWork.Repository<CartList>()
-            .FirstOrDefaultAsync(c => c.UserId == userId, null, c => c.CartItems);
+        var cartResponseFromDb = await _cartService.CalculateCartAsync(cartItems);
 
-        var cart = cartList ?? new CartList { UserId = userId };
-
-        var couponIds = cart.CartItems
-            .Where(x => !string.IsNullOrWhiteSpace(x.CouponId))
-            .Select(x => x.CouponId)
-            .Distinct()
-            .ToList();
-
-        if (couponIds.Count > 0)
-        {
-            var coupons = await _unitOfWork.Repository<Coupon>()
-                .GetAllAsync(c => couponIds.Contains(c.Id.ToString()), cancellationToken: cancellationToken);
-
-            var couponMap = coupons.ToDictionary(x => x.Id.ToString(), x => x);
-
-            foreach (var item in cart.CartItems)
-            {
-                if (!string.IsNullOrWhiteSpace(item.CouponId) &&
-                    couponMap.TryGetValue(item.CouponId, out var cp))
-                {
-                    item.Coupon = cp;
-                }
-            }
-        }
-
-        var cartResponseFromDb = await _cartService.CalculateCartAsync(cart);
-        await _cacheService.SetAsync(cacheKey, cart, TimeSpan.FromMinutes(30));
+        var bestCoupon = await _couponService.GetGlobalCouponAsync();
 
         return Result<CartResponse>.Success(new CartResponse
         {
-            GlobalCode = bestCoupon?.code ?? string.Empty,
-            GlobalDiscount = bestCoupon?.discountValue ?? 0,
+            GlobalCode = bestCoupon?.Code ?? string.Empty,
+            GlobalDiscount = bestCoupon?.DiscountValue ?? 0,
             Items = cartResponseFromDb
         });
     }

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using ELearning.Application.Interfaces;
 using ELearning.Common.Settings;
+using ELearning.Domain.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -16,8 +17,9 @@ public class JwtService : IJwtService
     {
         _jwtOptions = jwtOptions.Value;
     }
-    public string CreateAccessToken(IEnumerable<Claim> claims)
+    public string CreateAccessToken(AppUser user)
     {
+        var claims = BuildClaims(user);
         //Create access token
 
         var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(_jwtOptions.Key));
@@ -32,7 +34,6 @@ public class JwtService : IJwtService
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
-
     }
 
     public string CreateRefreshToken()
@@ -47,4 +48,11 @@ public class JwtService : IJwtService
     {
         return _jwtOptions.RefreshTokenExpiryInDays;
     }
+
+    private static List<Claim> BuildClaims(AppUser user) =>
+    [
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
+        new Claim("DisplayName", $"{user.FirstName} {user.LastName}".Trim())
+    ];
 }

@@ -1,8 +1,12 @@
+using System.Data;
+
 namespace ELearning.Application.IRepositories
 {
     public interface IUnitOfWork : IAsyncDisposable
     {
+        IDbConnection GetConnection();
         IGenericRepository<T> Repository<T>() where T : class;
+        ICurriculumRepository CurriculumRepository { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
         // Transaction helpers

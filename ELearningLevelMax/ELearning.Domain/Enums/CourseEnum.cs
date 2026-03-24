@@ -11,6 +11,8 @@ public enum CourseLevel
 public enum CourseStatus
 {
     Draft,
+    PendingReview,
     Published,
-    Archived,
+    Archived, //<=> Unpublised
+    Rejected
 }

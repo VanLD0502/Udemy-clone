@@ -16,15 +16,14 @@ public class IdentityService : IIdentityService
         _unitOfWork = unitOfWork;
     }
 
-    public string GetUserId()
+    public long GetUserId()
     {
         var userId = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (string.IsNullOrEmpty(userId))
-            throw new Exception("User not authenticated.");
-        return userId;
+
+        return userId != null ? long.Parse(userId) : throw new InvalidOperationException("User ID claim not found.");
     }
 
-    public Task<bool> IsOwnerAsync(string userId, Guid courseId)
+    public Task<bool> IsOwnerAsync(long userId, long courseId)
     {
         return _unitOfWork.Repository<Course>().AnyAsync(c => c.Id == courseId && c.InstructorId == userId);
     }

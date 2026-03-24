@@ -3,20 +3,20 @@ using ELearning.Application.IRepositories;
 using ELearning.Models.Entities;
 using MediatR;
 
-namespace ELearning.Application.Features.Currency.Queries.GetAllCurrencyConfigs;
+namespace ELearning.Application.Features.Currencies.Queries.GetAllCurrencyConfigs;
 
-public record GetAllCurrencyConfigsQuery : IRequest<Result<List<CurrencyConfig>>>;
-public class GetAllCurrencyConfigsHandler : IRequestHandler<GetAllCurrencyConfigsQuery, Result<List<CurrencyConfig>>>
+public record GetAllCurrencyConfigsQuery : IRequest<Result<List<Models.Entities.Currency>>>;
+public class GetAllCurrencyConfigsHandler : IRequestHandler<GetAllCurrencyConfigsQuery, Result<List<Models.Entities.Currency>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     public GetAllCurrencyConfigsHandler(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
     }
-    public async Task<Result<List<CurrencyConfig>>> Handle(GetAllCurrencyConfigsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<Models.Entities.Currency>>> Handle(GetAllCurrencyConfigsQuery request, CancellationToken cancellationToken)
     {
-        var currencyConfigs = await _unitOfWork.Repository<CurrencyConfig>()
+        var currencyConfigs = await _unitOfWork.Repository<Models.Entities.Currency>()
             .GetAllAsync(cancellationToken: cancellationToken);
-        return Result<List<CurrencyConfig>>.Success(currencyConfigs);
+        return Result<List<Models.Entities.Currency>>.Success(currencyConfigs);
     }
 }

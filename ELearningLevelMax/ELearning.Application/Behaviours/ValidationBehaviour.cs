@@ -1,3 +1,4 @@
+using ELearning.Application.Common;
 using FluentValidation;
 using MediatR;
 
@@ -15,16 +16,39 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_validators.Any())
+        if (!_validators.Any()) return await next();
+
+        var context = new ValidationContext<TRequest>(request);
+        var validationResults = await Task.WhenAll(_validators.Select(v => v.ValidateAsync(context, cancellationToken)));
+
+        var failures = validationResults
+            .SelectMany(r => r.Errors)
+            .Where(f => f != null)
+            .ToList();
+
+        if (failures.Count != 0)
         {
-            var context = new ValidationContext<TRequest>(request);
-            var validationResults = await Task.WhenAll(_validators.Select(v => v.ValidateAsync(context, cancellationToken)));
-            var failures = validationResults.SelectMany(r => r.Errors).Where(f => f != null).ToList();
+            var errorMessages = string.Join(", ", failures.Select(f => f.ErrorMessage));
 
-            if (failures.Count != 0)
-                throw new ValidationException(failures);
+            if (typeof(TResponse).IsGenericType &&
+                typeof(TResponse).GetGenericArguments()[0] == typeof(Result<>))
+            {
+                var resultType = typeof(TResponse).GetGenericArguments()[0];
+
+                var failureMethod = typeof(Result<>)
+                    .MakeGenericType(resultType)
+                    .GetMethod("Failure", new[] { typeof(string), typeof(StatusCode) });
+
+                if (failureMethod != null)
+                {
+                    return (TResponse)failureMethod.Invoke(null, new object[] { errorMessages, StatusCode.BadRequest })!;
+                }
+            }
+
+            // Nếu không phải kiểu Result<T>, thì đành ném Exception nhưng nên là CustomException
+            throw new ValidationException(failures);
         }
-        return await next();
 
+        return await next();
     }
 }

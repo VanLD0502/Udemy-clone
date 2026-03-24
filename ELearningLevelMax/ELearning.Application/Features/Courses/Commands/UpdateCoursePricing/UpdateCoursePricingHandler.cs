@@ -9,7 +9,7 @@ using MediatR;
 
 namespace ELearning.Application.Features.Courses.Commands.UpdateCoursePricing;
 
-public record UpdateCoursePricingCommand(CoursePricingDto dto, Guid CourseId) : IRequest<Result<string>>;
+public record UpdateCoursePricingCommand(CoursePricingDto dto, long CourseId) : IRequest<Result<string>>;
 
 
 public class UpdateCoursePricingCommandHandler : IRequestHandler<UpdateCoursePricingCommand, Result<string>>
@@ -31,21 +31,29 @@ public class UpdateCoursePricingCommandHandler : IRequestHandler<UpdateCoursePri
     public async Task<Result<string>> Handle(UpdateCoursePricingCommand request, CancellationToken cancellationToken)
     {
         var instructorId = _identityService.GetUserId();
-        var draft = await _unitOfWork.Repository<CourseDraft>().FirstOrDefaultAsync(c => c.CourseId == request.CourseId && c.InstructorId == instructorId);
-        if (draft == null)
+
+        var course = await _unitOfWork.Repository<Course>().FirstOrDefaultAsync(c => c.Id == request.CourseId);
+        if (course == null)
         {
-            return Result<string>.Failure("Course draft not found.");
+            return Result<string>.Failure("Course not found.");
+        }
+        var priceTier = await _unitOfWork.Repository<PriceTier>().FirstOrDefaultAsync(p => p.Id == request.dto.PriceTierId);
+        if (priceTier == null)
+        {
+            return Result<string>.Failure("Price tier not found.");
+        }
+        course.PriceTierId = request.dto.PriceTierId;
+
+        if (priceTier.Price == 0)
+        {
+            course.IsPaid = false;
+        }
+        else
+        {
+            course.IsPaid = true;
         }
 
-        var courseDto = string.IsNullOrWhiteSpace(draft.ContentJson)
-            ? new CourseDto()
-            : JsonSerializer.Deserialize<CourseDto>(draft.ContentJson, _jsonOptions) ?? new CourseDto();
-
-        courseDto.Pricing = request.dto;
-        draft.ContentJson = JsonSerializer.Serialize(courseDto, _jsonOptions);
-
-        draft.UpdatedAt = DateTime.UtcNow;
-        _unitOfWork.Repository<CourseDraft>().Update(draft);
+        _unitOfWork.Repository<Course>().Update(course);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<string>.Success("Course pricing updated successfully.");

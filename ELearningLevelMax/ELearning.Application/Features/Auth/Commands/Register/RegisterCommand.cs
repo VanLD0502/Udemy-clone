@@ -1,3 +1,4 @@
+using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
 using MediatR;
 
@@ -9,4 +10,4 @@ public sealed record RegisterCommand(
     string FirstName,
     string LastName,
     string Password
-) : IRequest<RegisterResult>;
+) : IRequest<Result<string>>;

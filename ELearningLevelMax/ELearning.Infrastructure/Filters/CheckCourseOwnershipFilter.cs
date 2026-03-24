@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Principal;
+using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +11,12 @@ namespace ELearning.Infrastructure.Filters;
 public class CheckCourseOwnershipFilter : IAsyncActionFilter
 {
     private readonly IUnitOfWork _context;
+    private readonly IIdentityService _identityService;
 
-    public CheckCourseOwnershipFilter(IUnitOfWork unitOfWork)
+    public CheckCourseOwnershipFilter(IUnitOfWork unitOfWork, IIdentityService identityService)
     {
         _context = unitOfWork;
+        _identityService = identityService;
     }
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -24,14 +28,13 @@ public class CheckCourseOwnershipFilter : IAsyncActionFilter
             return;
         }
 
-        var courseId = Guid.Parse(courseIdRaw!.ToString()!);
+        var courseId = long.Parse(courseIdRaw!.ToString()!);
 
-        // 2. Lấy UserId từ Claims (đã qua Authentication)
-        var userId = context.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
 
         // 3. Kiểm tra DB
         var isOwner = await _context.Repository<Course>()
-            .AnyAsync(c => c.Id == courseId && c.InstructorId == userId);
+            .AnyAsync(c => c.Id == courseId && c.InstructorId == _identityService.GetUserId());
 
         if (!isOwner)
         {

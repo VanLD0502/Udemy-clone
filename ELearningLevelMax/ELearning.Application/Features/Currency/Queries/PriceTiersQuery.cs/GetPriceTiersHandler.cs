@@ -1,14 +1,12 @@
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Currency;
+using ELearning.Application.DTOs.Pricing;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
-using ELearning.Models.Entities;
-using ELearning.Models.Entities.Courses;
 using Mapster;
 using MapsterMapper;
 using MediatR;
 
-namespace ELearning.Application.Features.Currency.Queries.GetPriceTiersQuery;
+namespace ELearning.Application.Features.Currencies.Queries.GetPriceTiersQuery;
 
 public class GetPriceTiersHandler : IRequestHandler<GetPriceTiersQuery, Result<List<PriceTierDto>>>
 {

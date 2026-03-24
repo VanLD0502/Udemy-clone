@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Amazon.S3;
+using ELearning.Application.Features.Media.Commands.CreateVideoAsset;
 using ELearning.Application.Features.Media.Commands.UploadInit;
 using ELearning.Application.Interfaces;
 using ELearning.Domain.Common;

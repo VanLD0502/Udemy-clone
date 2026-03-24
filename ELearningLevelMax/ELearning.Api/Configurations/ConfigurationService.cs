@@ -12,6 +12,7 @@ using ELearning.Application.Configurations;
 using ELearning.Infrastructure.Configurations;
 using ELearning.Domain.Entities;
 using System.Text.Json.Serialization;
+using System.Text.Json;
 namespace Backend.Configurations;
 
 public static class ConfigurationService
@@ -51,6 +52,7 @@ public static class ConfigurationService
         {
             options.JsonSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter());
+            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         });
         services.AddEndpointsApiExplorer();
         services.AddCors(options =>

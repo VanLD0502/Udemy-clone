@@ -1,10 +1,7 @@
 using ELearning.Application.IRepositories;
 using ELearning.Models.Entities;
-using ELearning.Models.Entities.Courses;
 using MediatR;
-using Microsoft.VisualBasic;
-
-namespace ELearning.Application.Features.Currency.Queries.GetAllValidCurrenciesQuery;
+namespace ELearning.Application.Features.Currencies.Queries.GetAllValidCurrenciesQuery;
 
 public class GetAllValidCurrenciesHandler : IRequestHandler<GetAllValidCurrenciesQuery, List<string>>
 {
@@ -15,9 +12,9 @@ public class GetAllValidCurrenciesHandler : IRequestHandler<GetAllValidCurrencie
     }
     public async Task<List<string>> Handle(GetAllValidCurrenciesQuery request, CancellationToken cancellationToken)
     {
-        var existingCurrencies = (await _unitOfWork.Repository<CurrencyConfig>()
+        var existingCurrencies = (await _unitOfWork.Repository<Currency>()
             .GetAllAsync(null, null, cancellationToken))
-            .Select(c => c.Currency)
+            .Select(c => c.Code)
             .ToHashSet();
 
         var cultures = System.Globalization.CultureInfo

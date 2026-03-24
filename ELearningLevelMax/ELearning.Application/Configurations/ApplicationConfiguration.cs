@@ -1,14 +1,7 @@
 using System.Reflection;
 using ELearning.Application.Behaviours;
-using ELearning.Application.Common.Settings;
-using ELearning.Application.DTOs.Currency;
-using ELearning.Application.Interfaces;
-using ELearning.Common.Settings;
-using ELearning.Models.Entities.Courses;
 using FluentValidation;
-using Mapster;
 using MediatR;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ELearning.Application.Configurations;

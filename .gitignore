@@ -1,18 +1,38 @@
-# --- Frontend (React/Node) ---
-frontend/node_modules/
-frontend/dist/
-frontend/build/
-frontend/.env
-frontend/.eslintcache
-
-# --- Backend (ASP.NET Core) ---
-backend/bin/
-backend/obj/
-backend/appsettings.Development.json
-backend/.vs/
-backend/out/
-
 # --- OS / IDE General ---
 .DS_Store
 Thumbs.db
 .vscode/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# --- .NET Specific (ASP.NET Core) ---
+# Tự động chặn tất cả thư mục bin và obj ở bất kỳ cấp độ nào
+**/bin/
+**/obj/
+**/publish/
+**/out/
+# Chặn các file cấu hình cá nhân
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# --- Frontend (React/Vite) ---
+**/node_modules/
+**/dist/
+**/build/
+**/.env
+**/.env.local
+**/.eslintcache
+**/npm-debug.log*
+
+# --- Trình duyệt & Log ---
+*.log
+.idea/
+
+[Bb]in/
+[Oo]bj/
+appsettings.Development.json
+**/appsettings.json
+appsettings.Local.json
+# Nếu bạn lỡ để key ở appsettings.json bản gốc thì hãy xóa key đó đi và dùng environment variable hoặc user-secrets

@@ -5,7 +5,7 @@ namespace ELearning.Application.Interfaces;
 
 public interface ICouponService
 {
-    Task AddCouponAsync(Coupon coupon);
-    public Task<(string code, decimal discountValue)?> GetBestActiveCouponAsync();
+    Task AddGlobalCouponAsymc(Coupon coupon);
+    public Task<Coupon?> GetGlobalCouponAsync();
     public Task<Dictionary<string, Coupon>> GetCouponsAsync(List<string> codes);
 }

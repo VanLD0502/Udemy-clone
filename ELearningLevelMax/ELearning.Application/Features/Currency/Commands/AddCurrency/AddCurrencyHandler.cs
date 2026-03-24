@@ -5,7 +5,7 @@ using ELearning.Models.Entities.Courses;
 using MediatR;
 using Microsoft.VisualBasic;
 using System.Globalization;
-namespace ELearning.Application.Features.Currency.Commands.AddCurrency;
+namespace ELearning.Application.Features.Currencies.Commands.AddCurrency;
 
 public class AddCurrencyHandler : IRequestHandler<AddCurrencyCommand, Result<string>>
 {
@@ -30,21 +30,21 @@ public class AddCurrencyHandler : IRequestHandler<AddCurrencyCommand, Result<str
                 return Result<string>.Failure("Invalid currency code.");
             }
 
-            var existingCurrency = await _unitOfWork.Repository<CurrencyConfig>()
-                .FirstOrDefaultAsync(c => c.Currency == upperCode);
+            var existingCurrency = await _unitOfWork.Repository<Models.Entities.Currency>()
+                .FirstOrDefaultAsync(c => c.Code == upperCode);
             if (existingCurrency != null)
             {
                 return Result<string>.Failure("Currency already exists.");
             }
 
-            var currencyConfig = new CurrencyConfig
+            var currencyConfig = new Models.Entities.Currency
             {
-                Currency = request.Currency,
+                Code = request.Currency,
                 ExchangeRate = request.ExchangeRate,
                 RoundingType = request.RoundingType
             };
 
-            _unitOfWork.Repository<CurrencyConfig>().Add(currencyConfig);
+            _unitOfWork.Repository<Models.Entities.Currency>().Add(currencyConfig);
             await _unitOfWork.SaveChangesAsync();
 
             return Result<string>.Success("Currency added successfully.");

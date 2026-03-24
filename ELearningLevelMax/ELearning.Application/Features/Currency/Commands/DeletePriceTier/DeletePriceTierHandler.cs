@@ -5,7 +5,7 @@ using ELearning.Models.Entities;
 using ELearning.Models.Entities.Courses;
 using MediatR;
 
-namespace ELearning.Application.Features.Currency.Commands.DeletePriceTier;
+namespace ELearning.Application.Features.Currencies.Commands.DeletePriceTier;
 
 public record DeletePriceTierCommand(int Id) : IRequest<Result<string>>;
 

@@ -11,7 +11,7 @@ public class Category
 
     public string Slug { get; set; } = string.Empty;
 
-    public string CreatedBy { get; set; } = string.Empty;
+    public long? CreatedBy { get; set; } = 0;
     public virtual Category? ParentCategory { get; set; }
     public virtual ICollection<Category> SubCategories { get; set; } = new List<Category>();
 }

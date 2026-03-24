@@ -4,9 +4,8 @@ using ELearning.Domain.Common;
 
 namespace ELearning.Domain.Entities;
 
-public class Asset
+public class Asset : BaseEntity
 {
-    public long Id { get; set; }
     public string Class { get; set; } = "asset";
     public AssetType AssetType { get; set; }
     public string Title { get; set; } = null!;
@@ -17,9 +16,7 @@ public class Asset
     public string ContentSummary { get; set; } = string.Empty;
     public string Key { get; set; } = null!;
     public List<string> ProcessingErrors { get; set; } = new List<string>();
-    public double TimeEstimation { get; set; } = 0;
-
-    public DateTime? CreatedAt { get; set; }
+    public long TimeEstimation { get; set; } = 0;
 }
 
 public enum AssetStatus
@@ -32,6 +29,7 @@ public enum AssetStatus
 public enum AssetType
 {
     Video,
-    File,
-    Article
+    ExternalLink,
+    SourceCode,
+    File
 }

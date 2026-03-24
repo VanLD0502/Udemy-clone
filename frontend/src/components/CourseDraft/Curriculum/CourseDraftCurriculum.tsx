@@ -1,54 +1,81 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { PlusSquare, Loader2 } from "lucide-react";
-import api from "@/lib/axios.ts";
-import CourseDraftHeader from "../CourseDraftHeader.tsx";
-import CurriculumSection from "./CurriculumSection.tsx";
+import api from "@/lib/axios";
+import CourseDraftHeader from "../CourseDraftHeader";
 
-// --- Interfaces ---
-export interface Lesson {
-	id: string;
+// Định nghĩa các loại Class mà Backend trả về
+export type CurriculumClass = "chapter" | "lecture" | "quiz";
+
+/**
+ * Base Interface tương ứng với CurriculumItem Entity ở Backend
+ */
+interface BaseCurriculumItem {
+	id: number;
+	courseId: number;
 	title: string;
-	order?: number;
+	description: string;
+	// Hai trường meta do Handler của bạn tự thêm vào
+	class: CurriculumClass;
+	objectIndex: number;
 }
-export interface Section {
-	id: string;
-	title: string;
+
+/**
+ * Chapter không có thuộc tính riêng ngoài Base
+ */
+export interface ChapterItem extends BaseCurriculumItem {
+	class: "chapter";
 }
-export interface CurriculumItem {
-	id: string;
-	class: "section" | "lesson";
+
+/**
+ * Lecture tương ứng với class Lecture : CurriculumItem
+ */
+export interface LectureItem extends BaseCurriculumItem {
+	class: "lecture";
+	assetId?: number | null;
+	isPreview: boolean;
+	isDownloadable: boolean;
+	// Bạn có thể thêm asset và resources vào đây nếu sau này cần dùng
 }
-export interface Curriculum {
-	curriculumItems: CurriculumItem[];
-	sectionDict: Record<string, Section>;
-	lessonDict: Record<string, Lesson>;
+
+/**
+ * Quiz tương ứng với class Quiz : CurriculumItem
+ */
+export interface QuizItem extends BaseCurriculumItem {
+	class: "quiz";
+	durationInMinutes: number;
+	passPercent: number;
+	numberOfQuestions: number;
+	isPreview: boolean;
+}
+
+export type CurriculumType = ChapterItem | LectureItem | QuizItem;
+
+interface ChapterGroup {
+	chapter: ChapterItem | null;
+	items: Array<LectureItem | QuizItem>;
 }
 
 const CourseDraftCurriculum = () => {
 	const { courseId = "" } = useParams();
-	const [curriculum, setCurriculum] = useState<Curriculum>({
-		curriculumItems: [],
-		sectionDict: {},
-		lessonDict: {},
-	});
+
+	const [curriculumItems, setCurriculumItems] = useState<CurriculumType[]>(
+		[],
+	);
 	const [loading, setLoading] = useState(true);
-	const [isAddingSection, setIsAddingSection] = useState(false);
-	const [newSectionTitle, setNewSectionTitle] = useState("");
+
+	const [isAddingChapter, setIsAddingChapter] = useState(false);
+	const [newChapterTitle, setNewChapterTitle] = useState("");
 
 	// --- Fetch Data ---
 	useEffect(() => {
 		const fetchCurriculum = async () => {
 			try {
+				// Giả định endpoint mới trả về flat array { data: CurriculumType[] }
 				const response = await api.get(
 					`/course-drafts/${courseId}/curriculum`,
 				);
-				const data = response.data;
-				setCurriculum({
-					curriculumItems: data.curriculumItems ?? [],
-					sectionDict: data.sectionDict ?? {},
-					lessonDict: data.lessonDict ?? {},
-				});
+				setCurriculumItems(response.data.data || []);
 			} catch (error) {
 				console.error("Failed to fetch:", error);
 			} finally {
@@ -58,88 +85,47 @@ const CourseDraftCurriculum = () => {
 		fetchCurriculum();
 	}, [courseId]);
 
-	// --- Logic Xử lý Data ---
-	const sectionsToRender = () => {
-		const sections: Array<{ section: Section; lessons: Lesson[] }> = [];
-		let currentSection: { section: Section; lessons: Lesson[] } | null =
-			null;
+	// --- 2. THUẬT TOÁN GOM NHÓM (Cực kỳ quan trọng) ---
+	// Biến mảng phẳng thành các cụm Chapter -> [Lecture, Quiz]
+	const groupedCurriculum = useMemo(() => {
+		const groups: ChapterGroup[] = [];
+		let currentGroup: ChapterGroup | null = null;
 
-		curriculum.curriculumItems.forEach((item) => {
-			if (item.class === "section") {
-				const s = curriculum.sectionDict[item.id] || {
-					id: item.id,
-					title: "Untitled",
-				};
-				currentSection = { section: s, lessons: [] };
-				sections.push(currentSection);
-			} else if (item.class === "lesson" && currentSection) {
-				const lesson = curriculum.lessonDict[item.id];
-				if (lesson) currentSection.lessons.push(lesson);
+		curriculumItems.forEach((item) => {
+			if (item.class === "chapter") {
+				currentGroup = { chapter: item, items: [] };
+				groups.push(currentGroup);
+			} else if (item.class === "lecture" || item.class === "quiz") {
+				// Nếu chưa có chapter nào mà đã có bài học (dữ liệu rác/lỗi), tự tạo nhóm null
+				if (!currentGroup) {
+					currentGroup = { chapter: null, items: [] };
+					groups.push(currentGroup);
+				}
+				currentGroup.items.push(item);
 			}
 		});
-		return sections;
-	};
+
+		return groups;
+	}, [curriculumItems]);
 
 	// --- API Handlers ---
-	const handleAddSection = async () => {
-		if (!newSectionTitle.trim()) return;
+	const handleAddChapter = async () => {
+		if (!newChapterTitle.trim()) return;
 		try {
+			// Cập nhật endpoint theo chuẩn mới
 			const response = await api.post(
-				`/course-drafts/${courseId}/curriculum/sections`,
-				{ title: newSectionTitle },
-			);
-			const newSection: Section = response.data;
-			setCurriculum((prev) => ({
-				...prev,
-				curriculumItems: [
-					...prev.curriculumItems,
-					{ id: newSection.id, class: "section" },
-				],
-				sectionDict: {
-					...prev.sectionDict,
-					[newSection.id]: newSection,
+				`/courses/${courseId}/curriculum/chapters`,
+				{
+					title: newChapterTitle,
 				},
-			}));
-			setNewSectionTitle("");
-			setIsAddingSection(false);
-		} catch (e) {
-			console.error(e);
-		}
-	};
-
-	const handleAddLesson = async (sectionId: string, title: string) => {
-		try {
-			const response = await api.post(
-				`/course-drafts/${courseId}/curriculum/lessons`,
-				{ title },
 			);
-			const newLesson: Lesson = response.data;
+			const newChapter: ChapterItem = response.data; // FE nhận thẳng object mới
 
-			setCurriculum((prev) => {
-				const items = [...prev.curriculumItems];
-				const sIdx = items.findIndex(
-					(it) => it.class === "section" && it.id === sectionId,
-				);
-				let insertIdx = sIdx + 1;
-				while (
-					insertIdx < items.length &&
-					items[insertIdx].class === "lesson"
-				)
-					insertIdx++;
+			// Push thẳng vào mảng phẳng
+			setCurriculumItems((prev) => [...prev, newChapter]);
 
-				items.splice(insertIdx, 0, {
-					id: newLesson.id,
-					class: "lesson",
-				});
-				return {
-					...prev,
-					curriculumItems: items,
-					lessonDict: {
-						...prev.lessonDict,
-						[newLesson.id]: newLesson,
-					},
-				};
-			});
+			setNewChapterTitle("");
+			setIsAddingChapter(false);
 		} catch (e) {
 			console.error(e);
 		}
@@ -157,61 +143,85 @@ const CourseDraftCurriculum = () => {
 			<div className="max-w-5xl mx-auto flex flex-col gap-8 px-4">
 				<CourseDraftHeader
 					title="Course Curriculum"
-					description="Organize your sections and lessons."
-					needSaveButton={false} // Ẩn nút Save ở header vì chúng ta sẽ lưu từng phần riêng biệt
+					description="Organize your chapters, lectures, and quizzes."
+					needSaveButton={false}
 				/>
 
 				<div className="flex flex-col gap-6">
-					{sectionsToRender().map((item, index) => (
-						<CurriculumSection
-							key={item.section.id}
-							section={item.section}
-							lessons={item.lessons}
-							order={index + 1}
-							onAddLesson={handleAddLesson}
-						/>
-					))}
+					{/* Render theo Group */}
+					{groupedCurriculum.map((group, index) => {
+						const chapterId = group.chapter
+							? group.chapter.id
+							: `orphan-${index}`;
 
-					{/* Add Section UI */}
-					{isAddingSection ? (
+						return (
+							<div
+								key={chapterId}
+								className="border p-4 mb-4 bg-white rounded-lg"
+							>
+								{/* Tạm thời render text chay để bạn thấy cấu trúc */}
+								<h2 className="font-bold text-lg mb-2">
+									{group.chapter
+										? `Chương ${group.chapter.objectIndex}: ${group.chapter.title}`
+										: "Bài học chưa phân chương"}
+								</h2>
+
+								<div className="pl-4 border-l-2 ml-2 space-y-2">
+									{group.items.map((item) => (
+										<div
+											key={item.id}
+											className="p-2 bg-slate-100 rounded"
+										>
+											{item.class === "lecture" &&
+												`📖 Bài ${item.objectIndex}: ${item.title}`}
+											{item.class === "quiz" &&
+												`🧩 Trắc nghiệm ${item.objectIndex}: ${item.title}`}
+										</div>
+									))}
+								</div>
+							</div>
+						);
+					})}
+
+					{/* Add Chapter UI (Đổi tên từ Section) */}
+					{isAddingChapter ? (
 						<div className="bg-white dark:bg-slate-900 border-2 border-primary rounded-xl p-6 flex flex-col gap-4 shadow-lg animate-in slide-in-from-bottom-2">
 							<input
 								autoFocus
 								className="w-full bg-transparent border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
-								placeholder="New Section Title"
-								value={newSectionTitle}
+								placeholder="Tên chương mới..."
+								value={newChapterTitle}
 								onChange={(e) =>
-									setNewSectionTitle(e.target.value)
+									setNewChapterTitle(e.target.value)
 								}
-								onKeyDown={(e) =>
-									e.key === "Enter"
-										? handleAddSection()
-										: e.key === "Escape" &&
-											setIsAddingSection(false)
-								}
+								onKeyDown={(e) => {
+									if (e.key === "Enter") handleAddChapter();
+									if (e.key === "Escape")
+										setIsAddingChapter(false);
+								}}
 							/>
 							<div className="flex justify-end gap-3">
 								<button
-									onClick={() => setIsAddingSection(false)}
+									onClick={() => setIsAddingChapter(false)}
 									className="px-6 py-2 text-slate-500 font-bold"
 								>
-									Cancel
+									Hủy
 								</button>
 								<button
-									onClick={handleAddSection}
-									className="px-6 py-2 rounded-lg font-bold text-white bg-primary hover:bg-primary/90 transition-all"
+									onClick={handleAddChapter}
+									className="px-6 py-2 rounded-lg font-bold text-white bg-primary"
 								>
-									Save Section
+									Lưu Chương
 								</button>
 							</div>
 						</div>
 					) : (
 						<button
-							onClick={() => setIsAddingSection(true)}
-							className="flex items-center justify-center gap-2 w-full py-5 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl text-slate-500 font-bold hover:border-primary hover:text-primary transition-all group"
+							onClick={() => setIsAddingChapter(true)}
+							className="flex items-center justify-center gap-2 w-full py-5 border-2 border-dashed border-slate-300 rounded-xl font-bold hover:border-primary hover:text-primary transition-all group"
 						>
 							<PlusSquare className="w-6 h-6 group-hover:scale-110 transition-transform" />
-							<span>Add New Section</span>
+							<span>Thêm Chương Mới (Chapter)</span>
 						</button>
 					)}
 				</div>

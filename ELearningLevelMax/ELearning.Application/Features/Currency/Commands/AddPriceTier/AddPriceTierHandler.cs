@@ -5,7 +5,7 @@ using ELearning.Models.Entities;
 using ELearning.Models.Entities.Courses;
 using MediatR;
 
-namespace ELearning.Application.Features.Currency.Commands.AddPriceTier;
+namespace ELearning.Application.Features.Currencies.Commands.AddPriceTier;
 
 public class AddPriceTierHandler : IRequestHandler<AddPriceTierCommand, Result<string>>
 {
