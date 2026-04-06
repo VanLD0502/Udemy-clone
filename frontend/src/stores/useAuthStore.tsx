@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
 import type { User } from "@/types/user";
+import { th } from "zod/v4/locales";
 
 let fetchMePromise: Promise<void> | null = null;
 
@@ -55,6 +56,7 @@ export const useAuthStore = create<AuthState>()(
 					toast.error(
 						"Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",
 					);
+					throw error; // re-throw để component có thể xử lý nếu cần, ví dụ redirect về login page nếu token hết hạn khi fetchMe()
 				}
 			},
 

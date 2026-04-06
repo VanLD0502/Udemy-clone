@@ -5,6 +5,7 @@ import path from "path";
 // https://vite.dev/config/
 export default defineConfig({
 	plugins: [react(), tailwindcss()],
+
 	resolve: {
 		alias: {
 			"@": path.resolve(__dirname, "./src"),
@@ -14,5 +15,7 @@ export default defineConfig({
 		headers: {
 			"Cross-Origin-Opener-Policy": "same-origin-allow-popups",
 		},
+		host: "127.0.0.1", // Ép Vite chạy trên IP thay vì tên localhost
+		port: 5173,
 	},
 });

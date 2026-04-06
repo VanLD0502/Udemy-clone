@@ -1,32 +1,43 @@
 using FluentValidation;
 
-namespace ELearning.Application.Features.Media.Commands.UploadInit;
-
+namespace ELearning.Application.Features.Assets.Commands.UploadInit;
 
 public class UploadInitValidator : AbstractValidator<UploadInitCommand>
 {
+    // Định nghĩa danh sách các Bucket được phép
+    private static readonly string[] AllowedBuckets = { "images", "videos", "files", "avatars" };
+
+    // Định nghĩa các ContentType phổ biến (tùy thuộc vào yêu cầu của bạn)
+    private static readonly string[] AllowedContentTypes =
+    {
+        "image/jpeg", "image/png", "image/gif", "image/webp", // Images
+        "video/mp4", "video/mpeg", "video/quicktime",       // Videos
+        "application/pdf", "application/zip", "application/msword", // Files
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    };
+
     public UploadInitValidator()
     {
-        var allowedImages = new[] { "image/png", "image/jpeg", "image/webp" };
-        var allowedVideos = new[] { "video/mp4", "video/webm" };
+        // RuleFor(x => x.BucketName)
+        //     .NotEmpty().WithMessage("Bucket name is required.")
+        //     .Must(bucket => AllowedBuckets.Contains(bucket.ToLower()))
+        //     .WithMessage($"Bucket name must be one of the following: {string.Join(", ", AllowedBuckets)}");
 
-        RuleFor(x => x.UploadType)
-            .IsInEnum().WithMessage("Loại upload không hợp lệ.");
+        // RuleFor(x => x.ContentType)
+        //     .NotEmpty().WithMessage("Content type is required.")
+        //     .Must(type => AllowedContentTypes.Contains(type.ToLower()))
+        //     .WithMessage("This file type is not supported.");
 
-        RuleFor(x => x.ContentType)
-            .NotEmpty().WithMessage("Content type là bắt buộc.");
+        // // Rule bổ sung: Check logic chéo giữa Bucket và ContentType (Optional)
+        // RuleFor(x => x)
+        //     .Must(x => ValidateMatchBucketAndType(x.BucketName, x.ContentType))
+        //     .WithMessage("Content type does not match the selected bucket.");
+    }
 
-        // Validate cho Image
-        RuleFor(x => x.ContentType)
-            .Must(allowedImages.Contains)
-            .When(x => x.UploadType == Common.UploadType.Image)
-            .WithMessage($"Ảnh chỉ hỗ trợ các định dạng: {string.Join(", ", allowedImages)}");
-
-        // Validate cho Video
-        RuleFor(x => x.ContentType)
-            .Must(allowedVideos.Contains)
-            .When(x => x.UploadType == Common.UploadType.Video)
-            .WithMessage($"Video chỉ hỗ trợ các định dạng: {string.Join(", ", allowedVideos)}");
-
+    private bool ValidateMatchBucketAndType(string bucket, string contentType)
+    {
+        if (bucket.ToLower() == "images" && !contentType.StartsWith("image/")) return false;
+        if (bucket.ToLower() == "videos" && !contentType.StartsWith("video/")) return false;
+        return true;
     }
 }

@@ -1,7 +1,7 @@
 import React from "react";
 import { Star, Edit3, GraduationCap } from "lucide-react";
 import type { CourseViewData } from "@/types/course";
-
+import defaultCourseThumbnail from "@/assets/defaultCourseIcon.jpg";
 interface InstructorCourseCardProps {
 	course: CourseViewData;
 	onEdit?: (id: string) => void;
@@ -31,7 +31,7 @@ const InstructorCourseCard: React.FC<InstructorCourseCardProps> = ({
 				style={{ aspectRatio: "16/9" }}
 			>
 				<img
-					src={thumbnailKey}
+					src={thumbnailKey || defaultCourseThumbnail}
 					alt={title}
 					className="w-full h-full object-cover rounded-lg border border-slate-100 dark:border-slate-800"
 				/>

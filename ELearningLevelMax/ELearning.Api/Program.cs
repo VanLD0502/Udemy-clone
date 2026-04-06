@@ -2,20 +2,10 @@
 using Backend.Configurations;
 using ELearning.Application.Interfaces;
 using ELearning.Infrastructure.Context;
-using Hangfire;
 
-var builder = WebApplication.CreateBuilder(args).ConfigureBuilder();
+var builder = WebApplication.CreateBuilder(args).AddApiConfiguration();
 
-builder.Services.AddHangfire(configuration => configuration
-    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-    .UseSimpleAssemblyNameTypeSerializer()
-    .UseRecommendedSerializerSettings()
-    .UseSqlServerStorage(builder.Configuration.GetConnectionString("Sql")));
 
-builder.Services.AddHangfireServer(options =>
-{
-    options.WorkerCount = 5; // Số lượng đầu bếp xử lý cùng lúc
-});
 var app = builder.Build().ConfigureApp();
 
 using (var scope = app.Services.CreateScope())
@@ -36,7 +26,5 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "Có biến khi nạp dữ liệu mẫu bác ơi!");
     }
 }
-app.UseHangfireDashboard();
-
 app.Run();
 

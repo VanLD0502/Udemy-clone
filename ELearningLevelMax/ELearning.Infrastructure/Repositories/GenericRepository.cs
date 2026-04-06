@@ -17,7 +17,10 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public IQueryable<T> Query() => _dbSet.AsQueryable();
 
-    public Task<T?> GetByIdAsync(object id) => _dbSet.FindAsync(id).AsTask();
+    public async Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default)
+    {
+        return await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+    }
 
     public void Add(T entity) => _dbSet.Add(entity);
 

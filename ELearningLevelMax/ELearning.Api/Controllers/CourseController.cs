@@ -47,14 +47,25 @@ public class CourseController : ControllerBase
         return BadRequest(result.Message);
     }
 
-    [HttpPatch("{CourseId}/basic-info")]
-    public async Task<IActionResult> UpdateCourseBasicInfo(long CourseId, [FromForm] CourseBasicInfoRequest request)
+    [HttpGet("{CourseId}")]
+    public async Task<IActionResult> GetCourse(long CourseId, [FromQuery] string fields = "")
     {
+        var query = new GetCourseQuery(CourseId, fields);
+        var result = await _mediator.Send(query);
+        if (result.IsSuccess)
+            return Ok(result.Data);
+        return StatusCode(result.Status, result.Message);
+    }
+
+    [HttpPatch("{CourseId}/basic-info")]
+    public async Task<IActionResult> UpdateCourseBasicInfo(long CourseId, [FromBody] CourseBasicInfoRequest request)
+    {
+        Console.WriteLine($"Received request to update course {CourseId} with title: {request.Title ?? "Title null"}, categoryId: {request.CategoryId ?? -1}, subCategoryId: {request.SubCategoryId ?? -1}, level: {request.Level}, description: {request.Description ?? "Description null"}, thumbnailKey: {request.ThumbnailKey}");
         var query = new UpdateCourseBasicInfoCommand(CourseId, request);
         var result = await _mediator.Send(query);
         if (result.IsSuccess)
             return Ok(result.Data);
-        return BadRequest(result.Message);
+        return StatusCode(result.Status, result.Message);
     }
 
     [HttpPost("{CourseId}/chapters")]
@@ -64,7 +75,7 @@ public class CourseController : ControllerBase
         var result = await _mediator.Send(command);
         if (result.IsSuccess)
             return Ok(result.Data);
-        return BadRequest(result.Message);
+        return StatusCode(result.Status, result.Message);
     }
 
     [HttpPost("{CourseId}/lectures")]
@@ -74,17 +85,17 @@ public class CourseController : ControllerBase
         var result = await _mediator.Send(command);
         if (result.IsSuccess)
             return Ok(result.Data);
-        return BadRequest(result.Message);
+        return StatusCode(result.Status, result.Message);
     }
 
-    [HttpGet("{CourseId}/instructor-curriculum-items")]
+    [HttpGet("{CourseId}/curriculum-items")]
     public async Task<IActionResult> GetInstructorCurriculumItems(long CourseId)
     {
         var query = new GetCurriculumQuery(CourseId);
         var result = await _mediator.Send(query);
         if (result.IsSuccess)
             return Ok(result.Data);
-        return BadRequest(result.Message);
+        return StatusCode(result.Status, result.Message);
     }
 
     [HttpPut("{CourseId}/instructor-curriculum-items")]
@@ -94,17 +105,17 @@ public class CourseController : ControllerBase
         var result = await _mediator.Send(command);
         if (result.IsSuccess)
             return Ok(result.Data);
-        return BadRequest(result.Message);
+        return StatusCode(result.Status, result.Message);
     }
 
-    [HttpPut("{CourseId}/publish")]
+    [HttpPatch("{CourseId}/publish")]
     public async Task<IActionResult> PublishCourse(long CourseId)
     {
         // Implementation for publishing course
         return Ok();
     }
 
-    [HttpPut("{CourseId}/pricing")]
+    [HttpPatch("{CourseId}/pricing")]
     public async Task<IActionResult> UpdateCoursePricing(long CourseId, [FromBody] CoursePricingDto request)
     {
         var result = await _mediator.Send(new UpdateCoursePricingCommand(request, CourseId));
@@ -151,6 +162,18 @@ public class CourseController : ControllerBase
         if (result.IsSuccess)
             return Ok(result.Data);
         return BadRequest(result.Message);
+    }
+
+    [HttpPost("{CourseId}/lectures/{LectureId}/assign-asset/{AssetId}")]
+    public async Task<IActionResult> AssignAssetToLecture(long AssetId, long LectureId, long CourseId)
+    {
+        var command = new AssignAssetToLectureCommand(CourseId, LectureId, AssetId);
+        var result = await _mediator.Send(command);
+
+        if (!result.IsSuccess)
+            return BadRequest(result.Message);
+
+        return Ok(result.Data);
     }
 }
 

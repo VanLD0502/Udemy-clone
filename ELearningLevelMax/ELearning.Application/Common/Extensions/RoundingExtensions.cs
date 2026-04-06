@@ -6,6 +6,7 @@ public static class RoundingExtensions
 {
     public static decimal ApplyRounding(this decimal price, RoundingType type)
     {
+        if (price == 0) return 0;
         return type switch
         {
             RoundingType.SUFFIX_99 => Math.Floor(price) + 0.99m,

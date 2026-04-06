@@ -1,17 +1,14 @@
 import {
 	createBrowserRouter,
 	Navigate,
-	Route,
 	RouterProvider,
-	useNavigate,
 } from "react-router-dom";
 import LoginPage from "./pages/LoginPage.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
-import NotFound from "./pages/NotFound.tsx";
 import LandingPage from "./pages/LandingPage.tsx";
-import { toast, Toaster } from "sonner";
+import { Toaster } from "sonner";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { authService } from "./services/authService.ts";
 import { useAuthStore } from "./stores/useAuthStore.tsx";
 import Profile from "./pages/Profile.tsx";
@@ -25,18 +22,23 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ExamDetailPage from "./pages/ExamDetailPage.tsx";
 import ExamDoInfoPage from "./pages/ExamDoInfoPage.tsx";
 import ExamDoPage from "./pages/ExamDoPage.tsx";
-import RippleLoading from "./components/Exam/ExamDo/RippleLoading.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import CourseDetailPage from "./pages/CourseDetailPage.tsx";
-import CourseDraft from "./components/CourseDraft/CourseDraft.tsx";
-import CourseDraftBasicInfo from "./components/CourseDraft/CourseDraftBasicInfo.tsx";
-import CourseDraftPricing from "./components/CourseDraft/CourseDraftPricing.tsx";
-import CourseDraftCurriculum from "./components/CourseDraft/Curriculum/CourseDraftCurriculum.tsx";
 import InstructorDashboard from "./components/Instructor/InstructorDashboard.tsx";
 import CreateCourseFlow from "./components/Course/CreateCourseFlow.tsx";
-import Forbidden from "./pages/Forbidden.tsx";
+import Forbidden from "./pages/ForbiddenPage.tsx";
 import CheckoutPage from "./pages/CheckoutPage.tsx";
+import CourseDashboard from "./components/Instructor/CourseDashboard.tsx";
+import InstructorEditProfile from "./components/Instructor/InstructorEditProfile.tsx";
+import CourseEdit from "./components/CourseEdit/CourseSubEditPage/CourseEdit.tsx";
+import CourseBasicInfo from "./components/CourseEdit/CourseSubEditPage/CourseBasicInfo.tsx";
+import CourseCurriculum from "./components/CourseEdit/CourseSubEditPage/CourseCurriculum.tsx";
+import CourseEditPricing from "./components/CourseEdit/CourseSubEditPage/CourseEditPricing.tsx";
+import CoursePromotion from "./components/CourseEdit/CourseSubEditPage/CoursePromotion.tsx";
+import NotFound from "./pages/NotFound.tsx";
+import CourseViewPage from "./pages/CourseViewPage.tsx";
+import CourseFooter from "./components/Course/CourseFooter.tsx";
 const router = createBrowserRouter([
 	// --- PUBLIC ROUTES (Ai cũng vào được) ---
 	{ path: "/", element: <LandingPage /> },
@@ -47,6 +49,14 @@ const router = createBrowserRouter([
 	{
 		path: "/instructor",
 		element: <InstructorDashboard />,
+		children: [
+			{
+				index: true,
+				element: <Navigate to="profile" replace />,
+			},
+			{ path: "courses", element: <CourseDashboard /> },
+			{ path: "profile", element: <InstructorEditProfile /> },
+		],
 	},
 	{
 		path: "/instructor/course/create/:step",
@@ -55,6 +65,10 @@ const router = createBrowserRouter([
 	{
 		path: "/checkout",
 		element: <CheckoutPage />,
+	},
+	{
+		path: "/course/:courseId/lecture/:lectureId",
+		element: <CourseViewPage />,
 	},
 
 	// --- PROTECTED ROUTES (Cần đăng nhập) ---
@@ -82,7 +96,7 @@ const router = createBrowserRouter([
 			{ path: "exams/:examId/do", element: <ExamDoPage /> },
 			{
 				path: "/instructor/course/:courseId/manage",
-				element: <CourseDraft />, // Đây là Layout chứa Sidebar và <Outlet />
+				element: <CourseEdit />, // Đây là Layout chứa Sidebar và <Outlet />
 				children: [
 					// Khi vào link manage, tự động nhảy vào basic-info
 					{
@@ -90,18 +104,22 @@ const router = createBrowserRouter([
 						element: <Navigate to="basic-info" replace />,
 					},
 
-					{ path: "basic-info", element: <CourseDraftBasicInfo /> },
+					{ path: "basic-info", element: <CourseBasicInfo /> },
 					{
 						path: "curriculum",
-						element: <CourseDraftCurriculum />,
+						element: <CourseCurriculum />,
 					},
 					{
 						path: "pricing",
-						element: <CourseDraftPricing />,
+						element: <CourseEditPricing />,
 					},
 					{
 						path: "publish",
 						element: <div className="p-8">Component Publish</div>,
+					},
+					{
+						path: "promotions",
+						element: <CoursePromotion />,
 					},
 				],
 			},
@@ -109,7 +127,11 @@ const router = createBrowserRouter([
 	},
 
 	// 404
-	{ path: "*", element: <Forbidden /> },
+	{ path: "/forbidden", element: <Forbidden /> },
+	{
+		path: "*",
+		element: <NotFound />,
+	},
 ]);
 
 // ...existing code...

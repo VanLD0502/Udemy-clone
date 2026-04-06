@@ -1,22 +1,25 @@
 
 using ELearning.Application.Common;
+using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
 
-public record AssignAssetToLecture(Guid CourseId, Guid LectureId, Guid AssetId) : IRequest<Result<string>>;
+public record AssignAssetToLectureCommand(long CourseId, long LectureId, long AssetId) : IRequest<Result<string>>;
 
 
-public class AssignAssetToLectureHandler : IRequestHandler<AssignAssetToLecture, Result<string>>
+public class AssignAssetToLectureHandler : IRequestHandler<AssignAssetToLectureCommand, Result<string>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdentityService _identityService;
 
-    public AssignAssetToLectureHandler(IUnitOfWork unitOfWork)
+    public AssignAssetToLectureHandler(IUnitOfWork unitOfWork, IIdentityService identityService)
     {
         _unitOfWork = unitOfWork;
+        _identityService = identityService;
     }
 
-    public async Task<Result<string>> Handle(AssignAssetToLecture request, CancellationToken cancellationToken)
+    public async Task<Result<string>> Handle(AssignAssetToLectureCommand request, CancellationToken cancellationToken)
     {
         var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
         if (course is null) return Result<string>.Failure("Course not found.");
@@ -25,12 +28,14 @@ public class AssignAssetToLectureHandler : IRequestHandler<AssignAssetToLecture,
         if (lecture is null) return Result<string>.Failure("Lecture not found.");
 
 
-        var asset = await _unitOfWork.Repository<Asset>().GetByIdAsync(request.AssetId);
-        if (asset is null) return Result<string>.Failure("Asset not found.");
+        var asset = await _unitOfWork.Repository<Asset>().FirstOrDefaultAsync(a => a.Id == request.AssetId && a.UserId == _identityService.GetUserId());
+        if (asset is null) return Result<string>.Failure("Asset not found | Unauthorized.");
+
 
         long oldDuration = lecture.Duration;
 
-        lecture.AssetId = asset.Id;
+        asset.LectureId = lecture.Id;
+        _unitOfWork.Repository<Asset>().Update(asset);
         lecture.Duration = asset.TimeEstimation;
 
         course.VideoLength = course.VideoLength - oldDuration + asset.TimeEstimation;

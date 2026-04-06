@@ -1,8 +1,11 @@
 
 
 using System.Collections;
+using System.Linq.Expressions;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
 using ELearning.Application.Common;
+using ELearning.Application.DTOs.Course.Curriculum;
 using ELearning.Application.DTOs.Curriculum;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
@@ -29,13 +32,29 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
                 .OrderBy(x => x.Order)
                 .ToList();
 
+            Console.WriteLine($"Filtered Items Count: {filteredItems.Count} for CourseId: {request.CourseId}");
+
             var lectureIds = filteredItems.Where(i => i.Class == "lecture").Select(i => i.TargetId).ToList();
             var quizIds = filteredItems.Where(i => i.Class == "quiz").Select(i => i.TargetId).ToList();
             var chapterIds = filteredItems.Where(i => i.Class == "chapter").Select(i => i.TargetId).ToList();
 
-            var lectures = (await _unitOfWork.Repository<Lecture>().
-                GetAllAsync(l => lectureIds.Contains(l.Id), includes: l => l.Asset!))
+            var lectureViews = (await _unitOfWork.Repository<Lecture>().
+                GetAllAsync(l => lectureIds.Contains(l.Id), includes: [l => l.Assets]))
+                .Select(l => new LectureViewDto
+                {
+                    Id = l.Id,
+                    CourseId = l.CourseId,
+                    Title = l.Title,
+                    Description = l.Description,
+                    IsPreview = l.IsPreview,
+                    IsDownloadable = l.IsDownloadable,
+                    Duration = l.Duration,
+                    Resources = l.Assets.Where(a => a.LectureId == l.Id && a.AssetType != AssetType.Video).ToList(),
+                    Asset = l.Assets.FirstOrDefault(a => a.LectureId == l.Id && a.AssetType == AssetType.Video) ?? null
+                })
                 .ToDictionary(l => l.Id);
+
+
 
             var quizzes = (await _unitOfWork.Repository<Quiz>().GetAllAsync(q => quizIds.Contains(q.Id)))
                 .ToDictionary(q => q.Id);
@@ -55,7 +74,7 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
                 object? content = item.Class.ToLower() switch
                 {
                     "chapter" => chapters.GetValueOrDefault(item.TargetId),
-                    "lecture" => lectures.GetValueOrDefault(item.TargetId),
+                    "lecture" => lectureViews.GetValueOrDefault(item.TargetId),
                     "quiz" => quizzes.GetValueOrDefault(item.TargetId),
                     _ => null
                 };
@@ -80,7 +99,10 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
                     foreach (var prop in properties)
                     {
                         var value = prop.GetValue(content);
-                        flatItem[prop.Name] = value;
+
+                        var camelKey = JsonNamingPolicy.CamelCase.ConvertName(prop.Name);
+
+                        flatItem[camelKey] = value;
                     }
                 }
 

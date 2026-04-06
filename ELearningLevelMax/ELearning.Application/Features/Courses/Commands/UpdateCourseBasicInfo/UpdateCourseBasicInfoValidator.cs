@@ -23,9 +23,9 @@ public class UpdateCourseBasicInfoValidator : AbstractValidator<UpdateCourseBasi
             .Null().WithMessage("Subcategory cannot be set without a Category.")
             .When(x => !x.Dto.CategoryId.HasValue);
 
-        RuleFor(x => x.Dto.Level)
-            .NotNull().WithMessage("Course level is required.")
-            .IsInEnum().WithMessage("Invalid course level.");
+        // RuleFor(x => x.Dto.Level)
+        //     .NotNull().WithMessage("Course level is required.")
+        //     .IsInEnum().WithMessage("Invalid course level.");
 
         RuleFor(x => x.Dto.Description)
             .MinimumLength(20).WithMessage("Description must be at least 20 characters.")

@@ -5,7 +5,7 @@ using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
 
-namespace ELearning.Application.Features.Media.Queries.GetAsset;
+namespace ELearning.Application.Features.Assets.Queries.GetAsset;
 
 public class GetAssetQuery : IRequest<Result<Asset>>
 {

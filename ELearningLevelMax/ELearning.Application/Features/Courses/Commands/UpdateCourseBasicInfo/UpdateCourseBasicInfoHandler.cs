@@ -1,12 +1,8 @@
 using System.Text.Json;
 using ELearning.Application.Common;
-using ELearning.Application.Dtos;
-using ELearning.Application.DTOs;
-using ELearning.Application.Features.Courses.Commands.UpdateCourseBasicInfo;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
-using ELearning.Domain.Enums;
 using MapsterMapper;
 using MediatR;
 
@@ -18,7 +14,7 @@ public class UpdateCourseBasicInfoHandler : IRequestHandler<UpdateCourseBasicInf
     private readonly IUnitOfWork _unitOfWork;
     private readonly IIdentityService _identityService;
 
-    private readonly IMediaService _mediaService;
+    private readonly IAssetService _mediaService;
     private readonly IStorageService _storageService;
     private readonly IMapper _mapper;
 
@@ -28,7 +24,7 @@ public class UpdateCourseBasicInfoHandler : IRequestHandler<UpdateCourseBasicInf
         WriteIndented = false
     };
 
-    public UpdateCourseBasicInfoHandler(IUnitOfWork unitOfWork, IIdentityService identityService, IMediaService mediaService, IStorageService storageService, IMapper mapper)
+    public UpdateCourseBasicInfoHandler(IUnitOfWork unitOfWork, IIdentityService identityService, IAssetService mediaService, IStorageService storageService, IMapper mapper)
     {
         _unitOfWork = unitOfWork;
         _identityService = identityService;
@@ -39,13 +35,18 @@ public class UpdateCourseBasicInfoHandler : IRequestHandler<UpdateCourseBasicInf
 
     public async Task<Result<string>> Handle(UpdateCourseBasicInfoCommand request, CancellationToken cancellationToken)
     {
+        Console.WriteLine($"request.title: {request.Dto.Title}");
         try
         {
             var course = await _unitOfWork.Repository<Course>().FirstOrDefaultAsync(c => c.Id == request.CourseId);
-
             if (course == null)
             {
                 return Result<string>.Failure("Course not found.");
+            }
+
+            if (course.InstructorId != _identityService.GetUserId())
+            {
+                return Result<string>.Failure("You are not authorized to update this course.", StatusCode.Unauthorized);
             }
 
 

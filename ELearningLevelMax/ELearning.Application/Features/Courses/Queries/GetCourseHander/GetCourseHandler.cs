@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using MapsterMapper;
 using ELearning.Application.Common.Helper;
+using ELearning.Application.Interfaces;
 
 namespace ELearning.Application.Features.Courses.Queries.GetCourse;
 
@@ -15,11 +16,13 @@ public class GetCourseHandler : IRequestHandler<GetCourseQuery, Result<object>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IIdentityService _identityService;
 
-    public GetCourseHandler(IUnitOfWork unitOfWork, IMapper mapper)
+    public GetCourseHandler(IUnitOfWork unitOfWork, IMapper mapper, IIdentityService identityService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _identityService = identityService;
     }
     public async Task<Result<object>> Handle(GetCourseQuery request, CancellationToken cancellationToken)
     {
@@ -30,6 +33,11 @@ public class GetCourseHandler : IRequestHandler<GetCourseQuery, Result<object>>
             if (course == null)
             {
                 return Result<object>.Failure("Course not found.");
+            }
+
+            if (course.InstructorId != _identityService.GetUserId())
+            {
+                return Result<object>.Failure("You are not the instructor of this course.", StatusCode.Forbidden);
             }
 
             var fields = request.Fields.Split(',').Select(f => f.Trim()).ToList();

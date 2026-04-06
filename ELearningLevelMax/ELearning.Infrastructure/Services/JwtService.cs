@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using ELearning.Application.Interfaces;
 using ELearning.Common.Settings;
 using ELearning.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -11,16 +12,17 @@ namespace ELearning.Infrastructure.Services;
 
 public class JwtService : IJwtService
 {
-    private readonly JwtOptions _jwtOptions;
+    private readonly JwtSettings _jwtOptions;
+    private readonly UserManager<AppUser> _userManager;
 
-    public JwtService(IOptions<JwtOptions> jwtOptions)
+    public JwtService(IOptions<JwtSettings> jwtOptions, UserManager<AppUser> userManager)
     {
         _jwtOptions = jwtOptions.Value;
+        _userManager = userManager;
     }
-    public string CreateAccessToken(AppUser user)
+    public async Task<string> CreateAccessToken(AppUser user)
     {
-        var claims = BuildClaims(user);
-        //Create access token
+        var claims = await BuildClaims(user);
 
         var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(_jwtOptions.Key));
 
@@ -49,10 +51,23 @@ public class JwtService : IJwtService
         return _jwtOptions.RefreshTokenExpiryInDays;
     }
 
-    private static List<Claim> BuildClaims(AppUser user) =>
-    [
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
-        new Claim("DisplayName", $"{user.FirstName} {user.LastName}".Trim())
-    ];
+    private async Task<List<Claim>> BuildClaims(AppUser user)
+    {
+        var roles = await _userManager.GetRolesAsync(user);
+
+        Console.WriteLine($"Building claims for user: {user.UserName}, Roles: {string.Join(", ", roles)}");
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
+            new Claim("FullName", $"{user.FullName}".Trim())
+        };
+
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        return claims;
+    }
 }

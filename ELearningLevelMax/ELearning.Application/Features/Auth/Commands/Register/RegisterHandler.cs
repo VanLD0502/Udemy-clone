@@ -8,22 +8,35 @@ using MediatR;
 public class RegisterHandler : IRequestHandler<RegisterCommand, Result<string>>
 {
     private readonly IAuthService _authService;
+    private readonly ILocationService _locationService;
+    private readonly ICacheService _cacheService;
 
-    public RegisterHandler(IAuthService authService)
+    public RegisterHandler(IAuthService authService, ILocationService locationService, ICacheService cacheService)
     {
         _authService = authService;
+        _locationService = locationService;
+        _cacheService = cacheService;
     }
 
     public async Task<Result<string>> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
+        // Console.WriteLine($"from IP: {request.IpAddress}");
+        var (countryCode, currencyCode) = _locationService.GetLocationByIp(request.IpAddress);
+        // var otp = await _cacheService.GetAsync<string>($"otp:{request.Email}");
+
+        // if (otp == null || otp != request.Otp)
+        // {
+        //     Console.WriteLine($"OTP validation failed for email: {request.Email}. Provided OTP: {request.Otp}, Expected OTP: {otp}");
+        //     return Result<string>.Failure("OTP đã hết hạn hoặc không tồn tại", StatusCode.BadRequest);
+        // }
         try
         {
             var result = await _authService.RegisterAsync(
-                        username: request.Username,
                         email: request.Email,
-                        firstName: request.FirstName,
-                        lastName: request.LastName,
+                        fullName: request.FullName,
                         password: request.Password,
+                        countryCode: countryCode,
+                        currencyCode: currencyCode,
                         cancellationToken);
 
             if (result.Succeeded)

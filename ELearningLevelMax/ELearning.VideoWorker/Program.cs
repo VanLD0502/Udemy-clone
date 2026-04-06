@@ -18,7 +18,7 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
         {
             var config = new AmazonS3Config
             {
-                ServiceURL = "http://localhost:9000",
+                ServiceURL = "http://localhost:9111",
                 ForcePathStyle = true, // BẮT BUỘC cho MinIO
                 UseHttp = true
             };

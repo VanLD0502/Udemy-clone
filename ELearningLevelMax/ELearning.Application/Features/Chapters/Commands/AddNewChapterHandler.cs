@@ -20,6 +20,7 @@ public class AddNewChapterHandler : IRequestHandler<AddNewChapterCommand, Result
 
     public async Task<Result<Chapter>> Handle(AddNewChapterCommand request, CancellationToken cancellationToken)
     {
+        await _unitOfWork.BeginTransactionAsync();
         try
         {
             var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
@@ -29,16 +30,29 @@ public class AddNewChapterHandler : IRequestHandler<AddNewChapterCommand, Result
             {
                 Title = request.Title,
                 Description = string.Empty,
+                CourseId = request.CourseId
             };
 
             _unitOfWork.Repository<Chapter>().Add(chapter);
             await _unitOfWork.SaveChangesAsync();
+            var curriculumIndex = new CurriculumIndex
+            {
+                CourseId = request.CourseId,
+                Class = "chapter",
+                TargetId = chapter.Id,
+                Order = 0
+            };
+
+            _unitOfWork.Repository<CurriculumIndex>().Add(curriculumIndex);
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitAsync();
 
             return Result<Chapter>.Success(chapter);
 
         }
         catch (Exception ex)
         {
+            await _unitOfWork.RollbackAsync();
             return Result<Chapter>.Failure($"An error occurred while adding the chapter: {ex.Message}");
         }
     }

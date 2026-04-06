@@ -1,3 +1,4 @@
+import api from "@/lib/axios";
 import type { CreateBasicCourse } from "@/types/course";
 import type { CourseState } from "@/types/store";
 import { create } from "zustand/react";

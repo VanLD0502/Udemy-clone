@@ -29,7 +29,8 @@ public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<M
         {
             BasicInfo = basicInfoComplete,
             Curriculum = curriculumComplete,
-            Pricing = pricingComplete
+            Pricing = pricingComplete,
+            Promotions = true
         });
     }
 
@@ -39,8 +40,7 @@ public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<M
             && !string.IsNullOrWhiteSpace(course.Description)
             && course.CategoryId != null
             && course.SubCategoryId != null
-            && !string.IsNullOrWhiteSpace(course.ThumbnailKey)
-            && course.Level != null;
+            && !string.IsNullOrWhiteSpace(course.ThumbnailKey);
     }
 
     private bool IsCurriculumComplete(Course course)

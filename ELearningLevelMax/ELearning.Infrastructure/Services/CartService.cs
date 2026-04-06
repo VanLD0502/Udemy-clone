@@ -15,21 +15,30 @@ public class CartService : ICartService
     private readonly ICacheService _cacheService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPriceMatrixCache _priceMatrixCache;
+    private readonly IIdentityService _identityService;
 
     public CartService(
         ICouponService couponService,
         ICacheService cacheService,
         IUnitOfWork unitOfWork,
-        IPriceMatrixCache priceMatrixCache)
+        IPriceMatrixCache priceMatrixCache,
+        IIdentityService identityService)
     {
         _couponService = couponService;
         _cacheService = cacheService;
         _unitOfWork = unitOfWork;
         _priceMatrixCache = priceMatrixCache;
+        _identityService = identityService;
     }
 
     public async Task<List<CartItemResponse>> CalculateCartAsync(List<CartItem> cartItems)
     {
+        var userId = _identityService.GetUserId();
+        var user = await _unitOfWork.Repository<AppUser>().FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null) throw new Exception("User not found");
+
+        var currencyCode = user.CurrencyCode ?? "VND";
         if (!cartItems.Any()) return new List<CartItemResponse>();
 
         var now = DateTime.UtcNow;
@@ -60,7 +69,7 @@ public class CartService : ICartService
         {
             courseDict.TryGetValue(item.CourseId, out var course);
 
-            var price = _priceMatrixCache.GetPrice(course?.PriceTierId ?? 0, "USD");
+            var price = _priceMatrixCache.GetPrice(course?.PriceTierId ?? 0, currencyCode);
             var discount = 0m;
             var isValid = true;
             string? error = null;

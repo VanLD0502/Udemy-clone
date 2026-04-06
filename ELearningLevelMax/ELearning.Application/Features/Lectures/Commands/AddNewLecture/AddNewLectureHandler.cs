@@ -23,6 +23,7 @@ public class AddNewLectureHandler : IRequestHandler<AddNewLectureCommand, Result
 
     public async Task<Result<Lecture>> Handle(AddNewLectureCommand request, CancellationToken cancellationToken)
     {
+        await _unitOfWork.BeginTransactionAsync();
         try
         {
             var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
@@ -36,12 +37,23 @@ public class AddNewLectureHandler : IRequestHandler<AddNewLectureCommand, Result
 
             _unitOfWork.Repository<Lecture>().Add(lecture);
             await _unitOfWork.SaveChangesAsync();
+            var curriculumIndex = new CurriculumIndex
+            {
+                CourseId = request.CourseId,
+                Class = "lecture",
+                TargetId = lecture.Id,
+                Order = 0
+            };
+            _unitOfWork.Repository<CurriculumIndex>().Add(curriculumIndex);
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitAsync();
 
             return Result<Lecture>.Success(lecture);
 
         }
         catch (Exception ex)
         {
+            await _unitOfWork.RollbackAsync();
             return Result<Lecture>.Failure($"An error occurred while adding the lecture: {ex.Message}");
         }
     }

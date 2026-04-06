@@ -7,6 +7,10 @@ public static class PriceCalculator
 {
     public static decimal CalculateFinalPrice(decimal usdPrice, Currency config)
     {
+        if (usdPrice == 0)
+        {
+            return 0;
+        }
         decimal rawConvertedPrice = usdPrice * config.ExchangeRate;
 
         return config.RoundingType switch

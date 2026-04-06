@@ -1,4 +1,4 @@
-import CourseVideo from "@/components/Course/CourseVideo";
+import CourseVideoModal from "@/components/Course/CourseVideoModal";
 import Banner from "@/components/Landing/Banner";
 import CategoryList from "@/components/Landing/CategoryList";
 import CourseCardList from "@/components/Landing/CourseCardList";

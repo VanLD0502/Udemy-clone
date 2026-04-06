@@ -43,6 +43,13 @@ namespace ELearning.Infrastructure.Context
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            foreach (var property in builder.Model.GetEntityTypes()
+    .SelectMany(t => t.GetProperties())
+    .Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
+            {
+                property.SetColumnType("decimal(18,2)");
+            }
             // Add any additional configuration here
 
             builder.Entity<AppUser>(entity =>

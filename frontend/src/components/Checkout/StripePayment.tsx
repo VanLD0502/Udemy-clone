@@ -134,6 +134,15 @@ const UdemyCheckoutForm = ({
 					<div className="p-3 border border-gray-400 rounded-sm focus-within:border-black transition-colors bg-white">
 						<CardNumberElement
 							options={{ ...elementOptions, showIcon: true }}
+							onChange={(event) => {
+								if (event.complete) {
+									// Khi nhập đủ số, Stripe sẽ trả về brand (visa/mastercard)
+									console.log("Brand:", event.brand);
+								}
+								// Thông tin quốc gia thường nằm trong đối tượng element này sau khi gõ BIN
+								// Lưu ý: Stripe.js đôi khi ẩn thông tin này ở FE vì bảo mật,
+								// nhưng brand thì luôn có.
+							}}
 						/>
 					</div>
 				</div>

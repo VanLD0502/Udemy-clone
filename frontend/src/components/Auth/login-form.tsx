@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useState } from "react";
 import api from "@/lib/axios";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import GoogleLoginButton from "./GoogleLoginButton";
 import { authService } from "@/services/authService";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -44,15 +44,9 @@ export function LoginForm({
 	const onSubmit = async (data: FormValues) => {
 		const { username, password } = data;
 
-		try {
-			const res = await login(username, password);
+		await login(username, password);
 
-			toast.success("Đăng nhập thành công!");
-			navigate("/createquiz");
-		} catch (error) {
-			console.log(error);
-			toast.error("Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.");
-		}
+		navigate("/");
 	};
 	return (
 		<div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -162,7 +156,7 @@ export function LoginForm({
 							</Field>
 							<FieldDescription className="text-center">
 								Don&apos;t have an account?{" "}
-								<a href="#">Sign up</a>
+								<NavLink to="/register">Register</NavLink>
 							</FieldDescription>
 						</FieldGroup>
 					</form>

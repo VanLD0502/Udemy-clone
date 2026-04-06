@@ -6,7 +6,7 @@ namespace ELearning.Application.IRepositories
     public interface IGenericRepository<T> where T : class
     {
         IQueryable<T> Query();
-        Task<T?> GetByIdAsync(object id);
+        Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default);
         void Add(T entity);
         void Update(T entity);
         void Remove(T entity);

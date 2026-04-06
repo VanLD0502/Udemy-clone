@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ELearning.Application.Common;
+using ELearning.Application.Common.Settings;
 using ELearning.Application.Interfaces;
 using ELearning.Domain.Entities;
 using ELearning.Infrastructure.Context;
@@ -7,6 +8,7 @@ using Google.Apis.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace ELearning.Infrastructure.Services;
 
@@ -17,27 +19,31 @@ public sealed class AuthService : IAuthService
     private readonly IJwtService _jwtService;
     private readonly IConfiguration _configuration;
 
+    private readonly string DefaultAvatarUrl;
+    private readonly S3Setting _s3Setting;
     public AuthService(
         UserManager<AppUser> userManager,
         AppDbContext dbContext,
         IJwtService jwtService,
-        IConfiguration configuration)
+        IConfiguration configuration, IOptions<S3Setting> s3Setting)
     {
         _userManager = userManager;
         _dbContext = dbContext;
         _jwtService = jwtService;
         _configuration = configuration;
+        _s3Setting = s3Setting.Value;
+        DefaultAvatarUrl = $"{_s3Setting.BaseUrl}/avatars/avatardefault.jpg";
     }
 
-    public async Task<Result<AppUser>> LoginAsync(string username, string password, CancellationToken cancellationToken)
+    public async Task<Result<AppUser>> LoginAsync(string email, string password, CancellationToken cancellationToken)
     {
         try
         {
-            Console.WriteLine($"Attempting login for user: {username}");
-            var user = await _userManager.FindByNameAsync(username);
+            Console.WriteLine($"Attempting login for user: {email}");
+            var user = await _userManager.FindByEmailAsync(email);
             if (user is null || !await _userManager.CheckPasswordAsync(user, password))
             {
-                return Result<AppUser>.Failure("Tên đăng nhập hoặc mật khẩu không đúng", StatusCode.Unauthorized);
+                return Result<AppUser>.Failure("Email hoặc mật khẩu không đúng", StatusCode.Unauthorized);
             }
 
             return Result<AppUser>.Success(user);
@@ -51,17 +57,17 @@ public sealed class AuthService : IAuthService
     }
 
     public async Task<IdentityResult> RegisterAsync(
-        string username,
         string email,
-        string firstName,
-        string lastName,
+        string fullName,
         string password,
+        string countryCode,
+        string currencyCode,
         CancellationToken cancellationToken)
     {
         try
         {
             var isExists = await _userManager.Users.AnyAsync(
-                        x => x.UserName == username || x.Email == email,
+                        x => x.Email == email,
                         cancellationToken);
 
             if (isExists)
@@ -69,10 +75,12 @@ public sealed class AuthService : IAuthService
 
             var user = new AppUser
             {
-                UserName = username,
+                UserName = email,
                 Email = email,
-                FirstName = firstName,
-                LastName = lastName
+                FullName = fullName,
+                CountryCode = countryCode,
+                CurrencyCode = currencyCode,
+                AvatarUrl = DefaultAvatarUrl
             };
 
             IdentityResult result = await _userManager.CreateAsync(user, password);
@@ -108,8 +116,7 @@ public sealed class AuthService : IAuthService
             {
                 UserName = payload.Email,
                 Email = payload.Email,
-                FirstName = payload.GivenName,
-                LastName = payload.FamilyName
+                FullName = $"{payload.GivenName} {payload.FamilyName}".Trim(),
             };
 
             var createResult = await _userManager.CreateAsync(user);
@@ -144,12 +151,12 @@ public sealed class AuthService : IAuthService
         if (user is null)
             return Result<string>.Failure("Người dùng không tồn tại", StatusCode.NotFound);
 
-        return Result<string>.Success(_jwtService.CreateAccessToken(user));
+        return Result<string>.Success(await _jwtService.CreateAccessToken(user));
     }
 
     public async Task<AuthTokenResult> IssueTokensAsync(AppUser user, CancellationToken cancellationToken)
     {
-        var accessToken = _jwtService.CreateAccessToken(user);
+        var accessToken = await _jwtService.CreateAccessToken(user);
         var refreshToken = _jwtService.CreateRefreshToken();
         var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(_jwtService.GetRefreshTokenExpiryInDays());
 

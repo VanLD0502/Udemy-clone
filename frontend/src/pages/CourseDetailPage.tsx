@@ -4,7 +4,7 @@ import CourseFooter from "@/components/Course/CourseFooter";
 import CourseInstructor from "@/components/Course/CourseInstructor";
 import CourseReviews from "@/components/Course/CourseReviews";
 import CourseSidebarCard from "@/components/Course/CourseSidebarCard";
-import CourseVideo from "@/components/Course/CourseVideo";
+import CourseVideoModal from "@/components/Course/CourseVideoModal";
 import CourseWillLearn from "@/components/Course/CourseWillLearn";
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
@@ -28,7 +28,7 @@ const CourseDetailPage = () => {
 			<CourseFooter />
 
 			{showPreview && (
-				<CourseVideo
+				<CourseVideoModal
 					src={showPreview}
 					onClose={() => setShowPreview(null)}
 				/>

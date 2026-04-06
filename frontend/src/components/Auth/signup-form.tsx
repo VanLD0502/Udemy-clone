@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import api from "@/lib/axios";
 import { toast } from "sonner";
+import { NavLink, useNavigate } from "react-router-dom";
 
 const registerSchema = z
 	.object({
@@ -24,11 +25,7 @@ const registerSchema = z
 		confirmPassword: z
 			.string()
 			.min(6, { message: "Please confirm your password" }),
-		firstName: z.string().min(1, { message: "Họ là bắt buộc" }),
-		lastName: z.string().min(1, { message: "Tên là bắt buộc" }),
-		username: z
-			.string()
-			.min(6, { message: "Username must be at least 6 characters long" }),
+		fullName: z.string().min(1, { message: "Họ và tên là bắt buộc" }),
 	})
 	.refine((data) => data.password === data.confirmPassword, {
 		message: "Passwords do not match",
@@ -41,6 +38,7 @@ export function SignupForm({
 	className,
 	...props
 }: React.ComponentProps<"div">) {
+	const navigate = useNavigate();
 	const {
 		register,
 		handleSubmit,
@@ -50,17 +48,17 @@ export function SignupForm({
 	});
 
 	const onSubmit = async (data: SignUpFormValues) => {
-		const { email, password, firstName, lastName, username } = data;
+		const { email, password, fullName } = data;
 
 		try {
 			await api.post("/auth/register", {
 				email,
 				password,
-				firstName,
-				lastName,
-				username,
+				fullName,
+				otp: "123456",
 			});
 			toast.success("Đăng ký thành công! Vui lòng đăng nhập.");
+			navigate("/login");
 		} catch (error: any) {
 			if (error.response) {
 				toast.error(error.response.data || error.response.data.message);
@@ -87,16 +85,16 @@ export function SignupForm({
 								</p>
 							</div>
 							<Field>
-								<FieldLabel htmlFor="username">
-									Username
+								<FieldLabel htmlFor="fullName">
+									FullName
 								</FieldLabel>
 								<Input
-									id="username"
+									id="fullName"
 									type="text"
 									placeholder="abcxyz"
 									required
 									autoComplete="username"
-									{...register("username")}
+									{...register("fullName")}
 								/>
 								{/* <FieldDescription>
 									Chúng tôi sẽ sử dụng email này để liên hệ
@@ -107,9 +105,7 @@ export function SignupForm({
 							</Field>
 
 							<Field>
-								<FieldLabel htmlFor="username">
-									Email
-								</FieldLabel>
+								<FieldLabel htmlFor="email">Email</FieldLabel>
 								<Input
 									id="email"
 									type="email"
@@ -126,61 +122,29 @@ export function SignupForm({
 								</FieldDescription> */}
 							</Field>
 
-							<Field>
-								<Field className="grid grid-cols-2 gap-4">
-									<Field>
-										<FieldLabel htmlFor="firstName">
-											Tên
-										</FieldLabel>
-										<Input
-											id="firstName"
-											type="text"
-											required
-											{...register("firstName")}
-										/>
-									</Field>
-									<Field>
-										<FieldLabel htmlFor="lastName">
-											Họ
-										</FieldLabel>
-										<Input
-											id="lastName"
-											type="text"
-											required
-											{...register("lastName")}
-										/>
-									</Field>
+							<Field className="grid grid-cols-2 gap-4">
+								<Field>
+									<FieldLabel htmlFor="password">
+										Password
+									</FieldLabel>
+									<Input
+										id="password"
+										type="password"
+										autoComplete="new-password"
+										required
+										{...register("password")}
+									/>
 								</Field>
-								<FieldDescription>
-									Must be at least 8 characters long.
-								</FieldDescription>
-							</Field>
-
-							<Field>
-								<Field className="grid grid-cols-2 gap-4">
-									<Field>
-										<FieldLabel htmlFor="password">
-											Password
-										</FieldLabel>
-										<Input
-											id="password"
-											type="password"
-											autoComplete="new-password"
-											required
-											{...register("password")}
-										/>
-									</Field>
-									<Field>
-										<FieldLabel htmlFor="confirm-password">
-											Confirm Password
-										</FieldLabel>
-										<Input
-											id="confirm-password"
-											type="password"
-											autoComplete="new-password"
-											{...register("confirmPassword")}
-										/>
-									</Field>
+								<Field>
+									<FieldLabel htmlFor="confirm-password">
+										Confirm Password
+									</FieldLabel>
+									<Input
+										id="confirm-password"
+										type="password"
+										autoComplete="new-password"
+										{...register("confirmPassword")}
+									/>
 								</Field>
 								<FieldDescription>
 									Must be at least 8 characters long.
@@ -206,7 +170,7 @@ export function SignupForm({
 										/>
 									</svg>
 									<span className="sr-only">
-										Sign up with Apple
+										Login with Apple
 									</span>
 								</Button>
 								<Button variant="outline" type="button">
@@ -220,7 +184,7 @@ export function SignupForm({
 										/>
 									</svg>
 									<span className="sr-only">
-										Sign up with Google
+										Login with Google
 									</span>
 								</Button>
 								<Button variant="outline" type="button">
@@ -234,12 +198,13 @@ export function SignupForm({
 										/>
 									</svg>
 									<span className="sr-only">
-										Sign up with Meta
+										Login with Meta
 									</span>
 								</Button>
 							</Field>
 							<FieldDescription className="text-center">
-								Already have an account? <a href="#">Sign in</a>
+								Already have an account?{" "}
+								<NavLink to="/login">Login in</NavLink>
 							</FieldDescription>
 						</FieldGroup>
 					</form>

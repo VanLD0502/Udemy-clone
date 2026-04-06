@@ -11,7 +11,7 @@ public class Course : BaseEntity
     public string? ThumbnailKey { get; set; }
     public int? CategoryId { get; set; }
     public int? SubCategoryId { get; set; }
-    public CourseLevel? Level { get; set; }
+    public CourseLevel Level { get; set; } = CourseLevel.Beginner;
     public int? PriceTierId { get; set; }
     public string? Language { get; set; }
     public string? Requirements { get; set; }
@@ -22,6 +22,5 @@ public class Course : BaseEntity
 
     //Khóa ngoại
     public virtual PriceTier? PriceTier { get; set; }
-
     public long VideoLength { get; set; }
 }

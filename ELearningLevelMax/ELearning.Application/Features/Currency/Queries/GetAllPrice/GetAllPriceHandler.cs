@@ -22,7 +22,7 @@ public class GetAllPricesHandler : IRequestHandler<GetAllPricesQuery, Result<Pri
     public async Task<Result<PricingContainerDto>> Handle(GetAllPricesQuery request, CancellationToken cancellationToken)
     {
         var currencies = await _unitOfWork.Repository<Currency>().GetAllAsync();
-        var priceTiers = await _unitOfWork.Repository<PriceTier>().GetAllAsync();
+        var priceTiers = await _unitOfWork.Repository<PriceTier>().GetAllAsync(orderBy: q => q.OrderBy(x => x.Price));
 
         var response = new PricingContainerDto
         {

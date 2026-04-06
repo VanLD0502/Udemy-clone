@@ -6,7 +6,9 @@ namespace ELearning.Domain.Entities;
 
 public class Asset : BaseEntity
 {
+    public long? LectureId { get; set; }
     public string Class { get; set; } = "asset";
+    public long UserId { get; set; }
     public AssetType AssetType { get; set; }
     public string Title { get; set; } = null!;
     public AssetStatus Status { get; set; }
@@ -22,7 +24,7 @@ public class Asset : BaseEntity
 public enum AssetStatus
 {
     Processing = 0,
-    Completed = 1,
+    Success = 1,
     Failed = -1
 }
 

@@ -1,0 +1,65 @@
+
+using ELearning.Application.Common.Settings;
+using ELearning.Application.Interfaces;
+using ELearning.Application.IRepositories;
+using ELearning.Application.Messaging;
+using ELearning.Common.Settings;
+using ELearning.Infrastructure.Filters;
+using ELearning.Infrastructure.Messaging;
+using ELearning.Infrastructure.Repositories;
+using ELearning.Infrastructure.Services;
+using Mapster;
+using MapsterMapper;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using PaymentDemo.Core.Services;
+using PaymentDemo.Infrastructure.Providers;
+using StackExchange.Redis;
+
+namespace ELearning.Infrastructure.Configurations;
+
+public static class ServiceConfiguration
+{
+    public static void AddServiceConfiguration(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddHttpClient();
+        //Đăng kí settings.
+        services.Configure<JwtSettings>(configuration.GetSection("Jwt"));
+        services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
+
+        // Đăng ký các dịch vụ của ứng dụng
+        var multiplexer = ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis") ?? throw new InvalidOperationException("Connection string 'Redis' not found."));
+        services.AddSingleton<IConnectionMultiplexer>(multiplexer);
+
+
+        services.AddScoped<IAssetService, AssetService>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IStorageService, S3StorageService>();
+        services.AddScoped<MessagePublisher>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IJwtService, JwtService>();
+        services.AddScoped<IVideoService, VideoService>();
+        services.AddScoped<ICouponService, CouponService>();
+        services.AddScoped<ICacheService, RedisCacheService>();
+        services.AddScoped<ICouponService, CouponService>();
+        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<ICoursePermissionService, CoursePermissionService>();
+        services.AddScoped<PaymentStrategyRouter>();
+        services.AddSingleton<IPriceMatrixCache, PriceMatrixCache>();
+        services.AddScoped<IPaymentProvider, PayPalProvider>();
+        services.AddScoped<IPaymentProvider, VNPayProvider>();
+        services.AddScoped<IPaymentProvider, StripeCardProvider>();
+        services.AddScoped<ILocationService, LocationService>();
+        services.AddScoped<IEmailService, EmailService>();
+        services.AddScoped<IJobService, HangfireJobService>();
+        var config = TypeAdapterConfig.GlobalSettings;
+        // Quét assembly chứa MappingRegister (ELearning.Application)
+        config.Scan(typeof(ELearning.Application.Mapping.MappingRegister).Assembly);
+        services.AddSingleton(config);
+        services.AddScoped<IMapper, ServiceMapper>();
+        services.AddSingleton<RabbitMQConnection>();
+        services.AddMapster();
+        services.AddScoped<CheckCourseOwnershipFilter>();
+    }
+}

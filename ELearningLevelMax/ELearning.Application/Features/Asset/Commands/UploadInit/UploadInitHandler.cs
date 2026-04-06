@@ -1,12 +1,13 @@
+using System.Net.Http.Headers;
 using ELearning.Application.Common;
 using ELearning.Application.DTOs.Media;
 using ELearning.Application.Interfaces;
 using MediatR;
 
-namespace ELearning.Application.Features.Media.Commands.UploadInit;
+namespace ELearning.Application.Features.Assets.Commands.UploadInit;
 
 
-public record UploadInitCommand(UploadType UploadType, string ContentType) : IRequest<Result<SignatureResponse>>;
+public record UploadInitCommand(string BucketName, string ContentType) : IRequest<Result<SignatureResponse>>;
 
 public class UploadInitHandler : IRequestHandler<UploadInitCommand, Result<SignatureResponse>>
 {
@@ -25,14 +26,11 @@ public class UploadInitHandler : IRequestHandler<UploadInitCommand, Result<Signa
     {
         var signatureRequest = new SignatureRequest
         {
-            UploadType = request.UploadType,
+            Bucket = request.BucketName,
             ContentType = request.ContentType,
         };
 
         var response = await _storageService.GetPresignedPost(signatureRequest);
-
-        var userId = _identityService.GetUserId();
-        await _cacheService.SetAsync($"upload-owner:{response.Fields["key"]}", userId, TimeSpan.FromHours(1));
         return Result<SignatureResponse>.Success(response);
     }
 }

@@ -8,94 +8,112 @@ using ELearning.Application.Features.Auth.Commands.Register;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ELearning.Controllers
+namespace ELearning.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class AuthController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class AuthController : ControllerBase
+    private readonly IMediator _mediator;
+
+    public AuthController(IMediator mediator)
     {
-        private readonly IMediator _mediator;
+        _mediator = mediator;
+    }
 
-        public AuthController(IMediator mediator)
+    [HttpPost("Login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    {
+        var result = await _mediator.Send(new LoginCommand(request.Username, request.Password));
+
+        if (!result.IsSuccess)
         {
-            _mediator = mediator;
+            return Unauthorized(result.Message);
         }
 
-        [HttpPost("Login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
         {
-            var result = await _mediator.Send(new LoginCommand(request.Username, request.Password));
+            HttpOnly = true,
+            Expires = result.Data!.RefreshTokenExpiresAt,
+            Secure = false,
+            SameSite = SameSiteMode.Lax,
+        });
 
-            if (!result.IsSuccess)
-            {
-                return Unauthorized(result.Message);
-            }
+        return Ok(result.Data!.AccessToken);
+    }
 
-            Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
-            {
-                HttpOnly = true,
-                Expires = result.Data!.RefreshTokenExpiresAt,
-                Secure = false,
-                SameSite = SameSiteMode.Lax,
-            });
+    [HttpPost("Register")]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    {
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+        var result = await _mediator.Send(
+            new RegisterCommand(
+                request.Email,
+                request.Password,
+                ipAddress,
+                request.FullName,
+                request.Otp));
 
-            return Ok(result.Data!.AccessToken);
-        }
+        return Ok(result);
 
-        [HttpPost("Register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    }
+
+    [HttpPost("Logout")]
+    public async Task<IActionResult> Logout()
+    {
+        var refreshToken = Request.Cookies["refreshToken"];
+        if (string.IsNullOrEmpty(refreshToken))
+            return BadRequest("Không tìm thấy refresh token");
+
+        await _mediator.Send(new LogoutCommand(refreshToken));
+        Response.Cookies.Delete("refreshToken");
+
+        return Ok(new { message = "Đăng xuất thành công" });
+    }
+
+    [HttpPost("google-login")]
+    public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
+    {
+        var result = await _mediator.Send(new GoogleLoginCommand(request.IdToken));
+
+        Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
         {
-            var result = await _mediator.Send(
-                new RegisterCommand(
-                    request.Username,
-                    request.Email,
-                    request.FirstName,
-                    request.LastName,
-                    request.Password));
+            HttpOnly = true,
+            Expires = result.Data!.RefreshTokenExpiresAt,
+            Secure = false,
+            SameSite = SameSiteMode.Lax,
+        });
 
-            return Ok(result);
+        return Ok(result.Data!.AccessToken);
+    }
 
-        }
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh()
+    {
+        var refreshToken = Request.Cookies["refreshToken"];
+        if (string.IsNullOrEmpty(refreshToken))
+            return BadRequest("Không tìm thấy refresh token");
 
-        [HttpPost("Logout")]
-        public async Task<IActionResult> Logout()
+        var result = await _mediator.Send(new RefreshAccessTokenCommand(refreshToken));
+
+        if (!result.IsSuccess)
         {
-            var refreshToken = Request.Cookies["refreshToken"];
-            if (string.IsNullOrEmpty(refreshToken))
-                return BadRequest("Không tìm thấy refresh token");
-
-            await _mediator.Send(new LogoutCommand(refreshToken));
-            Response.Cookies.Delete("refreshToken");
-
-            return Ok(new { message = "Đăng xuất thành công" });
+            return Unauthorized(result.Message);
         }
+        return Ok(result.Data!);
+    }
 
-        [HttpPost("google-login")]
-        public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
+    [HttpPost("send-otp")]
+    public async Task<IActionResult> SendOtp([FromBody] SendOtpForRegisterCommand request)
+    {
+        var result = await _mediator.Send(request);
+        if (!result.IsSuccess)
         {
-            var result = await _mediator.Send(new GoogleLoginCommand(request.IdToken));
-
-            Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
-            {
-                HttpOnly = true,
-                Expires = result.Data!.RefreshTokenExpiresAt,
-                Secure = false,
-                SameSite = SameSiteMode.Lax,
-            });
-
-            return Ok(result.Data!.AccessToken);
+            return BadRequest(result.Message);
         }
-
-        [HttpPost("refresh")]
-        public async Task<IActionResult> Refresh()
-        {
-            var refreshToken = Request.Cookies["refreshToken"];
-            if (string.IsNullOrEmpty(refreshToken))
-                return BadRequest("Không tìm thấy refresh token");
-
-            var accessToken = await _mediator.Send(new RefreshAccessTokenCommand(refreshToken));
-            return Ok(accessToken);
-        }
+        return Ok(result);
     }
 }
 // ...existing code...
+
+//XFnAMD4mHucm

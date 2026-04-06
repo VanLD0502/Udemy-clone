@@ -11,6 +11,8 @@ using ELearning.Contracts;
 using ELearning.Infrastructure.Commonds;
 using ELearning.Application.Messaging;
 using CloudinaryDotNet.Actions;
+using ELearning.Application.Common.Settings;
+using Microsoft.Extensions.Options;
 
 namespace ELearning.VideoWorker;
 
@@ -19,14 +21,17 @@ public class TranscodeVideoWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _config;
     private readonly RabbitMQConsumer _consumer;
+    private readonly S3Setting _s3Settings;
 
     private const string QueueName = QueueNames.TranscodeVideoQueue;
 
-    public TranscodeVideoWorker(IServiceScopeFactory scopeFactory, RabbitMQConsumer consumer, IConfiguration config)
+    public TranscodeVideoWorker(IServiceScopeFactory scopeFactory, RabbitMQConsumer consumer, IConfiguration config, IOptions<S3Setting> s3Settings)
     {
         _scopeFactory = scopeFactory;
         _consumer = consumer;
         _config = config;
+        _s3Settings = s3Settings.Value;
+
     }
 
     private string FormatDuration(double seconds)
@@ -91,7 +96,7 @@ public class TranscodeVideoWorker : BackgroundService
                     }
                     else
                     {
-                        video.Status = AssetStatus.Completed;
+                        video.Status = AssetStatus.Success;
                     }
 
                     await unitOfWork.SaveChangesAsync();
@@ -174,6 +179,7 @@ public class TranscodeVideoWorker : BackgroundService
             // -g : GOP (keyframe) - đặt sao cho tương ứng với hls_time * fps (tùy video)
             // Bạn có thể điều chỉnh -preset, -crf hoặc dùng -b:v tùy chính sách
             var args = new StringBuilder();
+            args.Append("-hide_banner -loglevel error ");
             args.Append($"-y -i \"{inputPath}\" ");
             args.Append($"-c:v libx264 -preset fast -b:v {t.VideoBitrate} -maxrate {t.VideoBitrate} -bufsize 2M -vf \"scale={t.Width}:{t.Height}:force_original_aspect_ratio=decrease,pad={t.Width}:{t.Height}:(ow-iw)/2:(oh-ih)/2\" ");
             args.Append("-g 48 -keyint_min 48 -sc_threshold 0 ");
@@ -181,11 +187,11 @@ public class TranscodeVideoWorker : BackgroundService
             args.Append("-hls_time 6 -hls_list_size 0 -hls_playlist_type vod ");
             args.Append($"-hls_segment_filename \"{segmentPattern}\" \"{playlistPath}\"");
 
-            Console.WriteLine($"[WORKER] Chạy ffmpeg cho {t.Name}: ffmpeg {args}");
+            // Console.WriteLine($"[WORKER] Chạy ffmpeg cho {t.Name}: ffmpeg {args}");
             var rc = await RunProcessAsync("ffmpeg", args.ToString());
             if (rc != 0)
             {
-                Console.WriteLine($"[ERROR] ffmpeg thất bại cho {t.Name} (exit {rc}). Bỏ variant này.");
+                // Console.WriteLine($"[ERROR] ffmpeg thất bại cho {t.Name} (exit {rc}). Bỏ variant này.");
                 continue;
             }
 
@@ -194,8 +200,8 @@ public class TranscodeVideoWorker : BackgroundService
             foreach (var file in files)
             {
                 var fileName = Path.GetFileName(file);
-                var key = $"videos/{video.Id}/hls/{t.Name}/{fileName}";
-                Console.WriteLine($"[WORKER] Upload {file} -> {key}");
+                var key = $"{video.Id}/hls/{t.Name}/{fileName}";
+                // Console.WriteLine($"[WORKER] Upload {file} -> {key}");
                 using var fs = File.OpenRead(file);
                 await storageService.UploadAsync("videos", key, fs, "");
             }
@@ -225,7 +231,7 @@ public class TranscodeVideoWorker : BackgroundService
         await File.WriteAllTextAsync(masterLocalPath, masterSb.ToString());
 
         // Upload master
-        var masterKey = $"videos/{video.Id}/hls/master.m3u8";
+        var masterKey = $"{video.Id}/hls/master.m3u8";
         using (var ms = File.OpenRead(masterLocalPath))
         {
             await storageService.UploadAsync("videos", masterKey, ms, "");
@@ -233,7 +239,7 @@ public class TranscodeVideoWorker : BackgroundService
 
         // Update DB: set HLS master url (giả sử SetHlsReady hoặc SetHlsMasterUrl có sẵn)
         // Ví dụ: https://cdn.example.com/{masterKey} — bạn có thể xây base url từ config/CDN
-        var cdnBase = _config["Cdn:BaseUrl"]?.TrimEnd('/') ?? _config["Storage:BaseUrl"]?.TrimEnd('/') ?? "";
+        var cdnBase = _config["Cdn:BaseUrl"]?.TrimEnd('/') ?? _s3Settings.BaseUrl?.TrimEnd('/') ?? "";
         var masterUrl = string.IsNullOrEmpty(cdnBase) ? masterKey : $"{cdnBase}/{masterKey}";
 
 
@@ -272,7 +278,13 @@ public class TranscodeVideoWorker : BackgroundService
             {
                 if (!string.IsNullOrEmpty(e.Data))
                 {
-                    Console.WriteLine($"[{fileName}] {e.Data}");
+                    // CHỈ IN RA nếu dòng log chứa chữ "Error" hoặc "Failed" 
+                    // (FFmpeg loglevel error thường đã làm tốt việc này rồi)
+                    if (e.Data.Contains("Error", StringComparison.OrdinalIgnoreCase) ||
+                        e.Data.Contains("Failed", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine($"[{fileName} ERROR] {e.Data}");
+                    }
                 }
             };
             process.OutputDataReceived += (s, e) =>
@@ -346,12 +358,12 @@ public class TranscodeVideoWorker : BackgroundService
         var thumbLocalPath = Path.Combine("/tmp", $"{video.Id}_thumb.jpg");
         var captureTime = duration > 2 ? 1 : duration / 2;
 
-        var args = $"-y -i \"{inputPath}\" -ss {captureTime} -vframes 1 -q:v 2 \"{thumbLocalPath}\"";
+        var args = $"-hide_banner -loglevel error -y -i \"{inputPath}\" -ss {captureTime} -vframes 1 -q:v 2 \"{thumbLocalPath}\"";
         var rc = await RunProcessAsync("ffmpeg", args);
 
         if (rc != 0 || !File.Exists(thumbLocalPath)) return null;
 
-        var key = $"videos/{video.Id}/thumbnail.jpg";
+        var key = $"{video.Id}/thumbnail.jpg";
         using var fs = File.OpenRead(thumbLocalPath);
         await storageService.UploadAsync("videos", key, fs, "image/jpeg");
 
@@ -360,6 +372,6 @@ public class TranscodeVideoWorker : BackgroundService
         // var cdnBase = _config["Cdn:BaseUrl"]?.TrimEnd('/') ?? _config["Storage:BaseUrl"]?.TrimEnd('/') ?? "";
         // return string.IsNullOrEmpty(cdnBase) ? key : $"{cdnBase}/{key}";
 
-        return $"http://localhost:9000/videos/{video.Id}/thumbnail.jpg";
+        return $"{_s3Settings.BaseUrl?.TrimEnd('/') ?? ""}/videos/{video.Id}/thumbnail.jpg";
     }
 }
