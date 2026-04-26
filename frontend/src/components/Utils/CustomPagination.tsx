@@ -26,9 +26,9 @@ function CustomPagination({ currentPage, totalPages, onChange }: Props) {
 					<button
 						disabled={currentPage === 1}
 						onClick={() => onChange(currentPage - 1)}
-						className="disabled:opacity-50 px-2 py-1"
+						className="disabled:opacity-50 px-2 py-1.5 rounded-lg hover:bg-primary/5 hover:text-primary transition-all flex items-center gap-1 text-slate-500"
 					>
-						<PaginationPrevious />
+						<PaginationPrevious className="hover:bg-transparent border-none" />
 					</button>
 				</PaginationItem>
 
@@ -39,10 +39,10 @@ function CustomPagination({ currentPage, totalPages, onChange }: Props) {
 						) : (
 							<button
 								onClick={() => onChange(Number(p))}
-								className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
+								className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
 									p === currentPage
-										? "bg-primary text-primary-foreground"
-										: "hover:bg-muted"
+										? "bg-primary/10 text-primary shadow-sm"
+										: "text-slate-500 hover:bg-primary/5 hover:text-primary"
 								}`}
 							>
 								{p}
@@ -55,9 +55,9 @@ function CustomPagination({ currentPage, totalPages, onChange }: Props) {
 					<button
 						disabled={currentPage === totalPages}
 						onClick={() => onChange(currentPage + 1)}
-						className="disabled:opacity-50 px-2 py-1"
+						className="disabled:opacity-50 px-2 py-1.5 rounded-lg hover:bg-primary/5 hover:text-primary transition-all flex items-center gap-1 text-slate-500"
 					>
-						<PaginationNext />
+						<PaginationNext className="hover:bg-transparent border-none" />
 					</button>
 				</PaginationItem>
 			</PaginationContent>

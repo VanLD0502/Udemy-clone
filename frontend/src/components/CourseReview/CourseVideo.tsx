@@ -26,13 +26,12 @@ import {
 	RefreshCw,
 	Loader2,
 } from "lucide-react";
+import type { Lecture } from "@/types/course";
+import { BaseStoreUrl } from "@/lib/storeApi";
 
 interface CourseVideoProps {
 	/** URL master.m3u8 đầy đủ */
-	masterUrl: string;
-	title?: string;
-	videoId?: string;
-	baseUrl?: string;
+	lecture: Lecture;
 	qualities?: { label: string; path: string }[];
 }
 
@@ -53,10 +52,7 @@ const formatTime = (seconds: number) => {
 };
 
 const CourseVideo: React.FC<CourseVideoProps> = ({
-	masterUrl,
-	videoId = "27",
-	baseUrl = "http://localhost:5011",
-	title = "Course Video",
+	lecture,
 	qualities = [
 		{ label: "1080p", path: "1080p/1080p.m3u8" },
 		{ label: "720p", path: "720p/720p.m3u8" },
@@ -64,20 +60,71 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 	],
 }) => {
 	// master (Auto)
-	// const finalUrl = `http://localhost:9111/videos/28/hls/master.m3u8`;
+	const masterUrl = useMemo(() => {
+		return `http://localhost:9111/videos/${lecture.asset?.id}/hls/master.m3u8`;
+	}, [lecture.asset?.id]);
+
 	const [currentUrl, setCurrentUrl] = useState(masterUrl);
+
+	// Sync when lecture changes
+	useEffect(() => {
+		setCurrentUrl(masterUrl);
+		// Reset selected quality to Auto when lecture changes
+		setSelectedQuality("Auto");
+	}, [masterUrl]);
+
+	// Dynamic qualities from manifest (for UI & Native fallback)
+	const [manifestQualities, setManifestQualities] = useState<
+		{ label: string; path: string }[]
+	>([]);
+
+	useEffect(() => {
+		if (!masterUrl) return;
+		// Fetch manifest to detect available qualities
+		fetch(masterUrl)
+			.then((res) => res.text())
+			.then((text) => {
+				const lines = text.split("\n");
+				const detected: { label: string; path: string }[] = [];
+				for (let i = 0; i < lines.length; i++) {
+					const line = lines[i];
+					// Match RESOLUTION=...x1080
+					if (line.includes("RESOLUTION=")) {
+						const match = line.match(/RESOLUTION=\d+x(\d+)/);
+						const height = match ? match[1] : null;
+						const path = lines[i + 1]?.trim();
+						if (height && path && !path.startsWith("#")) {
+							detected.push({
+								label: `${height}p`,
+								path: path,
+							});
+						}
+					}
+				}
+				// Sort highest resolution first
+				setManifestQualities(
+					detected.sort(
+						(a, b) => parseInt(b.label) - parseInt(a.label),
+					),
+				);
+			})
+			.catch(() => {
+				// Fallback or empty if error
+				setManifestQualities([]);
+			});
+	}, [masterUrl]);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const hlsRef = useRef<Hls | null>(null);
 
 	const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const rafRef = useRef<number | null>(null);
 
 	const waitingTimerRef = useRef<number | null>(null);
 	const resumePlayAfterAttachRef = useRef(false);
 
 	const progressRef = useRef<HTMLDivElement>(null);
 	const dragActiveRef = useRef(false);
+	const pendingResumeTimeRef = useRef<number>(0);
 
 	// Playback
 	const [playing, setPlaying] = useState(false);
@@ -130,6 +177,23 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 			);
 		}
 	}, [playing]);
+
+	const lastMouseRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+	const handleMouseMove = useCallback(
+		(e: React.MouseEvent) => {
+			const { clientX, clientY } = e;
+			if (
+				Math.abs(clientX - lastMouseRef.current.x) < 2 &&
+				Math.abs(clientY - lastMouseRef.current.y) < 2
+			) {
+				return;
+			}
+			lastMouseRef.current = { x: clientX, y: clientY };
+			resetControlsTimer();
+		},
+		[resetControlsTimer]
+	);
 
 	const setBufferingDebounced = useCallback((next: boolean) => {
 		if (waitingTimerRef.current) {
@@ -188,20 +252,6 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 			setBuffered(0);
 			if (!dragActiveRef.current) setPlayed(0);
 		}
-	}, []);
-
-	const startRaf = useCallback(() => {
-		if (rafRef.current != null) return;
-		const tick = () => {
-			readMetrics();
-			rafRef.current = requestAnimationFrame(tick);
-		};
-		rafRef.current = requestAnimationFrame(tick);
-	}, [readMetrics]);
-
-	const stopRaf = useCallback(() => {
-		if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-		rafRef.current = null;
 	}, []);
 
 	const attachSource = useCallback(
@@ -318,7 +368,9 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 
 	// Initial attach + url changes (keep it)
 	useEffect(() => {
-		attachSource(currentUrl, 0);
+		const resumeAt = pendingResumeTimeRef.current;
+		attachSource(currentUrl, resumeAt);
+		pendingResumeTimeRef.current = 0; // Reset after use
 		return () => destroyHls();
 	}, [attachSource, currentUrl, destroyHls]);
 
@@ -345,14 +397,12 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 			setPlaying(true);
 			setError(null);
 			setBufferingDebounced(false);
-			startRaf();
 			resetControlsTimer();
 		};
 
 		const onPause = () => {
 			setPlaying(false);
 			setBufferingDebounced(false);
-			stopRaf();
 			resetControlsTimer();
 			readMetrics();
 		};
@@ -369,7 +419,6 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 		const onEnded = () => {
 			setPlaying(false);
 			setBufferingDebounced(false);
-			stopRaf();
 			readMetrics();
 		};
 
@@ -379,7 +428,7 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 		};
 
 		const onTimeUpdate = () => {
-			if (!playing) readMetrics();
+			readMetrics();
 		};
 
 		const onProgress = () => {
@@ -412,12 +461,9 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 			waitingTimerRef.current = null;
 		};
 	}, [
-		playing,
 		readMetrics,
 		resetControlsTimer,
 		setBufferingDebounced,
-		startRaf,
-		stopRaf,
 	]);
 
 	// Auto-hide controls
@@ -654,23 +700,36 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 	const handleQualityChange = useCallback(
 		(label: string, path?: string) => {
 			const v = videoRef.current;
-			const resumeAt = v?.currentTime ?? 0;
-			const wasPlaying = v ? !v.paused : playing;
-
-			const nextUrl =
-				label === "Auto"
-					? masterUrl
-					: `${baseUrl}/api/hls/${videoId}/${path}`;
+			if (!v) return;
 
 			setSelectedQuality(label);
 			setShowQuality(false);
 			setShowSettings(false);
-			setCurrentUrl(nextUrl);
 
-			resumePlayAfterAttachRef.current = wasPlaying;
-			attachSource(nextUrl, resumeAt);
+			if (hlsRef.current) {
+				// Hls.js seamless switch
+				const levelIndex = hlsRef.current.levels.findIndex(
+					(lvl) => `${lvl.height}p` === label,
+				);
+				// levelIndex will be -1 for "Auto", which is exactly what hls.currentLevel expects
+				hlsRef.current.currentLevel = levelIndex;
+			} else {
+				// Native HLS: Must switch URL
+				const wasPlaying = !v.paused;
+				const resumeAt = v.currentTime;
+				pendingResumeTimeRef.current = resumeAt;
+
+				const baseUrl = masterUrl.substring(
+					0,
+					masterUrl.lastIndexOf("/") + 1,
+				);
+				const nextUrl = label === "Auto" ? masterUrl : `${baseUrl}${path}`;
+
+				setCurrentUrl(nextUrl);
+				resumePlayAfterAttachRef.current = wasPlaying;
+			}
 		},
-		[attachSource, baseUrl, masterUrl, playing, videoId],
+		[attachSource, masterUrl],
 	);
 
 	const retry = useCallback(() => {
@@ -683,11 +742,56 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 		attachSource(currentUrl, resumeAt);
 	}, [attachSource, currentUrl]);
 
+	// --- Nếu lecture chưa có asset hoặc asset chưa sẵn sàng → placeholder ---
+	const assetStatus = lecture.asset?.status;
+	const isVideoReady = lecture.asset && assetStatus === "Success";
+
+	if (!isVideoReady) {
+		let icon: React.ReactNode;
+		let title: string;
+		let description: string;
+
+		if (!lecture.asset) {
+			icon = <AlertCircle className="h-10 w-10 text-slate-400" />;
+			title = "Nội dung chưa được đăng tải";
+			description = `Bài giảng "${lecture.title}" hiện chưa có video nội dung.`;
+		} else if (assetStatus === "Processing") {
+			icon = <AlertCircle className="h-10 w-10 text-blue-400" />;
+			title = "Nội dung đang được xử lý";
+			description = "Hệ thống đang xử lý video, vui lòng quay lại sau ít phút.";
+		} else {
+			// Failed
+			icon = <AlertCircle className="h-10 w-10 text-red-400" />;
+			title = "Xử lý nội dung thất bại";
+			description = lecture.asset.errorReason
+				? `Lỗi: ${lecture.asset.errorReason}`
+				: "Không thể xử lý video này, vui lòng liên hệ hỗ trợ.";
+		}
+
+		return (
+			<div className="w-full bg-black relative overflow-hidden rounded-xl shadow-2xl select-none">
+				<div className="relative w-full aspect-video bg-black flex flex-col items-center justify-center gap-4">
+					<div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/10">
+						{icon}
+					</div>
+					<div className="flex flex-col items-center gap-1 text-center px-6">
+						<h3 className="text-lg font-semibold text-white">
+							{title}
+						</h3>
+						<p className="text-sm text-slate-400 max-w-sm">
+							{description}
+						</p>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div
 			ref={containerRef}
 			className="w-full bg-black relative overflow-hidden rounded-xl shadow-2xl select-none"
-			onMouseMove={resetControlsTimer}
+			onMouseMove={handleMouseMove}
 			onMouseLeave={() => playing && setShowControls(false)}
 			onClick={() => {
 				if (showSettings) {
@@ -785,7 +889,7 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 					style={{ opacity: showControls ? 1 : 0 }}
 				>
 					<span className="text-white/90 text-sm font-medium truncate">
-						{title}
+						{lecture.title}
 					</span>
 				</div>
 
@@ -929,7 +1033,7 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 							{/* Time + countdown */}
 							<div className="text-[12px] font-mono ml-1 text-white/80 tabular-nums flex items-center gap-2">
 								<span>
-									{formatTime(currentTime)}
+									{formatTime(seeking ? played * duration : currentTime)}
 									<span className="text-white/40 mx-1">
 										/
 									</span>
@@ -938,7 +1042,7 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 								<span className="text-white/50">
 									-
 									{formatTime(
-										Math.max(0, duration - currentTime),
+										Math.max(0, duration - (seeking ? played * duration : currentTime)),
 									)}
 								</span>
 							</div>
@@ -1050,29 +1154,25 @@ const CourseVideo: React.FC<CourseVideoProps> = ({
 										<div className="h-px bg-white/10 mx-3" />
 
 										{[
-											"Auto",
-											...qualities.map((q) => q.label),
-										].map((label) => (
+											{ label: "Auto", path: "" },
+											...manifestQualities,
+										].map((q) => (
 											<button
-												key={label}
+												key={q.label}
 												className={`w-full flex items-center justify-between px-4 py-2 hover:bg-white/10 text-sm transition-colors ${
-													selectedQuality === label
+													selectedQuality === q.label
 														? "text-primary"
 														: "text-white"
 												}`}
 												onClick={() => {
-													const q = qualities.find(
-														(x) =>
-															x.label === label,
-													);
 													handleQualityChange(
-														label,
-														q?.path,
+														q.label,
+														q.path,
 													);
 												}}
 											>
-												<span>{label}</span>
-												{selectedQuality === label && (
+												<span>{q.label}</span>
+												{selectedQuality === q.label && (
 													<Check size={14} />
 												)}
 											</button>

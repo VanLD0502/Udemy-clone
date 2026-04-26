@@ -13,7 +13,8 @@ import {
 	LogOut,
 	ChevronDown,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuthStore } from "@/stores/useAuthStore";
 import type { User } from "@/types/user";
 import BaseDropdown from "./BaseDropDown";
 import UserInfo from "./UserInfo";
@@ -60,9 +61,20 @@ const UserDropdown = ({ user }: { user: User }) => {
 		},
 	};
 
+	const { logout } = useAuthStore();
+	const navigate = useNavigate();
+
+	const handleLogout = async () => {
+		await logout();
+		navigate("/login");
+	};
+
 	return (
-		<BaseDropdown trigger={AvatarTrigger} className="w-72">
-			<UserInfo user={user} />
+		<BaseDropdown
+			trigger={AvatarTrigger}
+			className="w-72 shadow-2xl border-slate-100 dark:border-slate-800 rounded-3xl"
+		>
+			<UserInfo user={user!} />
 			<div className="py-2 max-h-100 overflow-y-auto custom-scrollbar">
 				<MenuLink
 					icon={<PlayCircle size={18} />}
@@ -113,12 +125,17 @@ const UserDropdown = ({ user }: { user: User }) => {
 					label="Payment methods"
 					href="/payments"
 				/>
-				<MenuLink
-					to="/logout"
-					icon={<LogOut size={18} />}
-					label="Log out"
-					isDanger
-				/>
+				<button
+					onClick={handleLogout}
+					className="w-full flex items-center justify-between px-4 py-2.5 text-sm transition-all duration-200 group text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+				>
+					<div className="flex items-center gap-3">
+						<span className="text-red-400">
+							<LogOut size={18} />
+						</span>
+						<span>Log out</span>
+					</div>
+				</button>
 			</div>
 		</BaseDropdown>
 	);

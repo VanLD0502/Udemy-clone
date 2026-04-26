@@ -27,7 +27,9 @@ public class CurriculumRepository : ICurriculumRepository
         string sql = @"
         SELECT Id, 'lecture' as Class FROM Lectures WHERE CourseId = @Cid
         UNION ALL
-        SELECT Id, 'chapter' as Class FROM Chapters WHERE CourseId = @Cid";
+        SELECT Id, 'chapter' as Class FROM Chapters WHERE CourseId = @Cid
+        UNION ALL
+        SELECT Id, 'quiz' as Class FROM Quizzes WHERE CourseId = @Cid";
 
         var result = await connection.QueryAsync<(long Id, string Class)>(sql, new { Cid = courseId });
 

@@ -40,19 +40,24 @@ public static class ServiceConfiguration
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IVideoService, VideoService>();
-        services.AddScoped<ICouponService, CouponService>();
         services.AddScoped<ICacheService, RedisCacheService>();
-        services.AddScoped<ICouponService, CouponService>();
-        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<ICouponCache, CouponCacheService>();
+        services.AddScoped<ICouponService, ELearning.Application.Services.CouponService>();
+        services.AddScoped<ICartService, ELearning.Application.Services.CartService>();
         services.AddScoped<ICoursePermissionService, CoursePermissionService>();
         services.AddScoped<PaymentStrategyRouter>();
         services.AddSingleton<IPriceMatrixCache, PriceMatrixCache>();
         services.AddScoped<IPaymentProvider, PayPalProvider>();
         services.AddScoped<IPaymentProvider, VNPayProvider>();
         services.AddScoped<IPaymentProvider, StripeCardProvider>();
+        services.AddScoped<IPaymentProvider, MockProvider>();
         services.AddScoped<ILocationService, LocationService>();
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IJobService, HangfireJobService>();
+        services.AddScoped<IReviewNotificationService, ReviewNotificationService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IAIService, GeminiAIService>();
+        services.AddScoped<TopicEnrichmentService>();
         var config = TypeAdapterConfig.GlobalSettings;
         // Quét assembly chứa MappingRegister (ELearning.Application)
         config.Scan(typeof(ELearning.Application.Mapping.MappingRegister).Assembly);

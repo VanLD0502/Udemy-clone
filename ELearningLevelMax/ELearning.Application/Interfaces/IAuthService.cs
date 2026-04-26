@@ -8,10 +8,10 @@ public interface IAuthService
 {
     Task<Result<AppUser>> LoginAsync(string username, string password, CancellationToken cancellationToken);
     Task<IdentityResult> RegisterAsync(string email, string fullName, string password, string countryCode, string currencyCode, CancellationToken cancellationToken);
-    Task<Result<AuthTokenResult>> GoogleLoginAsync(string idToken, CancellationToken cancellationToken);
+    Task<Result<AuthTokenResult>> GoogleLoginAsync(string idToken, string ipAddress, string userAgent, CancellationToken cancellationToken);
     Task LogoutAsync(string refreshToken, CancellationToken cancellationToken);
-    Task<Result<string>> RefreshAccessTokenAsync(string refreshToken, CancellationToken cancellationToken);
-    Task<AuthTokenResult> IssueTokensAsync(AppUser user, CancellationToken cancellationToken);
+    Task<Result<AuthTokenResult>> RefreshAccessTokenAsync(string refreshToken, string ipAddress, string userAgent, CancellationToken cancellationToken);
+    Task<AuthTokenResult> IssueTokensAsync(AppUser user, string ipAddress, string userAgent, CancellationToken cancellationToken);
 }
 
 public sealed record AuthTokenResult(

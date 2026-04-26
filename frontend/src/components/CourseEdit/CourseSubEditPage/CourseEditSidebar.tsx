@@ -1,26 +1,31 @@
-import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import {
 	Info,
 	ListOrdered,
 	CircleDollarSign,
 	Send,
-	ArrowLeft,
 	Ticket,
 	CheckCircle2, // Import thêm icon dấu tích
 } from "lucide-react";
-import { toast } from "sonner";
-import api from "@/lib/axios";
+import { CourseStatus } from "@/types/course";
 
 const CourseEditSidebar = ({
+	status,
 	completionStatus,
-	fetchStatus,
+	onSubmit,
 }: {
+	status: CourseStatus | string;
 	completionStatus: Record<string, boolean>;
-	fetchStatus: () => Promise<void>;
+	onSubmit: () => void;
 }) => {
 	const navigate = useNavigate();
 	const navItems = [
+		{
+			path: "intended-learners",
+			label: "Intended Learners",
+			icon: Info,
+			menuItem: "intendedLearners",
+		},
 		{
 			path: "basic-info",
 			label: "Basic Info",
@@ -106,28 +111,20 @@ const CourseEditSidebar = ({
 						);
 					})}
 
-					<div className="mt-4">
-						<button className="group flex items-center justify-center gap-3 w-full px-3 py-2.5 rounded-lg font-bold transition-all bg-primary text-white shadow-md shadow-primary/20 hover:bg-primary/90 active:scale-95">
-							<Send size={18} className="shrink-0" />
-							<span className="whitespace-nowrap">
-								Submit for Review
-							</span>
-						</button>
-					</div>
+					{status !== CourseStatus.Published && (
+						<div className="mt-4">
+							<button
+								onClick={onSubmit}
+								className="group flex items-center justify-center gap-3 w-full px-3 py-2.5 rounded-lg font-bold transition-all bg-primary text-white shadow-md shadow-primary/20 hover:bg-primary/90 active:scale-95"
+							>
+								<Send size={18} className="shrink-0" />
+								<span className="whitespace-nowrap">
+									Submit for Review
+								</span>
+							</button>
+						</div>
+					)}
 				</nav>
-			</div>
-
-			<div className="p-4 border-t border-slate-200 dark:border-slate-800">
-				<button
-					onClick={() => navigate("/workspace/courses")}
-					className="w-full flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors text-sm font-medium py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 group"
-				>
-					<ArrowLeft
-						size={18}
-						className="transition-transform group-hover:-translate-x-1"
-					/>
-					Back to Dashboard
-				</button>
 			</div>
 		</aside>
 	);

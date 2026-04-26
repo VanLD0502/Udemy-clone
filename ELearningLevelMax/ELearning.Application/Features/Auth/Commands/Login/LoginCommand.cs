@@ -4,4 +4,4 @@ using MediatR;
 
 namespace ELearning.Application.Features.Auth.Commands.Login;
 
-public sealed record LoginCommand(string Username, string Password) : IRequest<Result<AuthTokenResult>>;
+public sealed record LoginCommand(string Username, string Password, string IpAddress, string UserAgent) : IRequest<Result<AuthTokenResult>>;

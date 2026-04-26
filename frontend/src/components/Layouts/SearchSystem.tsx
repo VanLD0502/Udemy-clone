@@ -1,189 +1,146 @@
 import React, { useState, useEffect, useRef } from "react";
-import type { ChangeEvent } from "react";
+import { Search, Loader2, X, AlertCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import api from "@/lib/axios";
+import type { Course, CourseLevel } from "@/types";
+import { getMediaUrl } from "@/lib/mediaUtils";
+import { useDebounce } from "@/hooks/use-debounce";
+import { motion, AnimatePresence } from "framer-motion";
 
-type SearchType = "course" | "quiz";
-
-interface SuggestionsMap {
-	course: string[];
-	quiz: string[];
-}
-
-const SearchSystem: React.FC = () => {
-	const [activeType, setActiveType] = useState<SearchType>("course");
-	const [query, setQuery] = useState<string>("");
-	const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
-	const [showDropdown, setShowDropdown] = useState<boolean>(false); // State cho Dropdown
-
-	const searchRef = useRef<HTMLDivElement>(null);
+const SearchSystem = () => {
+	const [searchTerm, setSearchTerm] = useState("");
+	const [suggestions, setSuggestions] = useState<Course[]>([]);
+	const [isLoading, setIsLoading] = useState(false);
+	const [showDropdown, setShowDropdown] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
+	const navigate = useNavigate();
+	const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-	const suggestionsData: SuggestionsMap = {
-		course: [
-			"React cho người mới",
-			"Thiết kế UI/UX hiện đại",
-			"Javascript nâng cao",
-			"Node.js Backend",
-		],
-		quiz: [
-			"Trắc nghiệm ES6",
-			"Kiểm tra logic cơ bản",
-			"Quiz ôn tập CSS Grid",
-			"Final Exam React",
-		],
-	};
+	useEffect(() => {
+		const fetchSuggestions = async () => {
+			if (debouncedSearchTerm.trim().length < 2) {
+				setSuggestions([]);
+				return;
+			}
 
-	// Đóng mọi thứ khi click ra ngoài
+			setIsLoading(true);
+			try {
+				const res = await api.get(`/courses/published?SearchQuery=${debouncedSearchTerm}&Limit=5`);
+				setSuggestions(res.data || []);
+			} catch (error) {
+				console.error("Failed to fetch suggestions", error);
+			} finally {
+				setIsLoading(false);
+			}
+		};
+
+		fetchSuggestions();
+	}, [debouncedSearchTerm]);
+
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
-			if (
-				searchRef.current &&
-				!searchRef.current.contains(event.target as Node)
-			) {
-				setShowSuggestions(false);
+			if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
 				setShowDropdown(false);
 			}
 		};
 		document.addEventListener("mousedown", handleClickOutside);
-		return () =>
-			document.removeEventListener("mousedown", handleClickOutside);
+		return () => document.removeEventListener("mousedown", handleClickOutside);
 	}, []);
 
-	const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-		setQuery(e.target.value);
+	const handleSearch = (e?: React.FormEvent) => {
+		e?.preventDefault();
+		if (searchTerm.trim()) {
+			navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
+			setShowDropdown(false);
+		}
 	};
 
-	const filteredSuggestions = suggestionsData[activeType].filter((item) =>
-		item.toLowerCase().includes(query.toLowerCase()),
-	);
-
 	return (
-		<div className="w-full max-w-3xl mx-auto p-4" ref={searchRef}>
-			<div className="relative group">
-				{/* THANH SEARCH CHÍNH */}
-				<div
-					className={`
-                        relative flex items-center bg-white p-1.5 rounded-2xl border-2 transition-all duration-300
-                        ${showSuggestions ? "border-pink-300 shadow-lg shadow-pink-50" : "border-slate-100 shadow-sm"}
-                    `}
-				>
-					{/* DROPDOWN CHỌN LOẠI */}
-					<div className="relative" ref={dropdownRef}>
-						<button
-							onClick={() => setShowDropdown(!showDropdown)}
-							className="flex items-center justify-between px-4 py-2 text-sm font-bold text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors min-w-[120px]"
-						>
-							<span className="capitalize">
-								{activeType === "course" ? "Khóa học" : "Quiz"}
-							</span>
-							<svg
-								className={`w-4 h-4 transition-transform ${showDropdown ? "rotate-180" : ""}`}
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2.5}
-									d="M19 9l-7 7-7-7"
-								/>
-							</svg>
-						</button>
+		<div className="relative w-full group" ref={dropdownRef}>
+			<form onSubmit={handleSearch} className="relative">
+				<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
+                    <Search className="size-4" />
+				</div>
+				<input
+					className="block w-full pl-10 pr-10 py-2.5 border border-slate-300 dark:border-slate-700 rounded-full leading-5 bg-slate-50 dark:bg-slate-800 placeholder-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-all duration-200"
+					placeholder="Search for anything..."
+					type="text"
+					value={searchTerm}
+					onChange={(e) => {
+						setSearchTerm(e.target.value);
+						setShowDropdown(true);
+					}}
+					onFocus={() => setShowDropdown(true)}
+				/>
+                {searchTerm && (
+                    <button 
+                        type="button"
+                        onClick={() => {setSearchTerm(""); setSuggestions([]);}}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                    >
+                        <X className="size-4" />
+                    </button>
+                )}
+			</form>
 
-						{showDropdown && (
-							<div className="absolute top-full left-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-slate-100 py-1 z-[60] animate-in fade-in zoom-in-95 duration-200">
-								{(["course", "quiz"] as SearchType[]).map(
-									(type) => (
-										<button
-											key={type}
-											onClick={() => {
-												setActiveType(type);
-												setShowDropdown(false);
-											}}
-											className={`w-full text-left px-4 py-2 text-sm font-medium transition-colors ${
-												activeType === type
-													? "text-pink-600 bg-pink-50"
-													: "text-slate-600 hover:bg-slate-50"
-											}`}
-										>
-											{type === "course"
-												? "📚 Khóa học"
-												: "📝 Quiz"}
-										</button>
-									),
-								)}
+			<AnimatePresence>
+				{showDropdown && (searchTerm.length >= 2) && (
+					<motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className="absolute mt-2 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden"
+                    >
+						{isLoading ? (
+							<div className="p-8 text-center bg-slate-50/50 dark:bg-slate-800/50">
+								<Loader2 className="size-8 text-primary animate-spin mx-auto mb-2" />
+								<p className="text-sm text-slate-500 font-medium lowercase tracking-tight">Hunting for courses...</p>
+							</div>
+						) : suggestions.length > 0 ? (
+							<div className="py-2">
+                                <div className="px-4 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 dark:border-slate-800 mb-2">
+                                    Top Results
+                                </div>
+								{suggestions.map((course) => (
+									<button
+										key={course.id}
+										onClick={() => navigate(`/course/${course.slug}`)}
+										className="w-full flex items-center gap-4 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left group/item"
+									>
+										<div className="size-12 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-slate-800">
+											<img
+												src={course.thumbnailKey ? getMediaUrl("images", course.thumbnailKey) : "/placeholder.png"}
+												alt={course.title}
+												className="w-full h-full object-cover group-hover/item:scale-110 transition-transform duration-300"
+											/>
+										</div>
+										<div className="flex-1 min-w-0">
+											<h4 className="text-sm font-bold text-slate-900 dark:text-white truncate group-hover/item:text-primary transition-colors">
+												{course.title}
+											</h4>
+											<p className="text-xs text-slate-500 truncate mt-0.5 font-medium">
+												{course.instructorName} • <span className="text-primary/80 uppercase font-black tracking-tighter text-[9px]">{course.level}</span>
+											</p>
+										</div>
+									</button>
+								))}
+								<button
+									onClick={handleSearch}
+									className="w-full py-3 px-4 text-center text-sm font-bold text-primary hover:bg-primary/5 transition-colors border-t border-slate-50 dark:border-slate-800 mt-2"
+								>
+									See all results for "{searchTerm}"
+								</button>
+							</div>
+						) : (
+							<div className="p-8 text-center text-slate-500">
+                                <AlertCircle className="size-6 mx-auto mb-2 opacity-20" />
+								<p className="text-sm font-bold">No results found for "{searchTerm}"</p>
+                                <p className="text-[10px] uppercase font-black tracking-widest mt-1 opacity-50">Try different keywords</p>
 							</div>
 						)}
-					</div>
-
-					{/* Vạch ngăn cách dọc nhẹ nhàng */}
-					<div className="h-6 w-[1px] bg-slate-200 mx-2" />
-
-					{/* Ô INPUT */}
-					<input
-						type="text"
-						value={query}
-						onFocus={() => {
-							setShowSuggestions(true);
-							setShowDropdown(false);
-						}}
-						onChange={handleInputChange}
-						placeholder={
-							activeType === "course"
-								? "Tìm khóa học..."
-								: "Tìm bài trắc nghiệm..."
-						}
-						className="flex-1 bg-transparent border-none outline-none text-sm text-slate-700 placeholder:text-slate-300 py-2 px-2"
-					/>
-
-					{/* NÚT SEARCH */}
-					<button className="h-10 w-10 flex items-center justify-center bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white rounded-xl shadow-lg shadow-pink-200 hover:scale-105 active:scale-95 transition-all">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							className="h-5 w-5"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke="currentColor"
-						>
-							<path
-								strokeLinecap="round"
-								strokeLinejoin="round"
-								strokeWidth={2.5}
-								d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-							/>
-						</svg>
-					</button>
-				</div>
-
-				{/* BẢNG GỢI Ý (Giữ nguyên logic của bạn) */}
-				{showSuggestions && (
-					<div className="absolute top-full left-0 w-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-300">
-						{/* ... Nội dung filteredSuggestions giống hệt code cũ của bạn ... */}
-						<div className="px-4 py-2">
-							<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-								Gợi ý cho{" "}
-								{activeType === "course" ? "Khóa học" : "Quiz"}
-							</p>
-							<div className="space-y-1">
-								{filteredSuggestions.map((item, index) => (
-									<div
-										key={`${activeType}-${index}`}
-										className="flex items-center gap-3 p-3 hover:bg-pink-50 rounded-xl cursor-pointer group/item transition-all"
-										onClick={() => {
-											setQuery(item);
-											setShowSuggestions(false);
-										}}
-									>
-										<span className="text-sm font-medium text-slate-600 group-hover/item:text-pink-600">
-											{item}
-										</span>
-									</div>
-								))}
-							</div>
-						</div>
-					</div>
+					</motion.div>
 				)}
-			</div>
+			</AnimatePresence>
 		</div>
 	);
 };

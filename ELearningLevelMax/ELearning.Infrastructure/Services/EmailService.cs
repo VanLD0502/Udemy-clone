@@ -63,4 +63,49 @@ public class EmailService : IEmailService
         // 3. Cache OTP (Để lại đây nếu bạn muốn Service này tự quản lý luôn)
         await _cacheService.SetAsync($"otp:{toEmail}", otpCode, TimeSpan.FromMinutes(5));
     }
+
+    public async Task SendEnrollmentEmailAsync(string toEmail, string userName, List<string> courseTitles)
+    {
+        var message = new MimeMessage();
+        var fromEmail = _config["EmailSettings:DefaultSender"];
+        var fromName = _config["EmailSettings:DisplayName"] ?? "EduFlow System";
+
+        message.From.Add(new MailboxAddress(fromName, fromEmail!));
+        message.To.Add(new MailboxAddress("", toEmail));
+        message.Subject = "[Hệ thống] Ghi danh khóa học thành công";
+
+        var coursesListHtml = string.Join("", courseTitles.Select(t => $"<li style='margin-bottom: 5px;'>{t}</li>"));
+
+        var bodyBuilder = new BodyBuilder
+        {
+            HtmlBody = $@"
+                <div style='font-family: sans-serif; max-width: 500px; margin: auto; border: 1px solid #eee; padding: 20px;'>
+                    <h2 style='color: #2ecc71; text-align: center;'>Ghi danh thành công!</h2>
+                    <p>Chào <strong>{userName}</strong>,</p>
+                    <p>Chúc mừng bạn đã ghi danh thành công vào các khóa học sau:</p>
+                    <ul style='color: #2c3e50;'>
+                        {coursesListHtml}
+                    </ul>
+                    <p>Bây giờ bạn đã có thể truy cập nội dung bài học và bắt đầu hành trình chinh phục kiến thức mới.</p>
+                    <div style='text-align: center; margin-top: 30px;'>
+                        <a href='{_config["ClientUrl"]}/my-courses' style='background-color: #2ecc71; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Bắt đầu học ngay</a>
+                    </div>
+                    <hr style='border: 0; border-top: 1px solid #eee; margin-top: 30px;' />
+                    <p style='font-size: 11px; text-align: center; color: #888;'>EduFlow - Nền tảng học trực tuyến hàng đầu</p>
+                </div>"
+        };
+        message.Body = bodyBuilder.ToMessageBody();
+
+        using var client = new SmtpClient();
+        try
+        {
+            await client.ConnectAsync(_config["EmailSettings:Server"], 587, SecureSocketOptions.StartTls);
+            await client.AuthenticateAsync(fromEmail, _config["EmailSettings:Password"]);
+            await client.SendAsync(message);
+        }
+        finally
+        {
+            await client.DisconnectAsync(true);
+        }
+    }
 }

@@ -1,10 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
-import CreateCouponModal from "../Promotions/CreateCouponModal";
-import CouponList from "../Promotions/CouponList";
-import CourseHeader from "../Utils/CourseHeader";
+import CourseEditHeader from "../Utils/CourseEditHeader";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
+import { useFormStore } from "@/stores/useFormStore";
 
 interface TierDetailDto {
 	tierId: number;
@@ -24,6 +23,11 @@ interface PricingContainerDto {
 const CourseEditPricing = () => {
 	const { courseId = "" } = useParams();
 	const navigate = useNavigate();
+	const {
+		setDirty: setGlobalDirty,
+		setSaving: setGlobalSaving,
+		setSaveAction,
+	} = useFormStore();
 
 	const [pricingContainer, setPricingContainer] =
 		useState<PricingContainerDto | null>(null);
@@ -44,11 +48,19 @@ const CourseEditPricing = () => {
 	}, [selectedTierId, initialTierId]);
 
 	useEffect(() => {
+		setGlobalDirty(isDirty);
+		setSaveAction(handleSave);
+		return () => {
+			setSaveAction(null);
+		};
+	}, [isDirty, setGlobalDirty, setSaveAction, selectedTierId]);
+
+	useEffect(() => {
 		const fetchPricing = async () => {
 			try {
 				const [resPricing, resCourse] = await Promise.all([
 					api.get<PricingContainerDto>("/priceTiers/price-all"),
-					api.get<any>(`/courses/${courseId}?fields=priceTierId`),
+					api.get<any>(`/courses/${courseId}?fields[course]=priceTierId`),
 				]);
 
 				setPricingContainer(resPricing.data);
@@ -77,6 +89,7 @@ const CourseEditPricing = () => {
 	const handleSave = async () => {
 		try {
 			setIsSaving(true);
+			setGlobalSaving(true);
 			await api.patch(`/courses/${courseId}/pricing`, {
 				priceTierId: selectedTierId,
 			});
@@ -91,6 +104,7 @@ const CourseEditPricing = () => {
 			toast.error("Failed to update pricing");
 		} finally {
 			setIsSaving(false);
+			setGlobalSaving(false);
 		}
 	};
 
@@ -115,7 +129,7 @@ const CourseEditPricing = () => {
 	return (
 		<main className="flex-1 min-h-screen bg-[#fcfcfd] dark:bg-[#020617] pb-20 custom-scrollbar">
 			<div className="flex flex-col max-w-5xl mx-auto pt-12">
-				<CourseHeader
+				<CourseEditHeader
 					title="Pricing & Promotions"
 					description="Thiết lập giá và các chương trình ưu đãi."
 				/>
@@ -140,7 +154,7 @@ const CourseEditPricing = () => {
 							</select>
 						</div>
 
-						{/* Tier Select & Save Button */}
+						{/* Tier Select */}
 						<div className="flex flex-col gap-4">
 							<div className="flex flex-col gap-2">
 								<label className="text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -159,23 +173,6 @@ const CourseEditPricing = () => {
 										</option>
 									))}
 								</select>
-							</div>
-
-							<div className="flex justify-end mt-4">
-								<button
-									type="button"
-									onClick={handleSave}
-									// 5. Vô hiệu hóa nút nếu không có thay đổi hoặc đang lưu
-									disabled={!isDirty || isSaving}
-									className={`px-8 py-2.5 rounded-lg font-bold text-sm transition-all flex items-center gap-2 
-                                        ${
-											!isDirty || isSaving
-												? "bg-slate-200 text-slate-500 cursor-not-allowed opacity-60"
-												: "bg-primary text-white shadow-md shadow-primary/20 hover:bg-blue-600 active:scale-95"
-										}`}
-								>
-									{isSaving ? "Saving..." : "Save"}
-								</button>
 							</div>
 						</div>
 					</div>

@@ -19,7 +19,7 @@ const Profile = () => {
 						{/* --- User Info --- */}
 						<div className="mt-5 text-center w-full">
 							<h2 className="text-xl font-bold text-slate-800">
-								{user.displayName}
+								{user.fullName}
 							</h2>
 							<p className="text-sm font-medium text-rose-500 mt-1 bg-rose-50 inline-block px-3 py-1 rounded-full">
 								Sư tử ngọt ngào 🦁

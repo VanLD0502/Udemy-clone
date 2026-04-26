@@ -2,12 +2,14 @@
 using ELearning.Application.Features.User.Commands.UploadProfile;
 using ELearning.Application.Features.User.Queries.GetProfile;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ELearning.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class UserController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -54,6 +56,19 @@ public class UserController : ControllerBase
         }
 
         return Ok(result.Data);
-
     }
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMe()
+    {
+        var result = await _mediator.Send(new FetchMeQuery());
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode(result.Status, result.Message);
+        }
+
+        return Ok(result.Data);
+    }
+
 }

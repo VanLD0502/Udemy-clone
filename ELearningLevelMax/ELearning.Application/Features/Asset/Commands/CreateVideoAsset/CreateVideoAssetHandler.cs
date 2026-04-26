@@ -7,7 +7,7 @@ using MediatR;
 
 namespace ELearning.Application.Features.Assets.Commands.CreateVideoAsset;
 
-public record CreateVideoAssetCommand(string Key, string Name) : IRequest<Result<Asset>>;
+public record CreateVideoAssetCommand(string Key, string Name, string Class = "asset") : IRequest<Result<Asset>>;
 
 public class CreateVideoAssetHandler : IRequestHandler<CreateVideoAssetCommand, Result<Asset>>
 {
@@ -41,6 +41,7 @@ public class CreateVideoAssetHandler : IRequestHandler<CreateVideoAssetCommand, 
         {
             Key = request.Key,
             Title = request.Name,
+            Class = request.Class,
             AssetType = AssetType.Video,
             Status = AssetStatus.Processing,
             UserId = _identityService.GetUserId(),

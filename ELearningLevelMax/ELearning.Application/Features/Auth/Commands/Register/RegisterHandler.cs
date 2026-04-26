@@ -20,6 +20,7 @@ public class RegisterHandler : IRequestHandler<RegisterCommand, Result<string>>
 
     public async Task<Result<string>> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
+        await Task.Delay(0);
         // Console.WriteLine($"from IP: {request.IpAddress}");
         var (countryCode, currencyCode) = _locationService.GetLocationByIp(request.IpAddress);
         // var otp = await _cacheService.GetAsync<string>($"otp:{request.Email}");

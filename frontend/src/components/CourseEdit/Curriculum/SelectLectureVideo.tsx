@@ -1,27 +1,22 @@
-import React, { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X, UploadCloud, Library } from "lucide-react";
-import LibraryAssets from "./LibraryAssets";
-
-type LibraryAssetItem = {
-	id: string;
-	title: string;
-	assetType?: string;
-	status?: string;
-	createdAt?: string;
-};
+import LibraryAssets, { type LibraryAssetItem } from "./LibraryAssets";
+import api from "@/lib/axios";
 
 export default function SelectLectureVideo({
 	onClose,
 	onUploadFile,
 	onSelectAsset,
+	onRemoveAsset,
 }: {
 	onClose: () => void;
 	onUploadFile: (file: File) => void | Promise<void>;
 	onSelectAsset: (asset: LibraryAssetItem) => void | Promise<void>;
+	onRemoveAsset: (asset: LibraryAssetItem) => void | Promise<void>;
 }) {
 	const [tab, setTab] = useState<"upload" | "library">("upload");
 	const fileRef = useRef<HTMLInputElement>(null);
-
+	const [items, setItems] = useState<LibraryAssetItem[]>([]);
 	const tabs = useMemo(
 		() => [
 			{
@@ -37,6 +32,34 @@ export default function SelectLectureVideo({
 		],
 		[],
 	);
+
+	const [loading, setLoading] = useState(false);
+
+	const [page, setPage] = useState(1);
+	const pageSize = 8;
+
+	const fetchPage = async (page: number, searchName?: string) => {
+		setLoading(true);
+		try {
+			// NOTE: đổi endpoint này theo BE của bạn
+			const res = await api.get("/assets", {
+				params: { page, pageSize, searchName },
+			});
+
+			const data = (res.data?.data ||
+				res.data ||
+				[]) as LibraryAssetItem[];
+			setItems(data);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		fetchPage(page);
+	}, [page]);
+
+	const canPrev = page > 1;
 
 	return (
 		<div className="border border-slate-200 rounded-2xl bg-white shadow-sm overflow-hidden animate-in fade-in zoom-in-95">
@@ -116,12 +139,14 @@ export default function SelectLectureVideo({
 
 				{tab === "library" && (
 					<LibraryAssets
-						assetType="Video"
 						onSelect={(item) => onSelectAsset(item)}
-						onRemove={(item) => {
-							// TODO: gọi API remove asset theo BE của bạn
-							console.log("remove asset", item.id);
-						}}
+						onRemove={(item) => onRemoveAsset(item)}
+						items={items}
+						loading={loading}
+						page={page}
+						setPage={setPage}
+						canPrev={canPrev}
+						fetchPage={fetchPage}
 					/>
 				)}
 			</div>

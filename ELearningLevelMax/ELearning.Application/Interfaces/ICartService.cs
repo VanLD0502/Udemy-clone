@@ -8,5 +8,5 @@ namespace ELearning.Application.Interfaces;
 public interface ICartService
 {
     public Task<List<CartItemResponse>> CalculateCartAsync(List<CartItem> cartItems);
-    public Task<Result<string>> ValidateCartSelectedAsync(long UserId, long GlobalCouponId);
+    public Task<Result<string>> ValidateCartSelectedAsync(long UserId, string GlobalCode);
 };

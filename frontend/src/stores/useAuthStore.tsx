@@ -4,7 +4,6 @@ import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
 import type { User } from "@/types/user";
-import { th } from "zod/v4/locales";
 
 let fetchMePromise: Promise<void> | null = null;
 
@@ -25,14 +24,8 @@ export const useAuthStore = create<AuthState>()(
 
 				fetchMePromise = (async () => {
 					try {
-						// const user = await authService.fetchMe();
-						const user = {
-							id: "112",
-							username: "lzzzz",
-							displayName: "Van Nguyen",
-							email: "van.nguyen@example.com",
-							avatarUrl: "https://i.pravatar.cc/150?img=3",
-						};
+						const user = await authService.fetchMe();
+
 						set({ user });
 					} catch (error) {
 						console.log(error);
@@ -73,6 +66,7 @@ export const useAuthStore = create<AuthState>()(
 			name: "auth-storage",
 			partialize: (state) => ({
 				user: state.user,
+				accessToken: state.accessToken,
 			}),
 		},
 	),

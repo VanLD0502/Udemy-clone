@@ -14,7 +14,9 @@ public class UnitOfWork : IUnitOfWork
     private IDbContextTransaction? _transaction;
     private readonly ConcurrentDictionary<Type, object> _repositories = new();
     private ICurriculumRepository? _curriculumRepository;
+    private ICourseRepository? _courseRepository;
 
+    public ICourseRepository CourseRepository => _courseRepository ??= new CourseRepository(_context);
     public ICurriculumRepository CurriculumRepository => _curriculumRepository ??= new CurriculumRepository(_context);
 
     public UnitOfWork(AppDbContext context)

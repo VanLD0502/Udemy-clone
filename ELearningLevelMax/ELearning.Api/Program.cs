@@ -1,7 +1,8 @@
-
 using Backend.Configurations;
 using ELearning.Application.Interfaces;
+using ELearning.Domain.Entities;
 using ELearning.Infrastructure.Context;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args).AddApiConfiguration();
 
@@ -16,9 +17,16 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<AppDbContext>();
         var priceMatrixCache = services.GetRequiredService<IPriceMatrixCache>();
         // Gọi hàm seed ở đây - Đảm bảo hàm này là async hoặc dùng .GetAwaiter().GetResult()
-        await DbInitializer.SeedCategoriesAsync(context);
-        await DbInitializer.SeedPricingAsync(context);
-        await priceMatrixCache.ReloadCache(); // Nạp lại cache sau khi seed dữ liệu giá
+        var userManager = services.GetRequiredService<UserManager<AppUser>>();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole<long>>>();
+
+        // await DbInitializer.SeedPricingAsync(context);
+        // await DbInitializer.SeedSecurityAsync(userManager, roleManager);
+        // await DbInitializer.SeedTopicsAsync(context);
+        // await ELearning.Infrastructure.SeedData.UdemySeeder.SeedUdemyDataAsync(context, userManager, services);
+        // await DbInitializer.SeedCategoryTopicsAsync(context);
+
+        await priceMatrixCache.ReloadCache();
     }
     catch (Exception ex)
     {

@@ -10,4 +10,5 @@ public class UserProfileDto
     public string InstagramUrl { get; set; } = string.Empty;
     public string WebsiteUrl { get; set; } = string.Empty;
     public string AvatarUrl { get; set; } = string.Empty;
+
 }

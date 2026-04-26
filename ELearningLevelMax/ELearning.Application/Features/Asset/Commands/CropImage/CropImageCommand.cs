@@ -9,5 +9,5 @@ public class CropImageCommand : IRequest<Result<string>>
     public int Y { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
-    public string ExpectedName { get; set; } = string.Empty;
+    public string ExpectedPrefix { get; set; } = string.Empty;
 }

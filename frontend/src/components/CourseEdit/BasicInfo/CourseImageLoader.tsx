@@ -4,8 +4,9 @@ import { Loader2, Crop as CropIcon } from "lucide-react";
 import api from "@/lib/axios";
 import axios from "axios";
 import type { UseFormSetValue } from "react-hook-form";
-import type { CourseForm } from "../CourseSubEditPage/CourseBasicInfo";
+import type { CourseForm } from "../CourseSubEditPage/CourseEditBasicInfo";
 import ManualCropper from "./ManualCropper";
+import { getMediaUrl } from "@/lib/mediaUtils";
 
 interface Props {
 	setValue: UseFormSetValue<CourseForm>;
@@ -18,7 +19,7 @@ export default function ImageUploader({
 }: Props) {
 	const [previewUrl, setPreviewUrl] = useState<string>(
 		defaultThumbnailKey
-			? `http://localhost:9000/images/crop_images_${defaultThumbnailKey}`
+			? getMediaUrl("images", defaultThumbnailKey)
 			: "https://s.udemycdn.com/course/750x422/placeholder.jpg",
 	);
 
@@ -52,8 +53,8 @@ export default function ImageUploader({
 
 		try {
 			setIsUploading(true);
-			const response = await api.post("/media/init", {
-				uploadType: "Image",
+			const response = await api.post("/assets/init", {
+				bucketName: "images",
 				contentType: file.type,
 			});
 			const { url, fields } = response.data;
@@ -94,21 +95,22 @@ export default function ImageUploader({
 		}
 		const { x, y, width, height } = cropperRef.current.getCroppedData();
 
-		await api.post("/media/crop-images", {
+		var response = await api.post("/assets/crop-images", {
 			x,
 			y,
 			width,
 			height,
 			imagePath: key.current,
+			expectedPrefix: "thumbnail",
 		});
 
-		setValue("thumbnailKey", key.current, {
+		const finalThumbnailkey = response.data;
+
+		setValue("thumbnailKey", finalThumbnailkey, {
 			shouldDirty: true,
 			shouldValidate: true,
 		});
-		setPreviewUrl(
-			`http://localhost:9000/images/crop_images_${key.current}`,
-		);
+		setPreviewUrl(getMediaUrl("images", finalThumbnailkey));
 		setIsCropMode(false);
 		setIsCropping(false);
 	};

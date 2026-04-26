@@ -24,8 +24,11 @@ public class AuthController : ControllerBase
     [HttpPost("Login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var result = await _mediator.Send(new LoginCommand(request.Username, request.Password));
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+        var userAgent = Request.Headers["User-Agent"].ToString() ?? "Unknown";
 
+        var result = await _mediator.Send(new LoginCommand(request.Username, request.Password, ipAddress, userAgent));
+        
         if (!result.IsSuccess)
         {
             return Unauthorized(result.Message);
@@ -74,7 +77,10 @@ public class AuthController : ControllerBase
     [HttpPost("google-login")]
     public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
     {
-        var result = await _mediator.Send(new GoogleLoginCommand(request.IdToken));
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+        var userAgent = Request.Headers["User-Agent"].ToString() ?? "Unknown";
+
+        var result = await _mediator.Send(new GoogleLoginCommand(request.IdToken, ipAddress, userAgent));
 
         Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
         {
@@ -94,13 +100,26 @@ public class AuthController : ControllerBase
         if (string.IsNullOrEmpty(refreshToken))
             return BadRequest("Không tìm thấy refresh token");
 
-        var result = await _mediator.Send(new RefreshAccessTokenCommand(refreshToken));
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+        var userAgent = Request.Headers["User-Agent"].ToString() ?? "Unknown";
+
+        var result = await _mediator.Send(new RefreshAccessTokenCommand(refreshToken, ipAddress, userAgent));
 
         if (!result.IsSuccess)
         {
             return Unauthorized(result.Message);
         }
-        return Ok(result.Data!);
+
+        // Cập nhật Cookie mới (Token Rotation)
+        Response.Cookies.Append("refreshToken", result.Data!.RefreshToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Expires = result.Data!.RefreshTokenExpiresAt,
+            Secure = false,
+            SameSite = SameSiteMode.Lax,
+        });
+
+        return Ok(result.Data!.AccessToken);
     }
 
     [HttpPost("send-otp")]

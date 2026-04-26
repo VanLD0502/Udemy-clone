@@ -20,6 +20,7 @@ export interface CategoryState {
 	subCategories: BaseCategory[];
 	isFetchingCategories: boolean;
 	isFetchingSubs: boolean;
+	clearSubCategories: () => void;
 }
 
 export interface CourseState {

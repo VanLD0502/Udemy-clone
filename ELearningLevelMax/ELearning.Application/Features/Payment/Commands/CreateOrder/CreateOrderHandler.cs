@@ -27,7 +27,8 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Cre
     private readonly PaymentStrategyRouter _router;
     private readonly IPriceMatrixCache _priceMatrixCache;
     private readonly IHttpContextAccessor _httpContextAccessor;
-    public CreateOrderHandler(IUnitOfWork unitOfWork, IIdentityService currentUserService, ICouponService couponService, PaymentStrategyRouter router, IPriceMatrixCache priceMatrixCache, IHttpContextAccessor httpContextAccessor)
+    private readonly IJobService _jobService;
+    public CreateOrderHandler(IUnitOfWork unitOfWork, IIdentityService currentUserService, ICouponService couponService, PaymentStrategyRouter router, IPriceMatrixCache priceMatrixCache, IHttpContextAccessor httpContextAccessor, IJobService jobService)
     {
         _unitOfWork = unitOfWork;
         _currentUserService = currentUserService;
@@ -35,13 +36,14 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Cre
         _router = router;
         _priceMatrixCache = priceMatrixCache;
         _httpContextAccessor = httpContextAccessor;
+        _jobService = jobService;
     }
     public async Task<Result<CreateOrderRespone>> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.GetUserId();
         var globalCouponCache = await _couponService.GetGlobalCouponAsync();
 
-        if (request.GlobalCouponCode != globalCouponCache?.Code)
+        if (!string.IsNullOrEmpty(request.GlobalCouponCode) && request.GlobalCouponCode != globalCouponCache?.Code)
         {
             return Result<CreateOrderRespone>.Failure("Invalid global coupon code.");
         }
@@ -99,7 +101,8 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Cre
                     return Result<CreateOrderRespone>.Failure($"Course with ID {item.CourseId} is not valid for purchase.");
                 }
 
-                var basePrice = _priceMatrixCache.GetPrice(item.Course.PriceTierId ?? 0, "USD");
+                var currencyCode = _currentUserService.GetCurrencyCode();
+                var basePrice = _priceMatrixCache.GetPrice(item.Course.PriceTierId ?? 0, currencyCode);
                 var finalPrice = basePrice - (item.CouponId.HasValue && couponDict.ContainsKey(item.CouponId.Value) ? couponDict[item.CouponId.Value] * basePrice : 0);
 
                 if (finalPrice != request.ListPrice[i])
@@ -127,7 +130,7 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Cre
             {
                 OrderId = newOrder.Id,
                 Amount = newOrder.FinalPrice,
-                Currency = "USD",
+                Currency = _currentUserService.GetCurrencyCode(),
                 ProviderKey = request.ProviderKey,
                 IpAddress = Request.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1"
             };
@@ -142,7 +145,18 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Cre
 
             newOrder.Provider = result.ProviderKey;
             newOrder.TransactionId = result.TransactionId;
-            newOrder.Status = OrderStatus.Pending;
+
+            if (result.ProviderKey == "mock")
+            {
+                newOrder.Status = OrderStatus.Paid;
+                // Trigger Enroll Course ngay lập tức cho Mock Payment
+                _jobService.Enqueue<IMediator>(x => x.Send(new ELearning.Application.Features.Enrollments.Commands.EnrollCourseCommand(newOrder.Id), CancellationToken.None));
+            }
+            else
+            {
+                newOrder.Status = OrderStatus.Pending;
+            }
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _unitOfWork.CommitAsync(cancellationToken);
 

@@ -3,6 +3,8 @@ using ELearning.Infrastructure.Configurations;
 using System.Text.Json.Serialization;
 using System.Text.Json;
 using Hangfire;
+using ELearning.Infrastructure.Realtime;
+using Scalar.AspNetCore;
 namespace Backend.Configurations;
 
 public static class ApiConfiguration
@@ -18,15 +20,18 @@ public static class ApiConfiguration
             options.JsonSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter());
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
         });
 
         services.AddEndpointsApiExplorer();
+        services.AddOpenApi(); // Thêm dòng này cho .NET 9 OpenAPI
+        services.AddSignalR();
         services.AddCors(options =>
         {
             options.AddDefaultPolicy(
                 policy =>
                 {
-                    policy.WithOrigins("http://127.0.0.1:5173", "http://localhost:5173", "http://localhost:3000")
+                    policy.WithOrigins("http://127.0.0.1:5173", "http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5174")
                           .AllowAnyHeader()
                           .AllowAnyMethod()
                           .AllowCredentials();
@@ -43,6 +48,15 @@ public static class ApiConfiguration
         {
             app.UseSwagger();
             app.UseSwaggerUI();
+            app.MapOpenApi();
+
+            app.MapScalarApiReference(options =>
+            {
+                options
+                    .WithTitle("EduFlow API Documentation") // Tên dự án của bạn
+                    .WithTheme(ScalarTheme.Purple)         // Chọn màu chủ đạo (Purple, Blue, Mars...)
+                    .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+            });
         }
 
         app.UseHangfireDashboard();
@@ -53,6 +67,8 @@ public static class ApiConfiguration
         app.UseAuthorization();
 
         app.MapControllers();
+        app.MapHub<ReviewNotificationHub>("/hubs/review-notifications");
+        app.MapHub<NotificationHub>("/hubs/notifications");
 
         return app;
     }

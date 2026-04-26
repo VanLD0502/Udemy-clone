@@ -1,36 +1,25 @@
-import React from "react";
-import { ShoppingCart } from "lucide-react";
+import React, { useEffect } from "react";
+import { ShoppingCart, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import BaseDropdown from "../Auth/BaseDropDown";
-const CART_MOCK_DATA = [
-	{
-		id: 1,
-		title: "Complete Python Bootcamp: Go from zero to hero",
-		instructor: "Dr. Angela Yu",
-		price: 12.99,
-		image: "https://img-c.udemycdn.com/course/240x135/567828_adb3_3.jpg",
-	},
-	{
-		id: 2,
-		title: "The Ultimate Web Design Course 2024",
-		instructor: "Brad Traversy",
-		price: 14.99,
-		image: "https://img-c.udemycdn.com/course/240x135/762616_7693_3.jpg",
-	},
-];
-const HeaderCart = () => {
-	const cartCount = CART_MOCK_DATA.length;
-	const totalPrice = CART_MOCK_DATA.reduce(
-		(sum, item) => sum + item.price,
-		0,
-	);
+import { useCartStore } from "@/stores/useCartStore";
+import { getMediaUrl } from "@/lib/mediaUtils";
 
-	// 1. Phần Trigger (Cái nút hiển thị trên Header)
+const HeaderCart = () => {
+	const { items, fetchCart, removeItem, allItemsTotalInfo } = useCartStore();
+
+	useEffect(() => {
+		fetchCart();
+	}, [fetchCart]);
+
+	const cartCount = items.length;
+
+	// 1. Phần Trigger (Nút giỏ hàng)
 	const CartTrigger = (
-		<div className="relative flex items-center justify-center size-10 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary rounded-xl transition-all">
-			<ShoppingCart size={22} strokeWidth={2} />
+		<div className="relative flex items-center justify-center size-10 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary rounded-xl transition-all cursor-pointer">
+			<ShoppingCart size={20} strokeWidth={2} />
 			{cartCount > 0 && (
-				<span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-primary text-white text-[10px] font-bold rounded-md border-2 border-white dark:border-slate-900 shadow-sm">
+				<span className="absolute top-1 right-1 flex items-center justify-center h-4 min-w-[16px] px-1 bg-primary text-white text-[9px] font-bold rounded-full border-2 border-white dark:border-slate-900 shadow-sm">
 					{cartCount}
 				</span>
 			)}
@@ -38,70 +27,103 @@ const HeaderCart = () => {
 	);
 
 	return (
-		<BaseDropdown trigger={CartTrigger} className="w-80">
+		<BaseDropdown
+			trigger={CartTrigger}
+			className="w-80 shadow-2xl border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden"
+		>
 			{/* Header Dropdown */}
-			<div className="p-4 border-b border-slate-100 dark:border-slate-800">
-				<h3 className="font-bold text-slate-900 dark:text-white">
-					Shopping Cart ({cartCount})
+			<div className="p-4 bg-white dark:bg-slate-900 border-b border-slate-50 dark:border-slate-800 flex justify-between items-center">
+				<h3 className="font-bold text-slate-900 dark:text-white text-sm">
+					Shopping Cart
 				</h3>
+				<span className="text-xs font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+					{cartCount} items
+				</span>
 			</div>
 
 			{/* List sản phẩm */}
-			<div className="max-h-80 overflow-y-auto custom-scrollbar">
-				{CART_MOCK_DATA.length > 0 ? (
-					CART_MOCK_DATA.map((item) => (
-						<Link
+			<div className="max-h-72 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900">
+				{items.length > 0 ? (
+					items.map((item) => (
+						<div
 							key={item.id}
-							to={`/course/${item.id}`}
-							className="flex gap-3 p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group border-b border-slate-50 dark:border-slate-800/50 last:border-0"
+							className="group flex gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-50 dark:border-slate-800/80 last:border-0"
 						>
-							<img
-								src={item.image}
-								alt={item.title}
-								className="size-16 rounded-md object-cover flex-shrink-0 shadow-sm"
-							/>
+							<Link
+								to={`/course/${item.slug}`}
+								className="shrink-0"
+							>
+								<img
+									src={item.thumbnail ? getMediaUrl("images", item.thumbnail) : "https://via.placeholder.com/150"}
+									alt={item.title}
+									className="size-12 rounded-lg object-cover shadow-sm border border-slate-100 dark:border-slate-800"
+								/>
+							</Link>
 							<div className="flex-1 min-w-0">
-								<h4 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-2 group-hover:text-primary transition-colors leading-tight">
-									{item.title}
-								</h4>
-								<p className="text-[11px] text-slate-500 mt-1 truncate">
-									{item.instructor}
-								</p>
-								<p className="text-sm font-bold text-primary mt-1">
-									${item.price}
-								</p>
+								<Link to={`/course/${item.slug}`}>
+									<h4 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 group-hover:text-primary transition-colors leading-tight mb-1">
+										{item.title}
+									</h4>
+								</Link>
+								<div className="flex items-center justify-between">
+									<div className="flex flex-col">
+										<span className="text-[14px] font-bold text-primary">
+											{item.discountedPriceInfo.formattedPrice}
+										</span>
+										{item.discount > 0 && (
+											<span className="text-[10px] text-slate-400 line-through">
+												{item.basePriceInfo.formattedPrice}
+											</span>
+										)}
+									</div>
+									<button
+										onClick={(e) => {
+											e.preventDefault();
+											removeItem(item.id);
+										}}
+										className="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+									>
+										<Trash2 size={14} />
+									</button>
+								</div>
 							</div>
-						</Link>
+						</div>
 					))
 				) : (
-					<div className="p-8 text-center">
-						<p className="text-slate-500 text-sm">
+					<div className="py-10 px-6 text-center">
+						<div className="size-12 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3">
+							<ShoppingCart
+								size={20}
+								className="text-slate-300"
+							/>
+						</div>
+						<p className="text-slate-500 text-xs mb-4">
 							Your cart is empty.
 						</p>
 						<Link
-							to="/courses"
-							className="text-primary font-bold text-sm mt-2 inline-block"
+							to="/"
+							className="text-white bg-primary text-xs font-bold py-2 px-4 rounded-lg shadow-lg shadow-primary/20 inline-block active:scale-95 transition-all"
 						>
-							Keep shopping
+							Explore Courses
 						</Link>
 					</div>
 				)}
 			</div>
 
 			{/* Footer Dropdown */}
-			{CART_MOCK_DATA.length > 0 && (
-				<div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800">
+			{items.length > 0 && (
+				<div className="p-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800">
 					<div className="flex justify-between items-center mb-4">
-						<span className="text-slate-600 dark:text-slate-400 font-medium text-sm">
+						<span className="text-slate-500 dark:text-slate-400 font-medium text-xs uppercase tracking-wider">
 							Total:
 						</span>
-						<span className="text-xl font-bold text-slate-900 dark:text-white">
-							${totalPrice.toFixed(2)}
+						<span className="text-lg font-black text-slate-900 dark:text-white">
+							{allItemsTotalInfo?.formattedPrice || "--"}
 						</span>
 					</div>
 					<Link
 						to="/cart"
-						className="block w-full bg-primary hover:bg-primary/90 text-white text-center font-bold py-3 rounded-lg transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
+						className="block w-full bg-primary hover:bg-primary/90 text-white text-center text-xs font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/30 active:scale-[0.97]"
 					>
 						Go to Cart
 					</Link>

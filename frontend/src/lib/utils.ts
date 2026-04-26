@@ -20,3 +20,21 @@ export const formatDateTime = (dateInput: string | Date): string => {
 
 	return `${d}/${m}/${y} ${hr}:${min}`;
 };
+
+export const formatPrice = (amount: number, currencyCode: string = "VND"): string => {
+	if (currencyCode === "VND") {
+		return new Intl.NumberFormat("vi-VN").format(amount) + " đ";
+	}
+
+	// Nếu là số nguyên thì không hiện .00
+	const options: Intl.NumberFormatOptions = {
+		style: "currency",
+		currency: currencyCode,
+	};
+	if (amount % 1 === 0) {
+		options.minimumFractionDigits = 0;
+		options.maximumFractionDigits = 0;
+	}
+
+	return new Intl.NumberFormat("en-US", options).format(amount);
+};

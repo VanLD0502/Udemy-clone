@@ -20,12 +20,24 @@ public class IdentityService : IIdentityService
     {
         var userId = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-        return userId != null ? long.Parse(userId) : throw new InvalidOperationException("User ID claim not found.");
+        return userId != null ? long.Parse(userId) : 0;
     }
 
-    public Task<bool> IsOwnerAsync(long userId, long courseId)
+    public string GetCurrencyCode()
     {
-        return _unitOfWork.Repository<Course>().AnyAsync(c => c.Id == courseId && c.InstructorId == userId);
+        var currencyCode = _httpContextAccessor.HttpContext?.User?.FindFirst("CurrencyCode")?.Value;
+
+        return string.IsNullOrWhiteSpace(currencyCode) ? "VND" : currencyCode;
     }
 
+    public async Task<string?> GetUserNameByIdAsync(long userId)
+    {
+        var user = await _unitOfWork.Repository<AppUser>().FirstOrDefaultAsync(u => u.Id == userId);
+        return user?.UserName; // Theo bạn nói Email chính là UserName
+    }
+
+    public bool IsAdmin()
+    {
+        return _httpContextAccessor.HttpContext?.User?.IsInRole("Admin") ?? false;
+    }
 }

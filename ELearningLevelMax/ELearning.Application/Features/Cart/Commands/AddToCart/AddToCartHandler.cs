@@ -45,12 +45,28 @@ public class AddToCartHandler : IRequestHandler<AddToCartCommand, Result<string>
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
+        // 4. Kiểm tra nếu khóa học tồn tại và đã Publish
         var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
         if (course == null || course.Status != CourseStatus.Published)
         {
             return Result<string>.Failure("Course is not available or does not exist");
         }
 
+        // 5. Kiểm tra nếu người mua chính là Giảng viên của khóa học
+        if (course.InstructorId == userId)
+        {
+            return Result<string>.Failure("You cannot buy your own course.");
+        }
+
+        // 6. Kiểm tra nếu đã sở hữu (Enrolled)
+        var isEnrolled = await _unitOfWork.Repository<Enrollment>()
+            .AnyAsync(e => e.UserId == userId && e.CourseId == request.CourseId);
+        if (isEnrolled)
+        {
+            return Result<string>.Failure("You already own this course.");
+        }
+
+        // 7. Kiểm tra trùng lặp trong giỏ hàng
         var isExisted = cart.CartItems?.Any(ci => ci.CourseId == request.CourseId) ?? false;
         if (isExisted)
         {

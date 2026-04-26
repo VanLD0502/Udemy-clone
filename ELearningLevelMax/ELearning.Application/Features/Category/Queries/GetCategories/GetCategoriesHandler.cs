@@ -27,6 +27,7 @@ public class GetCategoriesHandler : IRequestHandler<GetCategoriesQuery, Result<L
     {
         string key = CacheKeys.Categories;
 
+        /* 
         var fullCategoriesFromCache = await _cacheService.GetAsync<List<CategoryDto>>(key);
 
         if (fullCategoriesFromCache != null)
@@ -38,8 +39,9 @@ public class GetCategoriesHandler : IRequestHandler<GetCategoriesQuery, Result<L
                 Slug = c.Slug
             }).ToList());
         }
+        */
         var categoriesFromDb = _unitOfWork.Repository<Category>()
-            .GetAllAsync(predicate: c => c.ParentCategoryId == null, cancellationToken: cancellationToken)
+            .GetAllAsync(cancellationToken: cancellationToken)
             .Result;
         var categoriesDto = _mapper.Map<List<CategoryDto>>(categoriesFromDb);
         return Result<List<SimpleCategoryDto>>.Success(categoriesDto.Select(c => new SimpleCategoryDto

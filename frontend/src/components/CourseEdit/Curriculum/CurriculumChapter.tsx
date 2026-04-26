@@ -1,22 +1,21 @@
 import React, { useState } from "react";
 import {
-	GripVertical,
-	PlusCircle,
 	ChevronDown,
 	ChevronRight,
 	Video,
 	HelpCircle,
 	ArrowLeft,
+	PlusCircle,
 } from "lucide-react";
-import CurriculumLesson from "./CurriculumLesson";
-import type { Chapter, Lecture } from "@/types/course";
+import type { Chapter } from "@/types/course";
 
 export type NewLessonKind = "lecture" | "quiz";
 
 interface ChapterProps {
 	chapter: Chapter;
-	lectures: Lecture[];
 	order: number;
+    isExpanded: boolean;
+    onToggle: () => void;
 	onAddLesson: (
 		kind: NewLessonKind,
 		title: string,
@@ -28,11 +27,11 @@ type AddPanel = "closed" | "pickType" | "lectureForm" | "quizForm";
 
 const CurriculumChapter = ({
 	chapter,
-	lectures,
 	order,
+    isExpanded,
+    onToggle,
 	onAddLesson,
 }: ChapterProps) => {
-	const [isExpanded, setIsExpanded] = useState(true);
 	const [addPanel, setAddPanel] = useState<AddPanel>("closed");
 
 	const [lectureTitle, setLectureTitle] = useState("");
@@ -61,16 +60,14 @@ const CurriculumChapter = ({
 	};
 
 	return (
-		<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-			<div className="flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 group">
+		<div className="flex flex-col">
+			<div className="flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-800/50 group">
 				<div className="flex items-center gap-3 flex-1">
-					<GripVertical className="w-5 h-5 text-slate-400 cursor-move shrink-0" />
-
-					<div className="flex items-baseline gap-2 overflow-hidden min-w-0">
-						<span className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide whitespace-nowrap shrink-0">
+					<div className="flex items-baseline gap-2 overflow-hidden min-w-0 ml-4">
+						<span className="text-xs font-black text-blue-500 uppercase tracking-widest whitespace-nowrap shrink-0">
 							Section {order}:
 						</span>
-						<h3 className="font-bold text-lg text-slate-700 dark:text-slate-100 truncate">
+						<h3 className="font-black text-base text-slate-800 dark:text-slate-100 truncate">
 							{chapter.title}
 						</h3>
 					</div>
@@ -78,204 +75,100 @@ const CurriculumChapter = ({
 
 				<button
 					type="button"
-					onClick={() => setIsExpanded(!isExpanded)}
-					className="mr-5 p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-all text-slate-500"
+					onClick={onToggle}
+					className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-none transition-all text-slate-400"
 				>
 					{isExpanded ? (
-						<ChevronDown className="w-6 h-6" />
+						<ChevronDown className="w-5 h-5" />
 					) : (
-						<ChevronRight className="w-6 h-6" />
+						<ChevronRight className="w-5 h-5" />
 					)}
 				</button>
 			</div>
 
 			{isExpanded && (
-				<div className="p-4 flex flex-col gap-3 animate-in fade-in duration-300">
-					{lectures.map((lecture, index) => (
-						<CurriculumLesson
-							key={lecture.id}
-							lecture={lecture}
-							order={index + 1}
-							lessonKind={
-								(lecture as Lecture & { kind?: NewLessonKind })
-									.kind ?? "lecture"
-							}
-						/>
-					))}
-
-					<div className="pl-0">
-						{addPanel !== "closed" ? (
-							<div className="mt-2 p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 flex flex-col gap-4">
-								{addPanel === "pickType" && (
-									<>
-										<p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-											New lesson
-										</p>
-										<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-											<button
-												type="button"
-												onClick={() =>
-													setAddPanel("lectureForm")
-												}
-												className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all text-center group"
-											>
-												<Video className="w-8 h-8 text-slate-700 dark:text-slate-200 mb-2 group-hover:scale-105 transition-transform" />
-												<span className="text-sm font-bold text-slate-800 dark:text-slate-100">
-													Lecture
-												</span>
-												<span className="text-xs text-slate-500 mt-1">
-													Video, bài giảng
-												</span>
-											</button>
-											<button
-												type="button"
-												onClick={() =>
-													setAddPanel("quizForm")
-												}
-												className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-violet-200 dark:border-violet-900/60 bg-violet-50/50 dark:bg-violet-950/20 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-all text-center group"
-											>
-												<HelpCircle className="w-8 h-8 text-violet-700 dark:text-violet-300 mb-2 group-hover:scale-105 transition-transform" />
-												<span className="text-sm font-bold text-violet-900 dark:text-violet-100">
-													Quiz
-												</span>
-												<span className="text-xs text-violet-700/80 dark:text-violet-300/80 mt-1">
-													Câu hỏi trắc nghiệm
-												</span>
-											</button>
-										</div>
-										<div className="flex justify-end">
-											<button
-												type="button"
-												onClick={resetAddPanel}
-												className="text-sm font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 px-3 py-1"
-											>
-												Cancel
-											</button>
-										</div>
-									</>
-								)}
-
-								{addPanel === "lectureForm" && (
-									<>
+				<div className="px-4 pb-4 bg-slate-50/10 dark:bg-slate-800/5">
+					{addPanel !== "closed" ? (
+						<div className="mt-2 p-5 border-2 border-blue-100 dark:border-slate-700 rounded-none bg-white dark:bg-slate-900 flex flex-col gap-4 shadow-xl shadow-blue-500/5">
+							{addPanel === "pickType" && (
+								<>
+									<p className="text-[10px] font-black text-blue-500 uppercase tracking-widest">
+										New curriculum item
+									</p>
+									<div className="flex gap-2">
 										<button
 											type="button"
-											onClick={() => {
-												setAddPanel("pickType");
-												setLectureTitle("");
-											}}
-											className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 w-fit"
+											onClick={() => setAddPanel("lectureForm")}
+											className="flex-1 flex items-center gap-2 px-4 py-3 rounded-none border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/30 transition-all group"
 										>
-											<ArrowLeft className="w-4 h-4" />
-											Back
+											<Video className="w-4 h-4 text-blue-500" />
+											<span className="text-xs font-bold">Lecture</span>
 										</button>
-										<label className="block text-xs font-bold text-slate-500 uppercase tracking-wide">
-											Lecture title
-										</label>
-										<input
-											autoFocus
-											className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary font-medium"
-											placeholder="e.g. Introduction"
-											value={lectureTitle}
-											onChange={(e) =>
-												setLectureTitle(e.target.value)
-											}
-											onKeyDown={(e) => {
-												if (e.key === "Enter")
-													void handleAddLecture();
-											}}
-										/>
-										<div className="flex justify-end gap-2 text-sm">
-											<button
-												type="button"
-												onClick={resetAddPanel}
-												className="font-bold text-slate-500 hover:text-slate-700 px-3 py-1"
-											>
-												Cancel
-											</button>
-											<button
-												type="button"
-												onClick={() =>
-													void handleAddLecture()
-												}
-												className="font-bold bg-primary text-white px-4 py-2 rounded-lg shadow-sm hover:bg-primary/90 transition-colors"
-											>
-												Add lecture
-											</button>
-										</div>
-									</>
-								)}
-
-								{addPanel === "quizForm" && (
-									<>
 										<button
 											type="button"
-											onClick={() => {
-												setAddPanel("pickType");
-												setQuizTitle("");
-												setQuizDescription("");
-											}}
-											className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 w-fit"
+											onClick={() => setAddPanel("quizForm")}
+											className="flex-1 flex items-center gap-2 px-4 py-3 rounded-none border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/30 transition-all group"
 										>
-											<ArrowLeft className="w-4 h-4" />
-											Back
+											<HelpCircle className="w-4 h-4 text-blue-500" />
+											<span className="text-xs font-bold">Quiz</span>
 										</button>
-										<label className="block text-xs font-bold text-slate-500 uppercase tracking-wide">
-											Quiz title
-										</label>
-										<input
-											autoFocus
-											className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-violet-500/40 font-medium"
-											placeholder="e.g. Chapter 1 check"
-											value={quizTitle}
-											onChange={(e) =>
-												setQuizTitle(e.target.value)
-											}
-										/>
-										<label className="block text-xs font-bold text-slate-500 uppercase tracking-wide">
-											Description
-										</label>
-										<textarea
-											className="w-full min-h-[100px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-violet-500/40 font-medium resize-y"
-											placeholder="Instructions for students..."
-											value={quizDescription}
-											onChange={(e) =>
-												setQuizDescription(
-													e.target.value,
-												)
-											}
-										/>
-										<div className="flex justify-end gap-2 text-sm">
-											<button
-												type="button"
-												onClick={resetAddPanel}
-												className="font-bold text-slate-500 hover:text-slate-700 px-3 py-1"
-											>
-												Cancel
-											</button>
-											<button
-												type="button"
-												onClick={() =>
-													void handleAddQuiz()
-												}
-												className="font-bold bg-violet-600 text-white px-4 py-2 rounded-lg shadow-sm hover:bg-violet-700 transition-colors"
-											>
-												Add quiz
-											</button>
+									</div>
+									<div className="flex justify-end">
+										<button
+											type="button"
+											onClick={resetAddPanel}
+											className="text-[10px] font-black text-slate-400 hover:text-red-500 px-3 py-1 uppercase tracking-tighter"
+										>
+											Cancel
+										</button>
+									</div>
+								</>
+							)}
+
+							{addPanel === "lectureForm" && (
+								<div className="space-y-4 animate-in slide-in-from-left-2 duration-300">
+									<button type="button" onClick={() => setAddPanel("pickType")} className="flex items-center gap-1 text-[10px] font-black text-blue-400 hover:text-blue-600 uppercase tracking-tighter"><ArrowLeft className="w-3 h-3" /> Back</button>
+									<div className="space-y-2">
+										<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Lecture Title</label>
+										<input autoFocus className="w-full bg-slate-50 dark:bg-slate-800 border-b-2 border-blue-100 focus:border-blue-600 px-3 py-2 outline-none font-bold text-sm" placeholder="e.g. Introduction" value={lectureTitle} onChange={(e) => setLectureTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void handleAddLecture()} />
+									</div>
+									<div className="flex justify-end gap-3">
+										<button type="button" onClick={resetAddPanel} className="text-[10px] font-black text-slate-400 px-3 py-1 uppercase tracking-tighter">Cancel</button>
+										<button type="button" onClick={() => void handleAddLecture()} className="bg-blue-600 text-white px-6 py-2 rounded-none text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">Add Lecture</button>
+									</div>
+								</div>
+							)}
+
+							{addPanel === "quizForm" && (
+								<div className="space-y-4 animate-in slide-in-from-left-2 duration-300">
+									<button type="button" onClick={() => setAddPanel("pickType")} className="flex items-center gap-1 text-[10px] font-black text-blue-400 hover:text-blue-600 uppercase tracking-tighter"><ArrowLeft className="w-3 h-3" /> Back</button>
+									<div className="space-y-3">
+										<div className="space-y-1">
+											<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Quiz Title</label>
+											<input autoFocus className="w-full bg-slate-50 dark:bg-slate-800 border-b-2 border-blue-100 focus:border-blue-600 px-3 py-2 outline-none font-bold text-sm" placeholder="e.g. Chapter 1 Check" value={quizTitle} onChange={(e) => setQuizTitle(e.target.value)} />
 										</div>
-									</>
-								)}
-							</div>
-						) : (
-							<button
-								type="button"
-								onClick={() => setAddPanel("pickType")}
-								className="flex items-center justify-center gap-2 w-full py-3 border-2 border-dashed border-primary/20 rounded-lg text-primary font-bold hover:bg-primary/5 transition-all group"
-							>
-								<PlusCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
-								<span>Add New Lesson</span>
-							</button>
-						)}
-					</div>
+										<div className="space-y-1">
+											<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Description</label>
+											<textarea className="w-full min-h-[80px] bg-slate-50 dark:bg-slate-800 border-b-2 border-blue-100 focus:border-blue-600 px-3 py-2 outline-none font-medium text-sm resize-none" placeholder="What will students learn?" value={quizDescription} onChange={(e) => setQuizDescription(e.target.value)} />
+										</div>
+									</div>
+									<div className="flex justify-end gap-3">
+										<button type="button" onClick={resetAddPanel} className="text-[10px] font-black text-slate-400 px-3 py-1 uppercase tracking-tighter">Cancel</button>
+										<button type="button" onClick={() => void handleAddQuiz()} className="bg-blue-600 text-white px-6 py-2 rounded-none text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">Add Quiz</button>
+									</div>
+								</div>
+							)}
+						</div>
+					) : (
+						<button
+							type="button"
+							onClick={() => setAddPanel("pickType")}
+							className="flex items-center gap-2 px-3 py-1.5 border border-slate-200 dark:border-slate-800 rounded-none text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-all group mt-2"
+						>
+							<PlusCircle className="w-4 h-4 group-hover:scale-110 transition-transform" />
+							<span className="text-[10px] font-black uppercase tracking-widest">Add Content</span>
+						</button>
+					)}
 				</div>
 			)}
 		</div>

@@ -1,54 +1,78 @@
-import { useState } from "react";
-import CreateCouponModal from "./CreateCouponModal";
+import { useState, useEffect } from "react";
+import api from "@/lib/axios";
+import { toast } from "sonner";
 
-// --- DỮ LIỆU MẪU CHO COUPON LIST ---
-const MOCK_COUPONS = [
-	{
-		id: 1,
-		code: "WELCOME_2024",
-		type: "Paid",
-		discount: "50%",
-		status: "active",
-		expires: "2024-12-31",
-		used: 45,
-		limit: 100,
-	},
-	{
-		id: 2,
-		code: "FREE_FOR_FRIENDS",
-		type: "Free",
-		discount: "100%",
-		status: "scheduled",
-		expires: "2024-05-01",
-		used: 0,
-		limit: 50,
-	},
-	{
-		id: 3,
-		code: "BLACK_FRIDAY_OLD",
-		type: "Paid",
-		discount: "80%",
-		status: "expired",
-		expires: "2023-11-30",
-		used: 200,
-		limit: 200,
-	},
-];
+interface Coupon {
+	id: number;
+	code: string;
+	type: number; // 0: FixedPrice, 1: Percentage, 2: Free
+	discountValue: number;
+	expiryDate: string;
+	usedCount: number;
+	usageLimit: number;
+	isActive: boolean;
+}
 
-const CouponList = () => {
+const CouponList = ({ courseId }: { courseId: string }) => {
 	const [activeTab, setActiveTab] = useState("active");
+	const [coupons, setCoupons] = useState<Coupon[]>([]);
+	const [isLoading, setIsLoading] = useState(true);
 
-	const filteredCoupons = MOCK_COUPONS.filter((c) => c.status === activeTab);
+	const fetchCoupons = async () => {
+		setIsLoading(true);
+		try {
+			const res = await api.get<Coupon[]>(
+				`/coupon/instructor?courseId=${courseId}`,
+			);
+			setCoupons(res.data);
+		} catch (error) {
+			console.error("Failed to fetch coupons", error);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		fetchCoupons();
+	}, [courseId]);
+
+	// Lọc theo trạng thái. Udemy phân loại: Active, Scheduled, Expired
+	const getFilteredCoupons = () => {
+		const now = new Date();
+		return coupons.filter((c) => {
+			const expiry = new Date(c.expiryDate);
+			const isExpired = expiry < now || !c.isActive;
+
+			if (activeTab === "active") return !isExpired;
+			if (activeTab === "expired") return isExpired;
+			return true;
+		});
+	};
+
+	const filteredCoupons = getFilteredCoupons();
+
+	const getCouponTypeLabel = (type: number) => {
+		switch (type) {
+			case 0:
+				return "Fixed Price";
+			case 1:
+				return "Percentage";
+			case 2:
+				return "Free";
+			default:
+				return "Unknown";
+		}
+	};
 
 	return (
-		<div className="bg-white dark:bg-[#1a222d] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+		<div className="bg-white dark:bg-[#1a222d] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden mt-8">
 			{/* Header & Tabs */}
 			<div className="px-8 pt-6 border-b border-slate-100 dark:border-slate-800">
 				<h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
 					Quản lý Coupon đã tạo
 				</h3>
 				<div className="flex gap-8">
-					{["active", "scheduled", "expired"].map((tab) => (
+					{["active", "expired"].map((tab) => (
 						<button
 							key={tab}
 							onClick={() => setActiveTab(tab)}
@@ -69,7 +93,11 @@ const CouponList = () => {
 
 			{/* List Content */}
 			<div className="p-4 sm:p-8">
-				{filteredCoupons.length > 0 ? (
+				{isLoading ? (
+					<div className="py-10 text-center text-slate-400">
+						Đang tải...
+					</div>
+				) : filteredCoupons.length > 0 ? (
 					<div className="grid gap-4">
 						{filteredCoupons.map((coupon) => (
 							<div
@@ -79,12 +107,16 @@ const CouponList = () => {
 								<div className="flex items-center gap-4 w-full sm:w-auto">
 									<div
 										className={`size-12 rounded-xl flex items-center justify-center font-black ${
-											coupon.type === "Free"
+											coupon.type === 2
 												? "bg-emerald-100 text-emerald-600"
 												: "bg-blue-100 text-blue-600"
 										}`}
 									>
-										{coupon.type === "Free" ? "F" : "%"}
+										{coupon.type === 2
+											? "F"
+											: coupon.type === 1
+												? "%"
+												: "$"}
 									</div>
 									<div>
 										<div className="flex items-center gap-2">
@@ -92,12 +124,27 @@ const CouponList = () => {
 												{coupon.code}
 											</span>
 											<span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 font-bold uppercase">
-												{coupon.discount}
+												{coupon.type === 2
+													? "100%"
+													: coupon.type === 1
+														? `${coupon.discountValue}%`
+														: `$${coupon.discountValue}`}
 											</span>
 										</div>
-										<p className="text-xs text-slate-500 mt-1">
-											Hết hạn: {coupon.expires}
-										</p>
+										<div className="flex items-center gap-2 mt-1">
+											<span className="text-[10px] text-slate-400 font-bold uppercase">
+												{coupon.type}
+											</span>
+											<span className="text-[10px] text-slate-300">
+												•
+											</span>
+											<p className="text-xs text-slate-500">
+												Hết hạn:{" "}
+												{new Date(
+													coupon.expiryDate,
+												).toLocaleDateString()}
+											</p>
+										</div>
 									</div>
 								</div>
 
@@ -107,10 +154,23 @@ const CouponList = () => {
 											Đã dùng
 										</p>
 										<p className="text-sm font-black text-slate-700 dark:text-slate-200">
-											{coupon.used} / {coupon.limit}
+											{coupon.usedCount}
+											{coupon.usageLimit > 0 && (
+												<span className="text-slate-400 font-normal ml-1">
+													/ {coupon.usageLimit}
+												</span>
+											)}
 										</p>
 									</div>
-									<button className="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors text-slate-400 hover:text-primary">
+									<button
+										onClick={() => {
+											navigator.clipboard.writeText(
+												coupon.code,
+											);
+											toast.success("Đã sao chép mã!");
+										}}
+										className="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors text-slate-400 hover:text-primary"
+									>
 										<span className="material-symbols-outlined">
 											content_copy
 										</span>
@@ -134,46 +194,4 @@ const CouponList = () => {
 	);
 };
 
-// --- MAIN COMPONENT TÍCH HỢP ---
-const CourseDraftPricing = () => {
-	// ... (Giữ nguyên các State và Logic hiện tại của bạn) ...
-	const [currencyKey, setCurrencyKey] = useState<string>("USD");
-	const [selectedTierId, setSelectedTierId] = useState<string>("t3");
-	const [isPaid, setIsPaid] = useState<boolean>(true);
-	const [discount, setDiscount] = useState<number>(20);
-	const [isOpenModal, setIsOpenModal] = useState<boolean>(false);
-
-	// ... (Giữ nguyên các hàm formatPrice, v.v.) ...
-
-	return (
-		<>
-			<main className="flex-1 flex justify-center md:px-3 bg-background-light dark:bg-background-dark min-h-screen">
-				<div className="flex flex-col max-w-[960px] w-full gap-8">
-					{/* Phần Title & Header (Cũ) */}
-					<div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-						{/* CỘT TRÁI & PHẢI HIỆN TẠI CỦA BẠN */}
-						<div className="lg:col-span-8 flex flex-col gap-6">
-							{/* ... Nội dung form pricing ... */}
-							{/* Ở cuối cột trái, bạn có thể để Coupon List hoặc để full width bên dưới */}
-						</div>
-
-						<div className="lg:col-span-4 flex flex-col gap-6">
-							{/* ... Nội dung Summary ... */}
-						</div>
-					</div>
-
-					{/* --- COMPONENT MỚI THÊM VÀO ĐÂY (Dưới cùng) --- */}
-					<div className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
-						<CouponList />
-					</div>
-				</div>
-			</main>
-
-			{isOpenModal && (
-				<CreateCouponModal onClose={() => setIsOpenModal(false)} />
-			)}
-		</>
-	);
-};
-
-export default CourseDraftPricing;
+export default CouponList;

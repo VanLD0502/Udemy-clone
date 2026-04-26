@@ -6,12 +6,29 @@ export interface CreateBasicCourse {
 export interface CourseViewData {
 	id: string;
 	title: string;
-	thumbnail: string;
+	thumbnailKey: string;
 	isPublished: boolean;
+	status: CourseStatus;
 	studentCount?: number;
 	rating?: number;
 	category?: string;
 	progress?: number;
+}
+
+export enum CourseStatus {
+	Draft = "Draft",
+	PendingReview = "PendingReview",
+	Published = "Published",
+	Archived = "Archived",
+	Rejected = "Rejected",
+	Reviewing = "Reviewing",
+}
+
+export enum CourseLevel {
+	Beginner = "Beginner",
+	Intermediate = "Intermediate",
+	Advanced = "Advanced",
+	AllLevels = "AllLevels",
 }
 
 export enum CurriculumItemClass {
@@ -39,7 +56,7 @@ export interface Lecture extends BaseItem {
 	isPreview: boolean;
 	isDownloadable: boolean;
 	duration: number;
-	asset: Asset;
+	asset: Asset | null;
 	resources: Asset[];
 }
 
@@ -57,9 +74,11 @@ export const buildCurriculumTree = (
 	const roots: Chapter[] = [];
 	let lastChapter: Chapter | null = null;
 
+	// Xử lý các mục "mồ côi" (nằm trước chapter đầu tiên)
+	const orphans: Array<Lecture | Quiz> = [];
+
 	flatItems.forEach((item) => {
 		if (item.class === CurriculumItemClass.CHAPTER) {
-			// Khi gặp Chapter, tạo node mới và đặt làm "đại ca" hiện tại
 			lastChapter = {
 				...item,
 				type: CurriculumItemClass.CHAPTER,
@@ -67,12 +86,28 @@ export const buildCurriculumTree = (
 			} as Chapter;
 			roots.push(lastChapter);
 		} else {
-			// Nếu là bài học/quiz, nhét vào Chapter vừa đi qua
 			if (lastChapter) {
 				lastChapter.children.push(item as Lecture | Quiz);
+			} else {
+				orphans.push(item as Lecture | Quiz);
 			}
 		}
 	});
+
+	// Nếu có phần tử mồ côi, nhét chúng vào một Chapter ảo ở đầu
+	if (orphans.length > 0) {
+		const defaultChapter: Chapter = {
+			id: -1, // Dummy ID
+			courseId: flatItems[0]?.courseId || 0,
+			title: "Bài giảng chưa phân mục",
+			description: "Các bài giảng này cần được đưa vào một chương cụ thể.",
+			class: CurriculumItemClass.CHAPTER,
+			type: CurriculumItemClass.CHAPTER,
+			children: orphans,
+		} as Chapter;
+		roots.unshift(defaultChapter);
+	}
+
 	return roots;
 };
 
@@ -80,7 +115,7 @@ export const buildCurriculumTree = (
 export type FlatCurriculumItem = BaseItem & Partial<Lecture> & Partial<Quiz>;
 
 export interface Asset {
-	id: string;
+	id: number;
 	key: string;
 	title: string;
 	status: "Processing" | "Success" | "Failed";

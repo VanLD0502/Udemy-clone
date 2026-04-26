@@ -9,12 +9,10 @@ namespace ELearning.Application.Features.Auth.Commands.Login;
 public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthTokenResult>>
 {
     private readonly IAuthService _authService;
-    private readonly IJwtService _jwtService;
 
-    public LoginCommandHandler(IAuthService authService, IJwtService jwtService)
+    public LoginCommandHandler(IAuthService authService)
     {
         _authService = authService;
-        _jwtService = jwtService;
     }
 
     public async Task<Result<AuthTokenResult>> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -27,7 +25,7 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<A
                 return Result<AuthTokenResult>.Failure(result.Message, (StatusCode)result.Status);
             }
 
-            var authResult = await _authService.IssueTokensAsync(result.Data!, cancellationToken);
+            var authResult = await _authService.IssueTokensAsync(result.Data!, request.IpAddress, request.UserAgent, cancellationToken);
 
             return Result<AuthTokenResult>.Success(authResult);
         }

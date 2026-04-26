@@ -4,7 +4,7 @@ using MediatR;
 
 namespace ELearning.Application.Features.Auth.Commands.RefreshAccessToken;
 
-public sealed class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTokenCommand, Result<string>>
+public sealed class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTokenCommand, Result<AuthTokenResult>>
 {
     private readonly IAuthService _authService;
 
@@ -13,8 +13,8 @@ public sealed class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAc
         _authService = authService;
     }
 
-    public Task<Result<string>> Handle(RefreshAccessTokenCommand request, CancellationToken cancellationToken)
+    public Task<Result<AuthTokenResult>> Handle(RefreshAccessTokenCommand request, CancellationToken cancellationToken)
     {
-        return _authService.RefreshAccessTokenAsync(request.RefreshToken, cancellationToken);
+        return _authService.RefreshAccessTokenAsync(request.RefreshToken, request.IpAddress, request.UserAgent, cancellationToken);
     }
 }

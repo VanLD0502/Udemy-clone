@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using ELearning.Infrastructure.Security;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ELearning.Infrastructure.Configurations;
 
@@ -44,5 +46,8 @@ public static class IdentityConfiguration
             };
         });
 
+        // Permission-based Authorization
+        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
     }
 }

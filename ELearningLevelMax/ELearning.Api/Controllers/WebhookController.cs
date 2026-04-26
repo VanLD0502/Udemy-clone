@@ -1,9 +1,9 @@
-
-
-using Hangfire;
+using ELearning.Application.Features.Enrollments.Commands;
+using ELearning.Application.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PaymentDemo.Core.Services;
+using PaymentDemo.Infrastructure.Providers;
 using Stripe;
 
 [ApiController]
@@ -13,18 +13,19 @@ public class WebhookController : ControllerBase
     private readonly IMediator _mediator;
     private readonly IConfiguration _configuration;
     private readonly PaymentStrategyRouter _router;
-    public WebhookController(IMediator mediator, IConfiguration configuration, PaymentStrategyRouter router)
+    private readonly IJobService _jobService;
+
+    public WebhookController(IMediator mediator, IConfiguration configuration, PaymentStrategyRouter router, IJobService jobService)
     {
         _mediator = mediator;
         _configuration = configuration;
         _router = router;
-
+        _jobService = jobService;
     }
 
     [HttpPost("stripe")]
     public async Task<IActionResult> HandleStripe()
     {
-        Console.WriteLine("Stripe webhook");
         var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
         try
         {
@@ -38,16 +39,11 @@ public class WebhookController : ControllerBase
                 {
                     if (long.TryParse(orderIdStr, out long orderId))
                     {
-                        BackgroundJob.Enqueue<IMediator>(x => x.Send(new EnrollCourseCommand(orderId), CancellationToken.None));
-                        Console.WriteLine($"---> Đã đẩy Job vào Hangfire cho Order: {orderId}");
+                        Console.WriteLine($"---> Stripe: Đẩy Job ghi danh cho Order: {orderId}");
+                        _jobService.Enqueue<IMediator>(x => x.Send(new EnrollCourseCommand(orderId), CancellationToken.None));
                     }
                 }
-                else
-                {
-                    Console.WriteLine("---> KHÔNG tìm thấy OrderId trong Metadata!");
-                }
             }
-
             return Ok();
         }
         catch (Exception)
@@ -65,29 +61,52 @@ public class WebhookController : ControllerBase
 
         if (!result.Success)
         {
-            // Trả lỗi để VNPay biết — họ sẽ retry IPN
             return Ok(new { RspCode = "97", Message = "Invalid signature" });
         }
 
         var txnRef = p.GetValueOrDefault("vnp_TxnRef");
-        var amount = long.Parse(p.GetValueOrDefault("vnp_Amount", "0")) / 100;
+        if (long.TryParse(txnRef, out long orderId))
+        {
+            Console.WriteLine($"---> VNPay: Đẩy Job ghi danh cho Order: {orderId}");
+            _jobService.Enqueue<IMediator>(x => x.Send(new EnrollCourseCommand(orderId), CancellationToken.None));
+            return Ok(new { RspCode = "00", Message = "Confirm success" });
+        }
+        
+        return Ok(new { RspCode = "01", Message = "Order not found" });
+    }
 
-        Console.WriteLine($"Received VNPay IPN: TxnRef={txnRef}, Amount={amount}");
-        // Kiểm tra order tồn tại và số tiền khớp
-        // var order = await _orderService.GetByTxnRefAsync(txnRef!);
-        // if (order is null)
-        //     return Ok(new { RspCode = "01", Message = "Order not found" });
+    [HttpPost("paypal")]
+    public async Task<IActionResult> HandlePaypal()
+    {
+        var paypalProvider = (PayPalProvider)_router.Resolve("paypal");
+        var webhookId = _configuration["PayPal:WebhookId"];
+        
+        var isValid = await paypalProvider.VerifyWebhookSignatureAsync(HttpContext, webhookId);
+        if (!isValid)
+        {
+            Console.WriteLine("---> PayPal Webhook: Chữ ký không hợp lệ!");
+            return BadRequest();
+        }
 
-        // if (order.Amount != amount)
-        //     return Ok(new { RspCode = "04", Message = "Invalid amount" });
+        var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
+        var paypalEvent = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(json);
+        
+        var eventType = paypalEvent.GetProperty("event_type").GetString();
+        if (eventType == "PAYMENT.CAPTURE.COMPLETED")
+        {
+            var resource = paypalEvent.GetProperty("resource");
+            // Lấy custom_id mà chúng ta đã truyền lúc tạo order
+            if (resource.TryGetProperty("custom_id", out var customIdProp))
+            {
+                var orderIdStr = customIdProp.GetString();
+                if (long.TryParse(orderIdStr, out long orderId))
+                {
+                    Console.WriteLine($"---> PayPal: Đẩy Job ghi danh cho Order: {orderId}");
+                    _jobService.Enqueue<IMediator>(x => x.Send(new EnrollCourseCommand(orderId), CancellationToken.None));
+                }
+            }
+        }
 
-        // // Kiểm tra chưa xử lý (idempotent)
-        // if (order.Status == OrderStatus.Paid)
-        //     return Ok(new { RspCode = "02", Message = "Order already confirmed" });
-
-        // // Cập nhật DB
-        // await _orderService.MarkAsPaidAsync(txnRef!, result.TransactionId);
-        BackgroundJob.Enqueue<IMediator>(x => x.Send(new EnrollCourseCommand(long.Parse(txnRef!)), CancellationToken.None));
-        return Ok(new { RspCode = "00", Message = "Confirm success" });
+        return Ok();
     }
 }

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ELearning.Domain.Common;
 using ELearning.Models.Entities;
-using Coupon = ELearning.Models.Entities.Coupon;
 using Microsoft.AspNetCore.Identity;
 using ELearning.Domain.Entities.Cart;
 using ELearning.Models.Entities.Courses;
@@ -12,9 +11,6 @@ namespace ELearning.Infrastructure.Context
     public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>, long>
     {
         public DbSet<AuthToken> AuthTokens { get; set; }
-        public DbSet<Exam> Exams { get; set; }
-        public DbSet<AttemptExam> AttemptExams { get; set; }
-        public DbSet<ExamComment> ExamComments { get; set; }
         public DbSet<Course> Courses { get; set; }
         public DbSet<Media> Medias { get; set; }
         public DbSet<Asset> Assets { get; set; }
@@ -24,10 +20,15 @@ namespace ELearning.Infrastructure.Context
         public DbSet<CourseReview> CourseReviews { get; set; }
         public DbSet<ReviewError> ReviewErrors { get; set; }
         public DbSet<Category> Categories { get; set; }
+        public DbSet<Topic> Topics { get; set; }
+        public DbSet<CourseTopic> CourseTopics { get; set; }
+        public DbSet<CategoryTopic> CategoryTopics { get; set; }
 
 
         public DbSet<Lecture> Lectures { get; set; }
         public DbSet<Quiz> Quizzes { get; set; }
+        public DbSet<QuizQuestion> QuizQuestions { get; set; }
+        public DbSet<QuizAttempt> QuizAttempts { get; set; }
         public DbSet<Chapter> Chapters { get; set; }
         public DbSet<CurriculumIndex> CurriculumIndexes { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
@@ -36,6 +37,7 @@ namespace ELearning.Infrastructure.Context
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<Enrollment> Enrollments { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
         {
@@ -69,22 +71,17 @@ namespace ELearning.Infrastructure.Context
                     IsRequired();// Bắt buộc
             });
 
-            builder.Entity<Exam>(entity =>
+            builder.Entity<Quiz>(entity =>
             {
                 entity.HasKey(e => e.Id);
             });
 
-            builder.Entity<AttemptExam>()
+            builder.Entity<QuizAttempt>()
             .HasOne(ae => ae.User)
-            .WithMany() // Vì AppUser của bạn không có thuộc tính AttemptExams
-            .HasForeignKey(ae => ae.UserId)
-            .OnDelete(DeleteBehavior.NoAction); // Chặn đường xóa trực tiếp này lại
-
-            builder.Entity<ExamComment>()
-            .HasOne(c => c.User)
             .WithMany()
-            .HasForeignKey(c => c.UserId)
+            .HasForeignKey(ae => ae.UserId)
             .OnDelete(DeleteBehavior.NoAction);
+
 
 
             // Cấu hình cho bảng CurrencyConfig
@@ -92,7 +89,24 @@ namespace ELearning.Infrastructure.Context
                 .Property(c => c.ExchangeRate)
                 .HasPrecision(18, 4);
 
+            // Cấu hình bảng trung gian CourseTopic
+            builder.Entity<CourseTopic>()
+                .HasKey(ct => new { ct.CourseId, ct.TopicId });
 
+            builder.Entity<CourseTopic>()
+                .HasOne(ct => ct.Course)
+                .WithMany(c => c.CourseTopics)
+                .HasForeignKey(ct => ct.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<CourseTopic>()
+                .HasOne(ct => ct.Topic)
+                .WithMany(t => t.CourseTopics)
+                .HasForeignKey(ct => ct.TopicId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Cấu hình N-N giữa Category và Topic
+            builder.ApplyConfiguration(new Configurations.CategoryTopicConfiguration());
         }
     }
 }

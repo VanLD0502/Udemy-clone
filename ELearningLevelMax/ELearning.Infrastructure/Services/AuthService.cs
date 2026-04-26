@@ -52,7 +52,6 @@ public sealed class AuthService : IAuthService
         {
             Console.WriteLine($"Login error: {ex.Message}");
             return Result<AppUser>.Failure("Đã xảy ra lỗi trong quá trình đăng nhập", StatusCode.InternalServerError);
-            throw;
         }
     }
 
@@ -91,12 +90,10 @@ public sealed class AuthService : IAuthService
         {
             Console.WriteLine($"Registration error: {ex.Message}");
             return IdentityResult.Failed(new IdentityError { Description = "Đã xảy ra lỗi trong quá trình đăng ký" });
-            throw;
         }
-
     }
 
-    public async Task<Result<AuthTokenResult>> GoogleLoginAsync(string idToken, CancellationToken cancellationToken)
+    public async Task<Result<AuthTokenResult>> GoogleLoginAsync(string idToken, string ipAddress, string userAgent, CancellationToken cancellationToken)
     {
         var clientId = _configuration["GoogleAuth:ClientId"];
         var payload = await GoogleJsonWebSignature.ValidateAsync(
@@ -124,8 +121,7 @@ public sealed class AuthService : IAuthService
                 return Result<AuthTokenResult>.Failure("Failed to create user", StatusCode.InternalServerError);
         }
 
-        var authTokens = await IssueTokensAsync(user, cancellationToken);
-        return Result<AuthTokenResult>.Success(authTokens);
+        return Result<AuthTokenResult>.Success(await IssueTokensAsync(user, ipAddress, userAgent, cancellationToken));
     }
 
     public async Task LogoutAsync(string refreshToken, CancellationToken cancellationToken)
@@ -139,22 +135,48 @@ public sealed class AuthService : IAuthService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<Result<string>> RefreshAccessTokenAsync(string refreshToken, CancellationToken cancellationToken)
+    public async Task<Result<AuthTokenResult>> RefreshAccessTokenAsync(string refreshToken, string ipAddress, string userAgent, CancellationToken cancellationToken)
     {
-        var token = await _dbContext.AuthTokens
+        var oldToken = await _dbContext.AuthTokens
             .FirstOrDefaultAsync(x => x.Token == refreshToken, cancellationToken);
 
-        if (token is null || token.ExpiresAt <= DateTime.UtcNow)
-            return Result<string>.Failure("Refresh token không hợp lệ hoặc đã hết hạn", StatusCode.Unauthorized);
+        // 1. Nếu không tìm thấy hoặc đã hết hạn -> 401
+        if (oldToken is null || oldToken.ExpiresAt <= DateTime.UtcNow)
+            return Result<AuthTokenResult>.Failure("Refresh token không hợp lệ hoặc đã hết hạn", StatusCode.Unauthorized);
 
-        var user = await _userManager.FindByIdAsync(token.UserId.ToString());
+        // 2. PHÁT HIỆN SỬ DỤNG LẠI (REUSE DETECTION)
+        if (oldToken.IsRevoked)
+        {
+            // Báo động: Token này đã được dùng/hủy trước đó rồi! 
+            // Có khả năng token đã bị lộ. Xóa sạch mọi phiên đăng nhập của User này để bảo mật.
+            var allUserTokens = await _dbContext.AuthTokens
+                .Where(x => x.UserId == oldToken.UserId)
+                .ToListAsync(cancellationToken);
+            
+            _dbContext.AuthTokens.RemoveRange(allUserTokens);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Result<AuthTokenResult>.Failure("Phát hiện hành vi truy cập nghi vấn. Tất cả phiên đăng nhập đã bị hủy để bảo mật.", StatusCode.Unauthorized);
+        }
+
+        var user = await _userManager.FindByIdAsync(oldToken.UserId.ToString());
         if (user is null)
-            return Result<string>.Failure("Người dùng không tồn tại", StatusCode.NotFound);
+            return Result<AuthTokenResult>.Failure("Người dùng không tồn tại", StatusCode.NotFound);
 
-        return Result<string>.Success(await _jwtService.CreateAccessToken(user));
+        // --- TOKEN ROTATION ---
+        
+        // 3. Thay vì xóa, ta chỉ đánh dấu là đã Revoked
+        oldToken.IsRevoked = true;
+        oldToken.RevokedAt = DateTime.UtcNow;
+        _dbContext.AuthTokens.Update(oldToken);
+        
+        // 4. Phát hành cặp mới
+        var result = await IssueTokensAsync(user, ipAddress, userAgent, cancellationToken);
+        
+        return Result<AuthTokenResult>.Success(result);
     }
 
-    public async Task<AuthTokenResult> IssueTokensAsync(AppUser user, CancellationToken cancellationToken)
+    public async Task<AuthTokenResult> IssueTokensAsync(AppUser user, string ipAddress, string userAgent, CancellationToken cancellationToken)
     {
         var accessToken = await _jwtService.CreateAccessToken(user);
         var refreshToken = _jwtService.CreateRefreshToken();
@@ -164,13 +186,14 @@ public sealed class AuthService : IAuthService
         {
             Token = refreshToken,
             ExpiresAt = refreshTokenExpiresAt,
-            UserId = user.Id
+            UserId = user.Id,
+            CreatedByIp = ipAddress,
+            UserAgent = userAgent,
+            CreatedAt = DateTime.UtcNow
         }, cancellationToken);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return new AuthTokenResult(accessToken, refreshToken, refreshTokenExpiresAt);
     }
-
-
 }

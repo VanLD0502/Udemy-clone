@@ -31,6 +31,13 @@ public class AssignAssetToLectureHandler : IRequestHandler<AssignAssetToLectureC
         var asset = await _unitOfWork.Repository<Asset>().FirstOrDefaultAsync(a => a.Id == request.AssetId && a.UserId == _identityService.GetUserId());
         if (asset is null) return Result<string>.Failure("Asset not found | Unauthorized.");
 
+        // Unassign old assets before assigning the new one
+        var oldAssset = await _unitOfWork.Repository<Asset>().FirstOrDefaultAsync(a => a.LectureId == request.LectureId && a.Id != request.AssetId);
+        if (oldAssset is not null)
+        {
+            oldAssset.LectureId = null;
+            _unitOfWork.Repository<Asset>().Update(oldAssset);
+        }
 
         long oldDuration = lecture.Duration;
 

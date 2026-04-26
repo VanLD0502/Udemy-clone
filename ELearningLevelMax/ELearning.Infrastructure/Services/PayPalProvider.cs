@@ -57,10 +57,10 @@ public class PayPalProvider : IPaymentProvider
         var body = new
         {
             intent = "CAPTURE",
-            //purchase_units yêu cầu phải có reference_id, nếu không sẽ bị lỗi 422 Unprocessable Entity. Đây là cách PayPal phân biệt các đơn hàng.
             purchase_units = new[] {
                 new {
                     reference_id = request.OrderId.ToString(),
+                    custom_id = request.OrderId.ToString(), // Dùng để nhận diện trong Webhook
                     amount = new { currency_code = request.Currency, value = request.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) }
                 }
             },
@@ -73,19 +73,16 @@ public class PayPalProvider : IPaymentProvider
 
         var response = await _httpClient.PostAsJsonAsync("/v2/checkout/orders", body, ct);
 
-        var responseContent = await response.Content.ReadAsStringAsync(); // Đọc nội dung thô
+        var responseContent = await response.Content.ReadAsStringAsync();
 
         if (!response.IsSuccessStatusCode)
         {
-            // Dòng này sẽ cứu rỗi chúng ta: In ra chi tiết vì sao bị 422
             Console.WriteLine("--- PAYPAL ERROR DETAILS ---");
             Console.WriteLine(responseContent);
             Console.WriteLine("----------------------------");
-
             return PaymentResult.Fail($"PayPal Error 422: Check Console for details", ProviderKey);
         }
         var order = await response.Content.ReadFromJsonAsync<PayPalOrderDto>(cancellationToken: ct);
-
         var approveUrl = order?.Links?.FirstOrDefault(l => l.Rel == "approve")?.Href;
 
         return approveUrl is not null
@@ -101,12 +98,9 @@ public class PayPalProvider : IPaymentProvider
         var token = await GetAccessTokenAsync(ct);
         _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-        // SỬA Ở ĐÂY: Gửi một body rỗng "{}" kèm Content-Type application/json để tránh lỗi 415
         var content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
-
         var response = await _httpClient.PostAsync($"/v2/checkout/orders/{payPalOrderId}/capture", content, ct);
 
-        // Kiểm tra xem có lỗi không trước khi đọc JSON
         if (!response.IsSuccessStatusCode)
         {
             var error = await response.Content.ReadAsStringAsync();
@@ -120,4 +114,39 @@ public class PayPalProvider : IPaymentProvider
             ? PaymentResult.Ok(order.Id, ProviderKey)
             : PaymentResult.Fail($"PayPal order status: {order?.Status}", ProviderKey);
     }
+
+    public async Task<bool> VerifyWebhookSignatureAsync(HttpContext context, string? webhookId)
+    {
+        if (string.IsNullOrEmpty(webhookId)) return true; // Tạm thời bỏ qua nếu chưa config
+
+        var headers = context.Request.Headers;
+        context.Request.EnableBuffering();
+        var body = await new StreamReader(context.Request.Body).ReadToEndAsync();
+        context.Request.Body.Position = 0;
+
+        var token = await GetAccessTokenAsync(context.RequestAborted);
+        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var verificationRequest = new
+        {
+            auth_algo = headers["PAYPAL-AUTH-ALGO"].ToString(),
+            cert_url = headers["PAYPAL-CERT-URL"].ToString(),
+            transmission_id = headers["PAYPAL-TRANSMISSION-ID"].ToString(),
+            transmission_sig = headers["PAYPAL-TRANSMISSION-SIG"].ToString(),
+            transmission_time = headers["PAYPAL-TRANSMISSION-TIME"].ToString(),
+            webhook_id = webhookId,
+            webhook_event = System.Text.Json.JsonSerializer.Deserialize<object>(body)
+        };
+
+        var response = await _httpClient.PostAsJsonAsync("/v1/notifications/verify-webhook-signature", verificationRequest);
+        if (!response.IsSuccessStatusCode) return false;
+
+        var result = await response.Content.ReadFromJsonAsync<PayPalVerificationResponse>();
+        return result?.VerificationStatus == "SUCCESS";
+    }
+}
+
+public class PayPalVerificationResponse
+{
+    public string VerificationStatus { get; set; } = string.Empty;
 }

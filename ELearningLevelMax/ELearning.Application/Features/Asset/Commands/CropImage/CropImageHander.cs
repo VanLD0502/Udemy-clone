@@ -20,7 +20,6 @@ public class CropImageHandler : IRequestHandler<CropImageCommand, Result<string>
     public async Task<Result<string>> Handle(CropImageCommand request, CancellationToken cancellationToken)
     {
         string? tempFilePath = null;
-
         try
         {
             tempFilePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}-{Path.GetFileName(request.ImagePath)}");
@@ -30,7 +29,7 @@ public class CropImageHandler : IRequestHandler<CropImageCommand, Result<string>
             var (Stream, ContentType) = await _assetService.CropImageAsync(inputStream, request.X, request.Y, request.Width, request.Height);
 
             await _cacheService.RemoveAsync($"upload-owner:{request.ImagePath}");
-            var finalName = $"{request.ImagePath}_{request.ExpectedName}";
+            var finalName = $"{request.ExpectedPrefix}_{request.ImagePath}";
             await _storageService.UploadAsync("images", finalName, Stream, ContentType);
             return Result<string>.Success(finalName);
         }

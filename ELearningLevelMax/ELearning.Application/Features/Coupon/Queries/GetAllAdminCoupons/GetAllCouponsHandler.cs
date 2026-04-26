@@ -1,5 +1,6 @@
 using ELearning.Application.Common;
 using ELearning.Application.IRepositories;
+using ELearning.Domain.Entities;
 using ELearning.Models.Entities;
 using MediatR;
 

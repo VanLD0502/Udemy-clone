@@ -25,8 +25,11 @@ public class UpdateCurriculumHandler : IRequestHandler<UpdateCurriculumCommand, 
 
             if (request.CurriculumItems.Count != validItems.Count)
             {
-                Console.WriteLine($"Mismatch in curriculum item count. Received: {request.CurriculumItems.Count}, Valid: {validItems.Count}");
-                return Result<bool>.Failure("Số lượng mục curriculum không khớp với số lượng mục hiện có!");
+                Console.WriteLine($"[ERROR] Mismatch in curriculum item count for CourseId {request.CourseId}. Received: {request.CurriculumItems.Count}, Valid from DB: {validItems.Count}");
+                Console.WriteLine($"[DEBUG] Valid items from DB: {string.Join(", ", validItems)}");
+                Console.WriteLine($"[DEBUG] Received items from FE: {string.Join(", ", request.CurriculumItems.Select(x => $"{x.Class.ToLower()}-{x.Id}"))}");
+                
+                return Result<bool>.Failure($"Số lượng mục curriculum không khớp với số lượng mục hiện có! (FE: {request.CurriculumItems.Count}, BE: {validItems.Count})");
             }
 
             var indexDict = curriculumIndexes.ToDictionary(x => $"{x.Class.ToLower()}-{x.TargetId}", x => x);

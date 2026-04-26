@@ -15,11 +15,67 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         _dbSet = _context.Set<T>();
     }
 
-    public IQueryable<T> Query() => _dbSet.AsQueryable();
-
-    public async Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default)
+    public async Task<List<TResult>> GetSelectAsync<TResult>(
+        Expression<Func<T, TResult>> selector,
+        Expression<Func<T, bool>>? predicate = null,
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        bool distinct = false,
+        CancellationToken cancellationToken = default,
+        params Expression<Func<T, object>>[] includes)
     {
-        return await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        IQueryable<T> query = _dbSet;
+
+        foreach (var include in includes)
+        {
+            query = query.Include(include);
+        }
+
+        if (predicate != null)
+            query = query.Where(predicate);
+
+        if (orderBy != null)
+            query = orderBy(query);
+
+        var resultQuery = query.Select(selector);
+
+        if (distinct)
+            resultQuery = resultQuery.Distinct();
+
+        return await resultQuery.ToListAsync(cancellationToken);
+    }
+
+    public async Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken = default, params Expression<Func<T, object>>[] includes)
+    {
+        if (includes == null || includes.Length == 0)
+        {
+            return await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        }
+
+        IQueryable<T> query = _dbSet;
+        foreach (var include in includes)
+        {
+            query = query.Include(include);
+        }
+
+        var keyName = _context.Model.FindEntityType(typeof(T))?.FindPrimaryKey()?.Properties
+            .Select(x => x.Name).Single();
+
+        if (keyName == null)
+        {
+             return await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        }
+
+        var parameter = Expression.Parameter(typeof(T), "x");
+        var property = Expression.Property(parameter, keyName);
+        
+        // Chuyển id sang kiểu của property để tránh lỗi so sánh khác kiểu
+        var idValue = Expression.Constant(id);
+        var convertedId = Expression.Convert(idValue, property.Type);
+        
+        var equal = Expression.Equal(property, convertedId);
+        var lambda = Expression.Lambda<Func<T, bool>>(equal, parameter);
+
+        return await query.FirstOrDefaultAsync(lambda, cancellationToken);
     }
 
     public void Add(T entity) => _dbSet.Add(entity);
@@ -39,6 +95,16 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         if (orderBy != null)
         {
             query = orderBy(query);
+        }
+        return query.FirstOrDefaultAsync();
+    }
+
+    public Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, string[] includes)
+    {
+        IQueryable<T> query = _dbSet.Where(predicate);
+        foreach (var include in includes)
+        {
+            query = query.Include(include);
         }
         return query.FirstOrDefaultAsync();
     }
@@ -80,17 +146,26 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         IQueryable<T> query = _dbSet;
 
-        if (predicate != null)
-            query = query.Where(predicate);
-
         foreach (var include in includes)
         {
             query = query.Include(include);
         }
-
+        if (predicate != null)
+            query = query.Where(predicate);
         if (orderBy != null)
             query = orderBy(query);
 
         return query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+    }
+
+    public async Task<int> CountAsync(Expression<Func<T, bool>>? predicate)
+    {
+        IQueryable<T> query = _dbSet;
+        if (predicate != null)
+        {
+            query = query.Where(predicate);
+        }
+
+        return await query.CountAsync();
     }
 }

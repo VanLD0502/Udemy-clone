@@ -1,7 +1,9 @@
 using ELearning.Application.Features.Assets.Commands.CompleteMultipart;
 using ELearning.Application.Features.Assets.Commands.CreateVideoAsset;
+using ELearning.Application.Features.Assets.Commands.DeleteAsset;
 using ELearning.Application.Features.Assets.Commands.MultipartUploadInit;
 using ELearning.Application.Features.Assets.Commands.UploadInit;
+using ELearning.Application.Features.Assets.Queries.GetAssetsQuery;
 using ELearning.Application.Features.Lectures.Commands.AssignResoureForLecture;
 using ELearning.Application.Interfaces;
 using MediatR;
@@ -25,6 +27,18 @@ public class AssetsController : ControllerBase
         _mediator = mediator;
         _storageService = storageService;
     }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAllAssets([FromQuery] GetAssetsQuery query)
+    {
+        var result = await _mediator.Send(query);
+
+        if (!result.IsSuccess)
+            return BadRequest(result.Message);
+
+        return Ok(result.Data);
+    }
+
     [HttpPost("init")]
     public async Task<IActionResult> InitUpload([FromBody] UploadInitCommand request)
     {
@@ -103,12 +117,15 @@ public class AssetsController : ControllerBase
         return Ok(result.Data);
     }
 
-    // POST /api/upload/abort
-    // [HttpPost("abort")]
-    // public async Task<IActionResult> Abort([FromBody] AbortRequest req)
-    // {
-    //     await _svc.AbortAsync(req.UploadId, req.Key);
-    //     return NoContent();
-    // }
+    [HttpDelete("{assetId}")]
+    public async Task<IActionResult> DeleteAsset(long assetId)
+    {
+        var command = new DeleteAssetCommand(assetId);
+        var result = await _mediator.Send(command);
 
+        if (!result.IsSuccess)
+            return BadRequest(result.Message);
+
+        return Ok(result.Data);
+    }
 }

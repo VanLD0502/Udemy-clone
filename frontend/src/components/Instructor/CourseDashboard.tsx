@@ -14,27 +14,26 @@ const CourseDashboard = () => {
 	const handleCreateCourse = () => {
 		navigate("/instructor/course/create/1");
 	};
-	useEffect(() => {
-		const fetchData = async () => {
-			try {
-				const response = await api.get(
-					"/courses/instructor?page=1&pageSize=10",
-				);
-				setLoading(false);
-
-				setRawCourses(response.data ?? []);
-			} catch (error) {
-				console.error(
-					"Error fetching courses for instructor dashboard:",
-					error,
-				);
-
-				toast.error("Failed to load courses. Please try again later.");
-			}
-		};
-
-		fetchData();
+	const fetchCourses = React.useCallback(async () => {
+		try {
+			const response = await api.get(
+				"/courses/instructor?page=1&pageSize=10",
+			);
+			setRawCourses(response.data.data ?? []);
+		} catch (error) {
+			console.error(
+				"Error fetching courses for instructor dashboard:",
+				error,
+			);
+			toast.error("Failed to load courses. Please try again later.");
+		} finally {
+			setLoading(false);
+		}
 	}, []);
+
+	useEffect(() => {
+		fetchCourses();
+	}, [fetchCourses]);
 
 	if (loading) {
 		return (
@@ -90,6 +89,7 @@ const CourseDashboard = () => {
 							key={course.id}
 							course={course}
 							onEdit={handleEditCourse}
+							onRefresh={fetchCourses}
 						/>
 					))}
 				</div>

@@ -27,5 +27,8 @@ public enum NotificationType
     CourseUpdate,
     NewMessage,
     Achievement,
-    Other
+    System,
+    Enrollment,
+    Other,
+    ReviewAuthorizationRequest
 }

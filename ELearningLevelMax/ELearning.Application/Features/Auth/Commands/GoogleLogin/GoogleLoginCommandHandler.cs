@@ -15,16 +15,6 @@ public sealed class GoogleLoginCommandHandler : IRequestHandler<GoogleLoginComma
 
     public async Task<Result<AuthTokenResult>> Handle(GoogleLoginCommand request, CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await _authService.GoogleLoginAsync(request.IdToken, cancellationToken);
-
-            return result;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Google login error: {ex.Message}");
-            throw new Exception("Đã xảy ra lỗi trong quá trình đăng nhập với Google");
-        }
+        return await _authService.GoogleLoginAsync(request.IdToken, request.IpAddress, request.UserAgent, cancellationToken);
     }
 }

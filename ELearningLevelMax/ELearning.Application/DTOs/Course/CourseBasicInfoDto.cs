@@ -7,6 +7,7 @@ namespace ELearning.Application.Dtos
     {
         //Mé nó.
         public string? Title { get; set; } = string.Empty;
+        public string? Subtitle { get; set; } = string.Empty;
         public int? CategoryId { get; set; }
         public int? SubCategoryId { get; set; }
         public CourseLevel? Level { get; set; }

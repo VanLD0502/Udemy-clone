@@ -26,17 +26,57 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
     {
         try
         {
-            var indexItems = await _unitOfWork.Repository<CurriculumIndex>().GetAllAsync();
-            var filteredItems = indexItems
-                .Where(x => x.CourseId == request.CourseId)
-                .OrderBy(x => x.Order)
-                .ToList();
+            var filteredItems = await _unitOfWork.Repository<CurriculumIndex>()
+                .GetAllAsync(x => x.CourseId == request.CourseId, 
+                             orderBy: q => q.OrderBy(x => x.Order == 0 ? int.MaxValue : x.Order));
 
             Console.WriteLine($"Filtered Items Count: {filteredItems.Count} for CourseId: {request.CourseId}");
 
             var lectureIds = filteredItems.Where(i => i.Class == "lecture").Select(i => i.TargetId).ToList();
             var quizIds = filteredItems.Where(i => i.Class == "quiz").Select(i => i.TargetId).ToList();
             var chapterIds = filteredItems.Where(i => i.Class == "chapter").Select(i => i.TargetId).ToList();
+
+            // --- AUTO-INDEXING LOGIC ---
+            // 1. Lấy tất cả Id thực tế từ DB
+            var allLectures = await _unitOfWork.Repository<Lecture>().GetAllAsync(l => l.CourseId == request.CourseId);
+            var allQuizzes = await _unitOfWork.Repository<Quiz>().GetAllAsync(q => q.CourseId == request.CourseId);
+            var allChapters = await _unitOfWork.Repository<Chapter>().GetAllAsync(c => c.CourseId == request.CourseId);
+
+            var missingLectures = allLectures.Where(l => !lectureIds.Contains(l.Id)).ToList();
+            var missingQuizzes = allQuizzes.Where(q => !quizIds.Contains(q.Id)).ToList();
+            var missingChapters = allChapters.Where(c => !chapterIds.Contains(c.Id)).ToList();
+
+            if (missingLectures.Any() || missingQuizzes.Any() || missingChapters.Any())
+            {
+                int nextOrder = filteredItems.Any() ? filteredItems.Max(x => x.Order) + 1 : 1;
+
+                foreach (var c in missingChapters)
+                {
+                    var idx = new CurriculumIndex { CourseId = request.CourseId, Class = "chapter", TargetId = c.Id, Order = nextOrder++ };
+                    _unitOfWork.Repository<CurriculumIndex>().Add(idx);
+                    filteredItems.Add(idx);
+                }
+                foreach (var l in missingLectures)
+                {
+                    var idx = new CurriculumIndex { CourseId = request.CourseId, Class = "lecture", TargetId = l.Id, Order = nextOrder++ };
+                    _unitOfWork.Repository<CurriculumIndex>().Add(idx);
+                    filteredItems.Add(idx);
+                }
+                foreach (var q in missingQuizzes)
+                {
+                    var idx = new CurriculumIndex { CourseId = request.CourseId, Class = "quiz", TargetId = q.Id, Order = nextOrder++ };
+                    _unitOfWork.Repository<CurriculumIndex>().Add(idx);
+                    filteredItems.Add(idx);
+                }
+
+                await _unitOfWork.SaveChangesAsync();
+                
+                // Cập nhật lại list Ids để fetch data bên dưới
+                lectureIds = filteredItems.Where(i => i.Class == "lecture").Select(i => i.TargetId).ToList();
+                quizIds = filteredItems.Where(i => i.Class == "quiz").Select(i => i.TargetId).ToList();
+                chapterIds = filteredItems.Where(i => i.Class == "chapter").Select(i => i.TargetId).ToList();
+            }
+            // --- END AUTO-INDEXING ---
 
             var lectureViews = (await _unitOfWork.Repository<Lecture>().
                 GetAllAsync(l => lectureIds.Contains(l.Id), includes: [l => l.Assets]))
@@ -54,8 +94,6 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
                 })
                 .ToDictionary(l => l.Id);
 
-
-
             var quizzes = (await _unitOfWork.Repository<Quiz>().GetAllAsync(q => quizIds.Contains(q.Id)))
                 .ToDictionary(q => q.Id);
 
@@ -69,7 +107,7 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
 
             var result = new List<object>();
 
-            foreach (var item in filteredItems)
+            foreach (var item in filteredItems.OrderBy(x => x.Order == 0 ? int.MaxValue : x.Order))
             {
                 object? content = item.Class.ToLower() switch
                 {
@@ -81,7 +119,7 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
 
                 var flatItem = new Dictionary<string, object?>();
 
-                flatItem["class"] = item.Class;
+                flatItem["class"] = item.Class.ToLower();
 
                 // Logic ObjectIndex
                 flatItem["objectIndex"] = item.Class.ToLower() switch
@@ -105,7 +143,6 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
                         flatItem[camelKey] = value;
                     }
                 }
-
 
                 result.Add(flatItem);
             }

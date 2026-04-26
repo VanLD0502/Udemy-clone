@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ChevronDown, PlayCircle, Loader2, X } from "lucide-react";
+import { useMemo, useState, useEffect } from "react";
+import { ChevronDown, PlayCircle, Loader2, X, HelpCircle } from "lucide-react";
 import {
 	buildCurriculumTree,
 	type Chapter,
@@ -69,29 +69,31 @@ function totalCourseStats(chapters: Chapter[]): {
 type CourseContentProps = {
 	flatItems: FlatCurriculumItem[];
 	loading: boolean;
-	courseId: string;
-	activeLectureId?: string;
+	activeLectureId: number;
 	onSelectLecture: (lectureId: number) => void;
+	onSelectQuiz?: (quizId: number) => void;
 	onClose?: () => void;
 };
 
 const CourseContent: React.FC<CourseContentProps> = ({
 	flatItems,
 	loading,
-	courseId,
 	activeLectureId,
 	onSelectLecture,
+	onSelectQuiz,
 	onClose,
 }) => {
 	const chapters = useMemo(() => buildCurriculumTree(flatItems), [flatItems]);
 
-	const [openChapterIds, setOpenChapterIds] = useState<number[]>([]);
+	// Initialize all chapters as open by default
+	const [openChapterIds, setOpenChapterIds] = useState<number[]>(() => 
+		chapters.map((c) => c.id)
+	);
 
-	useMemo(() => {
-		if (chapters.length && openChapterIds.length === 0) {
-			setOpenChapterIds(chapters.map((c) => c.id));
-		}
-	}, [chapters, openChapterIds.length]);
+	// Reset open chapters if the course changes
+	useEffect(() => {
+		setOpenChapterIds(chapters.map((c) => c.id));
+	}, [chapters]);
 
 	const summary = useMemo(() => totalCourseStats(chapters), [chapters]);
 
@@ -116,10 +118,7 @@ const CourseContent: React.FC<CourseContentProps> = ({
 
 	return (
 		<div className="w-full max-w-none">
-			<div className="mb-4 flex items-center justify-between px-2 pt-3">
-				<h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-					Course content
-				</h2>
+			<div className="mb-4 flex items-center justify-end px-2 pt-3">
 				<div className="flex items-center gap-4">
 					<button
 						type="button"
@@ -143,7 +142,7 @@ const CourseContent: React.FC<CourseContentProps> = ({
 				</div>
 			</div>
 
-			<div className="divide-y divide-slate-200 overflow-hidden border border-slate-200 shadow-sm dark:divide-slate-700 dark:border-slate-700">
+			<div className="divide-y divide-slate-200 overflow-hidden dark:divide-slate-700">
 				{chapters.map((chapter) => {
 					const isOpen = openChapterIds.includes(chapter.id);
 					const { lectureCount, durationSec } = chapterStats(chapter);
@@ -188,8 +187,7 @@ const CourseContent: React.FC<CourseContentProps> = ({
 										) {
 											const lec = child as Lecture;
 											const isActive =
-												activeLectureId ===
-												String(lec.id);
+												activeLectureId === lec.id;
 											return (
 												<div
 													key={lec.id}
@@ -242,11 +240,20 @@ const CourseContent: React.FC<CourseContentProps> = ({
 											return (
 												<div
 													key={q.id}
-													className="flex items-center justify-between px-4 py-3 text-slate-600 dark:text-slate-400"
+													className="group/item flex cursor-pointer items-center justify-between px-4 py-3 hover:bg-violet-50 dark:hover:bg-violet-900/10 transition-all"
+													onClick={() =>
+														onSelectQuiz?.(q.id)
+													}
 												>
-													<span className="truncate text-sm font-medium">
-														Quiz: {q.title}
-													</span>
+													<div className="flex min-w-0 items-center gap-3">
+														<HelpCircle
+															size={18}
+															className="shrink-0 text-violet-400 group-hover/item:text-violet-600 dark:text-violet-500"
+														/>
+														<span className="truncate text-sm font-medium text-slate-700 dark:text-slate-300">
+															Quiz: {q.title}
+														</span>
+													</div>
 													<span className="text-sm text-slate-500 dark:text-slate-400">
 														{q.durationInMinutes ??
 															0}{" "}

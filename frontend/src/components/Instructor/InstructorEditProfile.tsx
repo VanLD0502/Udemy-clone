@@ -29,6 +29,7 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const InstructorEditProfile = () => {
+	const [avatarUrl, setAvatarUrl] = useState<string>("");
 	const {
 		register,
 		handleSubmit,
@@ -74,6 +75,7 @@ const InstructorEditProfile = () => {
 					instagramUrl,
 					tiktokUrl,
 					websiteUrl,
+					avatarUrl,
 				} = response.data;
 				reset({
 					fullName,
@@ -86,6 +88,7 @@ const InstructorEditProfile = () => {
 					websiteUrl,
 				});
 				setIsFetchingProfile(false);
+				setAvatarUrl(avatarUrl);
 			} catch (error) {
 				toast.error("Không thể tải thông tin hồ sơ.");
 				console.error("Fetch profile error:", error);
@@ -112,7 +115,7 @@ const InstructorEditProfile = () => {
 				</div>
 
 				<div className="px-8 pb-10">
-					<ProfileHeader />
+					<ProfileHeader avatarUrl={avatarUrl} />
 
 					<div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
 						{/* LEFT COLUMN: Basic Info */}

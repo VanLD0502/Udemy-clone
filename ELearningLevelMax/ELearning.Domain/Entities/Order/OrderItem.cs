@@ -9,4 +9,5 @@ public class OrderItem
     public long? CouponId { get; set; }
     public long OrderId { get; set; }
     public Order Order { get; set; } = null!;
+    public Course Course { get; set; } = null!;
 }

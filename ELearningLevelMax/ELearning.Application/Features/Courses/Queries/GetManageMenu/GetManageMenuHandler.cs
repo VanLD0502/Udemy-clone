@@ -8,10 +8,12 @@ public record GetManageMenuQuery(long CourseId) : IRequest<Result<ManageMenuDto>
 public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<ManageMenuDto>>
 {
     private readonly ICoursePermissionService _coursePermissionService;
+    private readonly IMediator _mediator;
 
-    public GetManageMenuHandler(ICoursePermissionService coursePermissionService)
+    public GetManageMenuHandler(ICoursePermissionService coursePermissionService, IMediator mediator)
     {
         _coursePermissionService = coursePermissionService;
+        _mediator = mediator;
     }
 
     public async Task<Result<ManageMenuDto>> Handle(GetManageMenuQuery request, CancellationToken cancellationToken)
@@ -19,14 +21,20 @@ public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<M
         var courseResult = await _coursePermissionService.EnsureInstructorCourse(request.CourseId);
         if (!courseResult.IsSuccess) return Result<ManageMenuDto>.Failure(courseResult.Message);
 
-        var course = courseResult.Data;
+        var validationResultResponse = await _mediator.Send(new ELearning.Application.Features.Courses.Queries.GetCourseValidation.GetCourseValidationQuery(request.CourseId), cancellationToken);
+        
+        if (!validationResultResponse.IsSuccess) return Result<ManageMenuDto>.Failure(validationResultResponse.Message);
 
-        bool basicInfoComplete = IsBasicInfoComplete(course!);
-        bool curriculumComplete = IsCurriculumComplete(course!);
-        bool pricingComplete = IsPricingComplete(course!);
+        var validationResult = validationResultResponse.Data;
+
+        bool intendedLearnersComplete = !validationResult!.Sections.Any(s => s.PagePath == "intended-learners");
+        bool basicInfoComplete = !validationResult.Sections.Any(s => s.PagePath == "basic-info");
+        bool curriculumComplete = !validationResult.Sections.Any(s => s.PagePath == "curriculum");
+        bool pricingComplete = !validationResult.Sections.Any(s => s.PagePath == "pricing");
 
         return Result<ManageMenuDto>.Success(new ManageMenuDto
         {
+            IntendedLearners = intendedLearnersComplete,
             BasicInfo = basicInfoComplete,
             Curriculum = curriculumComplete,
             Pricing = pricingComplete,
@@ -34,22 +42,4 @@ public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<M
         });
     }
 
-    private bool IsBasicInfoComplete(Course course)
-    {
-        return !string.IsNullOrWhiteSpace(course.Title)
-            && !string.IsNullOrWhiteSpace(course.Description)
-            && course.CategoryId != null
-            && course.SubCategoryId != null
-            && !string.IsNullOrWhiteSpace(course.ThumbnailKey);
-    }
-
-    private bool IsCurriculumComplete(Course course)
-    {
-        return course.VideoLength > 0;
-    }
-
-    private bool IsPricingComplete(Course course)
-    {
-        return course.IsPaid == false || course.PriceTierId != null;
-    }
 }

@@ -74,10 +74,52 @@ public class UpdateCourseBasicInfoHandler : IRequestHandler<UpdateCourseBasicInf
             bool needUpdateKey = course.ThumbnailKey != request.Dto.ThumbnailKey;
             if (needUpdateKey)
             {
-                bool existingThumbnailKey = !string.IsNullOrEmpty(course.ThumbnailKey) && await _storageService.ObjectExistsAsync("images", course.ThumbnailKey);
+                bool existingThumbnailKey = !string.IsNullOrEmpty(request.Dto.ThumbnailKey) && await _storageService.ObjectExistsAsync("images", request.Dto.ThumbnailKey);
                 if (existingThumbnailKey)
                 {
                     course.ThumbnailKey = request.Dto.ThumbnailKey;
+                }
+            }
+
+            // Kiểm tra PromoVideoAssetId nếu có thay đổi
+            if (request.Dto.PromoVideoAssetId.HasValue && course.PromoVideoAssetId != request.Dto.PromoVideoAssetId)
+            {
+                var assetExists = await _unitOfWork.Repository<Asset>().AnyAsync(a =>
+                    a.Id == request.Dto.PromoVideoAssetId.Value &&
+                    a.UserId == _identityService.GetUserId());
+
+                if (!assetExists)
+                {
+                    return Result<string>.Failure("Video giới thiệu không hợp lệ hoặc không thuộc quyền sở hữu của bạn.");
+                }
+            }
+
+            // Cập nhật Topic
+            if (request.Dto.TopicIds != null && request.Dto.TopicIds.Any())
+            {
+                if (request.Dto.TopicIds.Count > 4)
+                {
+                    return Result<string>.Failure("A course can have a maximum of 4 topics.");
+                }
+
+                if (!request.Dto.PrimaryTopicId.HasValue || !request.Dto.TopicIds.Contains(request.Dto.PrimaryTopicId.Value))
+                {
+                    return Result<string>.Failure("A valid primary topic must be designated among the selected topics.");
+                }
+
+                // Lấy tất cả topics cũ và xóa đi
+                var existingCourseTopics = await _unitOfWork.Repository<CourseTopic>().GetAllAsync(ct => ct.CourseId == course.Id);
+                _unitOfWork.Repository<CourseTopic>().RemoveRange(existingCourseTopics);
+
+                // Thêm topics mới
+                foreach (var topicId in request.Dto.TopicIds)
+                {
+                    _unitOfWork.Repository<CourseTopic>().Add(new CourseTopic
+                    {
+                        CourseId = course.Id,
+                        TopicId = topicId,
+                        IsPrimary = topicId == request.Dto.PrimaryTopicId.Value
+                    });
                 }
             }
 

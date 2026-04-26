@@ -9,7 +9,7 @@ using MediatR;
 namespace ELearning.Application.Features.Payments.Commands.GoToCheckout;
 
 public record CartItemDto(string Id, string? CouponId);
-public record GoToCheckoutCommand(long CourseId, long GlobalCouponId) : IRequest<Result<string>>;
+public record GoToCheckoutCommand(long CourseId, string GlobalCode) : IRequest<Result<string>>;
 public class GoToCheckoutHandler : IRequestHandler<GoToCheckoutCommand, Result<string>>
 {
     private readonly ICartService _cartService;
@@ -28,7 +28,7 @@ public class GoToCheckoutHandler : IRequestHandler<GoToCheckoutCommand, Result<s
     public async Task<Result<string>> Handle(GoToCheckoutCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.GetUserId();
-        var result = await _cartService.ValidateCartSelectedAsync(userId, request.GlobalCouponId);
+        var result = await _cartService.ValidateCartSelectedAsync(userId, request.GlobalCode);
         return result;
     }
 }

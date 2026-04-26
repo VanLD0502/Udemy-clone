@@ -1,8 +1,10 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 interface Category {
 	id: string | number;
 	name: string;
+	slug: string;
 }
 
 interface CategoryItemProps {
@@ -13,38 +15,31 @@ interface CategoryItemProps {
 const CategoryItem = ({ category, subcategories = [] }: CategoryItemProps) => {
 	return (
 		<div className="group relative">
-			{/* Thẻ hiển thị tên Category chính */}
-			<a
-				href={`/category/${category.id}`}
-				className="block bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm 
-                           border border-slate-200 dark:border-slate-700 
-                           transition-all duration-300 ease-out
-                           hover:shadow-md hover:-translate-y-1 
-                           flex items-center justify-center text-center h-full min-h-[100px]"
+			{/* Thẻ Category chính */}
+			<Link
+				to={`/courses/${category.slug}`}
+				className="block px-4 py-2 text-[14px] font-bold text-slate-700 dark:text-slate-300 hover:text-primary dark:hover:text-white transition-all whitespace-nowrap relative after:absolute after:bottom-1 after:left-1/2 after:w-0 after:h-0.5 after:bg-primary after:transition-all group-hover:after:w-4 group-hover:after:left-[calc(50%-8px)]"
 			>
-				<h3 className="font-bold text-slate-900 dark:text-white text-lg group-hover:text-blue-600 transition-colors">
-					{category.name}
-				</h3>
-			</a>
+				{category.name}
+			</Link>
 
-			{/* Thẻ Div chứa danh sách subcategories - Chỉ hiện khi hover */}
+			{/* Dropdown Menu: Sử dụng container w-full kết hợp flex justify-center để căn giữa tuyệt đối */}
 			{subcategories.length > 0 && (
 				<div
-					className="absolute z-20 top-[90%] left-0 right-0 
-                                invisible opacity-0 group-hover:visible group-hover:opacity-100 group-hover:top-full
-                                transition-all duration-300 ease-in-out pt-2"
+					className="absolute z-50 top-full left-0 w-full pt-2
+                                invisible opacity-0 group-hover:visible group-hover:opacity-100 
+                                translate-y-2 group-hover:translate-y-0
+                                transition-all duration-300 ease-out flex justify-center"
 				>
-					<div className="bg-white dark:bg-slate-700 shadow-xl border border-slate-100 dark:border-slate-600 rounded-lg p-3 flex flex-wrap gap-2 justify-center">
+					<div className="bg-white dark:bg-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 dark:border-slate-700 rounded-full p-1.5 flex items-center gap-1 whitespace-nowrap w-max">
 						{subcategories.map((sub) => (
-							<a
+							<Link
 								key={sub.id}
-								href={`/category/${sub.id}`}
-								className="text-xs px-3 py-1.5 rounded-md bg-slate-50 dark:bg-slate-800 
-                                         text-slate-600 dark:text-slate-300 hover:bg-blue-500 hover:text-white 
-                                         transition-colors border border-slate-100 dark:border-slate-600"
+								to={`/courses/${category.slug}/${sub.slug}`}
+								className="text-[12px] px-4 py-1.5 rounded-full text-slate-600 dark:text-slate-400 hover:bg-primary hover:text-white transition-all font-semibold"
 							>
 								{sub.name}
-							</a>
+							</Link>
 						))}
 					</div>
 				</div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
 	CheckCircle2,
 	AlertCircle,
@@ -10,7 +10,7 @@ import api from "@/lib/axios";
 type AssetStatus = "Processing" | "Success" | "Failed";
 
 export type LibraryAssetItem = {
-	id: string;
+	id: number;
 	title: string;
 	assetType: string;
 	status: AssetStatus;
@@ -22,41 +22,23 @@ export default function LibraryAssets({
 	assetType = "Video",
 	onSelect,
 	onRemove,
+	items,
+	loading,
+	page,
+	setPage,
+	canPrev,
+	fetchPage,
 }: {
 	assetType?: string;
 	onSelect: (item: LibraryAssetItem) => void | Promise<void>;
 	onRemove: (item: LibraryAssetItem) => void | Promise<void>;
+	items: LibraryAssetItem[];
+	loading: boolean;
+	page: number;
+	setPage: React.Dispatch<React.SetStateAction<number>>;
+	canPrev: boolean;
+	fetchPage: (page: number, searchName?: string) => Promise<void>;
 }) {
-	const [items, setItems] = useState<LibraryAssetItem[]>([]);
-	const [loading, setLoading] = useState(false);
-
-	const [page, setPage] = useState(1);
-	const pageSize = 8;
-
-	const fetchPage = async (p: number) => {
-		setLoading(true);
-		try {
-			// NOTE: đổi endpoint này theo BE của bạn
-			const res = await api.get("/assets", {
-				params: { type: assetType, page: p, limit: pageSize },
-			});
-
-			const data = (res.data?.data ||
-				res.data ||
-				[]) as LibraryAssetItem[];
-			setItems(data);
-		} finally {
-			setLoading(false);
-		}
-	};
-
-	useEffect(() => {
-		fetchPage(page);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [page, assetType]);
-
-	const canPrev = page > 1;
-
 	return (
 		<div className="border border-slate-200 rounded-2xl overflow-hidden bg-white">
 			<div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/40">
@@ -192,9 +174,17 @@ export default function LibraryAssets({
 												</button>
 
 												<button
-													onClick={() =>
-														onRemove(file)
-													}
+													onClick={async () => {
+														try {
+															await onRemove(
+																file,
+															);
+															// Refresh page after removal
+															fetchPage(page);
+														} catch (e) {
+															// Error handled in parent or ignored
+														}
+													}}
 													className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition-all active:scale-95 border border-red-200 bg-white text-red-600 hover:bg-red-50"
 													title="Remove"
 												>

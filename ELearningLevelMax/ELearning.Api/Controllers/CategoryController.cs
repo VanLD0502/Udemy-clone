@@ -1,6 +1,7 @@
 
 using CloudinaryDotNet.Actions;
 using ELearning.Application.Features.Categories.Queries.GetCategories;
+using ELearning.Application.Features.Categories.Queries.GetExploreMetadata;
 using ELearning.Application.Features.Categories.Queries.GetFullCategories;
 using ELearning.Application.Features.Categories.Queries.GetSubCategories;
 using MediatR;
@@ -48,6 +49,17 @@ public class CategoryController : ControllerBase
     {
         var result = await _mediator.Send(new GetSubCategoriesQuery(id));
 
+        if (result.IsSuccess)
+        {
+            return Ok(result.Data);
+        }
+        return StatusCode(result.Status, result.Message);
+    }
+
+    [HttpGet("explore-metadata")]
+    public async Task<IActionResult> GetExploreMetadata([FromQuery] string categorySlug, [FromQuery] string? subCategorySlug = null)
+    {
+        var result = await _mediator.Send(new GetExploreMetadataQuery(categorySlug, subCategorySlug));
         if (result.IsSuccess)
         {
             return Ok(result.Data);

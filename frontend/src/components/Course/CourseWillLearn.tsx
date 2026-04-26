@@ -1,37 +1,38 @@
+import { Check, CheckCircle2 } from "lucide-react";
 import React from "react";
 
-const CourseWillLearn = () => {
-	// 1. Khởi tạo mảng Mock Data
-	const learningPoints = [
-		"Build powerful, fast, user-friendly and reactive web apps",
-		"Apply for high-paid jobs or work as a freelancer in one of the most demanded sectors",
-		"Provide amazing user experiences by leveraging the power of JavaScript with ease",
-		"Learn all about React Hooks and React Components",
-		"Manage state with Redux Toolkit and Context API",
-		"Build a complete e-commerce application from scratch",
-		"Mastering Next.js for Server-side rendering and SEO",
-		"Deploying applications to Vercel and AWS",
-	];
+interface CourseWillLearnProps {
+	items?: string[];
+}
 
+const CourseWillLearn = ({ items = [] }: CourseWillLearnProps) => {
 	return (
-		<div className="border border-slate-200 rounded-xl p-6 bg-white mb-10 shadow-sm">
-			<h2 className="text-2xl font-bold text-slate-900 mb-6">
+		<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-xl shadow-sm mb-8">
+			<h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+				<CheckCircle2 className="text-primary" size={24} />
 				What you'll learn
 			</h2>
-
-			{/* 2. Grid container */}
-			<div className="grid md:grid-cols-2 gap-x-8 gap-y-4">
-				{learningPoints.map((item, index) => (
-					<div key={index} className="flex gap-3 items-start">
-						{/* Icon check được tinh chỉnh kích thước */}
-						<span className="material-symbols-outlined text-slate-700 shrink-0 text-[20px] mt-0.5">
-							check
-						</span>
-						<span className="text-sm text-slate-600 leading-relaxed">
-							{item}
-						</span>
-					</div>
-				))}
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+				{items.length > 0 ? (
+					items.map((point, index) => (
+						<div
+							key={index}
+							className="flex items-start gap-3 group"
+						>
+							<Check
+								className="mt-1 text-slate-500 shrink-0 group-hover:text-primary transition-colors"
+								size={16}
+							/>
+							<span className="text-slate-700 dark:text-slate-300 text-[15px] leading-relaxed">
+								{point}
+							</span>
+						</div>
+					))
+				) : (
+					<p className="text-slate-400 italic">
+						No objectives specified yet.
+					</p>
+				)}
 			</div>
 		</div>
 	);

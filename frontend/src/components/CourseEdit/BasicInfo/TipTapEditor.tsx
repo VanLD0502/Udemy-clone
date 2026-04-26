@@ -13,9 +13,7 @@ const TiptapEditor = ({
 	const editor = useEditor({
 		extensions: [StarterKit],
 		content: value,
-		// Sử dụng onUpdate để gửi dữ liệu ra ngoài
 		onUpdate: ({ editor }) => {
-			console.log("Editor content updated:", editor.getHTML());
 			onChange(editor.getHTML());
 		},
 		editorProps: {
@@ -25,10 +23,11 @@ const TiptapEditor = ({
 		},
 	});
 
-	// Đồng bộ value từ bên ngoài vào editor nếu có sự thay đổi (nhưng không được gõ)
+	// Đồng bộ value từ bên ngoài vào editor nếu có sự thay đổi
 	useEffect(() => {
 		if (editor && value !== editor.getHTML()) {
-			editor.commands.setContent(value, {});
+			// Chỉ set content nếu khác biệt thực sự để tránh mất focus/cursor
+			editor.commands.setContent(value, false);
 		}
 	}, [value, editor]);
 
@@ -37,28 +36,45 @@ const TiptapEditor = ({
 	return (
 		<div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden focus-within:ring-4 focus-within:ring-indigo-500/5 transition-all">
 			<div className="flex items-center gap-1 px-4 py-2 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800">
-				<EditorBtn
-					isActive={editor.isActive("bold")}
-					onClick={() => editor.chain().focus().toggleBold().run()}
-					icon={<Bold size={16} />}
-				/>
-				<EditorBtn
-					isActive={editor.isActive("italic")}
-					onClick={() => editor.chain().focus().toggleItalic().run()}
-					icon={<Italic size={16} />}
-				/>
-				<div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-2" />
-				<EditorBtn
-					isActive={editor.isActive("bulletList")}
-					onClick={() =>
-						editor.chain().focus().toggleBulletList().run()
-					}
-					icon={<List size={16} />}
-				/>
+				<Toolbar editor={editor} />
 			</div>
-			{/* Component EditorContent phải được giữ ổn định */}
 			<EditorContent editor={editor} />
 		</div>
+	);
+};
+
+// Tách Toolbar ra component riêng để nó tự re-render theo transaction của editor
+const Toolbar = ({ editor }: { editor: any }) => {
+	// Force re-render component này mỗi khi editor có transaction (thay đổi selection, format, v.v.)
+	const [, setUpdate] = React.useState(0);
+	React.useEffect(() => {
+		if (!editor) return;
+		const handler = () => setUpdate((prev) => prev + 1);
+		editor.on("transaction", handler);
+		return () => {
+			editor.off("transaction", handler);
+		};
+	}, [editor]);
+
+	return (
+		<>
+			<EditorBtn
+				isActive={editor.isActive("bold")}
+				onClick={() => editor.chain().focus().toggleBold().run()}
+				icon={<Bold size={16} />}
+			/>
+			<EditorBtn
+				isActive={editor.isActive("italic")}
+				onClick={() => editor.chain().focus().toggleItalic().run()}
+				icon={<Italic size={16} />}
+			/>
+			<div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-2" />
+			<EditorBtn
+				isActive={editor.isActive("bulletList")}
+				onClick={() => editor.chain().focus().toggleBulletList().run()}
+				icon={<List size={16} />}
+			/>
+		</>
 	);
 };
 

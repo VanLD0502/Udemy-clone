@@ -6,6 +6,7 @@ namespace ELearning.Application.IRepositories
     {
         IDbConnection GetConnection();
         IGenericRepository<T> Repository<T>() where T : class;
+        ICourseRepository CourseRepository { get; }
         ICurriculumRepository CurriculumRepository { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

@@ -4,9 +4,9 @@ import AvatarUploadModal, { type CropData } from "./AvatarUploadModal";
 import { toast } from "sonner";
 import api from "@/lib/axios";
 import axios from "axios";
-import { BaseStoreUrl } from "@/lib/storeApi";
+import { getMediaUrl } from "@/lib/mediaUtils";
 
-const ProfileHeader = (avatarUrl: string) => {
+const ProfileHeader = ({ avatarUrl }: { avatarUrl: string }) => {
 	const [avatar, setAvatar] = useState(
 		avatarUrl || "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
 	);
@@ -53,6 +53,7 @@ const ProfileHeader = (avatarUrl: string) => {
 			key = fields["key"] as string;
 		} finally {
 			setIsUploading(false);
+			setIsUploading(false);
 		}
 
 		return key;
@@ -75,14 +76,23 @@ const ProfileHeader = (avatarUrl: string) => {
 
 	return (
 		<div className="flex justify-center -mt-20 mb-10">
-			<div className="relative group">
-				{/* Container Avatar */}
+			{/* Root Container: Phải là relative để camera và lửa bám vào đây */}
+			<div className="relative group w-40 h-40">
+				{/* 1. Lớp hiệu ứng lửa (Nằm ngoài cùng, phía sau avatar) */}
+				<div className="fire-ring">
+					<div className="fire-particle"></div>
+					<div className="fire-particle"></div>
+					<div className="fire-particle"></div>
+					<div className="fire-particle"></div>
+				</div>
+
+				{/* 2. Container chính của Avatar (Có overflow-hidden để bo tròn ảnh) */}
 				<div
 					className={`
-                relative w-40 h-40 rounded-full border-4 border-white dark:border-slate-900 
-                bg-white dark:bg-slate-800 overflow-hidden shadow-lg transition-all
-                ${isUploading ? "opacity-50 grayscale-[0.5] scale-95" : "group-hover:scale-[1.02]"}
-            `}
+                        relative z-10 w-full h-full rounded-full border-4 border-white dark:border-slate-900 
+                        bg-white dark:bg-slate-800 overflow-hidden shadow-lg transition-all
+                        ${isUploading ? "opacity-50 grayscale-[0.5] scale-95" : "group-hover:scale-[1.02]"}
+                    `}
 				>
 					<img
 						src={avatar}
@@ -90,28 +100,33 @@ const ProfileHeader = (avatarUrl: string) => {
 						className={`w-full h-full object-cover transition-filter duration-300 ${isUploading ? "blur-[2px]" : ""}`}
 					/>
 
-					{/* Overlay xoay tròn khi đang upload */}
 					{isUploading && (
-						<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/10 dark:bg-white/5">
-							<div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+						<div className="absolute inset-0 z-20 flex items-center justify-center bg-black/10">
+							<div className="w-10 h-10 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
 						</div>
 					)}
 				</div>
 
-				{/* Nút Camera - Vô hiệu hóa khi đang upload để tránh spam */}
+				{/* 3. Nút Camera - Nằm ngoài container overflow-hidden để không bị cắt */}
 				<button
 					disabled={isUploading}
 					onClick={() => fileInputRef.current?.click()}
 					className={`
-                    absolute bottom-1 right-1 w-11 h-11 bg-primary rounded-full text-white 
-                    flex items-center justify-center shadow-lg transition-all 
-                    ${isUploading ? "opacity-50 cursor-not-allowed" : "hover:bg-primary-dim active:scale-90"}
-                `}
+						absolute -bottom-1 -right-1 z-30 w-11 h-11 
+						bg-white dark:bg-slate-800
+						border-2 border-sky-100 dark:border-sky-900
+						rounded-full flex items-center justify-center shadow-lg transition-all 
+						${isUploading ? "opacity-50 cursor-not-allowed" : "hover:scale-110 active:scale-90 animate-bling"}
+					`}
 				>
-					<Camera size={22} fill="currentColor" />
+					{/* Màu xanh biển nhạt 'sky-400' cực kỳ hợp với hiệu ứng lấp lánh */}
+					<Camera
+						size={22}
+						strokeWidth={2.5}
+						className="text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.8)]"
+					/>
 				</button>
 
-				{/* Input file ẩn */}
 				<input
 					type="file"
 					ref={fileInputRef}
@@ -122,10 +137,9 @@ const ProfileHeader = (avatarUrl: string) => {
 				/>
 			</div>
 
-			{/* MODAL HIỆN LÊN KHI CÓ KEY */}
 			{key && (
 				<AvatarUploadModal
-					image={`${BaseStoreUrl}/avatars/${key}`}
+					image={getMediaUrl("avatars", key)}
 					onClose={() => setKey(null)}
 					onDelete={handleDelete}
 					onSave={handleSave}

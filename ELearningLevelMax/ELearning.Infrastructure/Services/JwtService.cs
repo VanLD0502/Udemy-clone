@@ -14,11 +14,13 @@ public class JwtService : IJwtService
 {
     private readonly JwtSettings _jwtOptions;
     private readonly UserManager<AppUser> _userManager;
+    private readonly RoleManager<IdentityRole<long>> _roleManager;
 
-    public JwtService(IOptions<JwtSettings> jwtOptions, UserManager<AppUser> userManager)
+    public JwtService(IOptions<JwtSettings> jwtOptions, UserManager<AppUser> userManager, RoleManager<IdentityRole<long>> roleManager)
     {
         _jwtOptions = jwtOptions.Value;
         _userManager = userManager;
+        _roleManager = roleManager;
     }
     public async Task<string> CreateAccessToken(AppUser user)
     {
@@ -55,17 +57,28 @@ public class JwtService : IJwtService
     {
         var roles = await _userManager.GetRolesAsync(user);
 
-        Console.WriteLine($"Building claims for user: {user.UserName}, Roles: {string.Join(", ", roles)}");
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
-            new Claim("FullName", $"{user.FullName}".Trim())
+            new Claim("FullName", $"{user.FullName}".Trim()),
+            new Claim("CurrencyCode", user.CurrencyCode ?? "VND")
         };
 
-        foreach (var role in roles)
+        foreach (var roleName in roles)
         {
-            claims.Add(new Claim(ClaimTypes.Role, role));
+            claims.Add(new Claim(ClaimTypes.Role, roleName));
+
+            // Fetch permission claims for this role
+            var role = await _roleManager.FindByNameAsync(roleName);
+            if (role != null)
+            {
+                var roleClaims = await _roleManager.GetClaimsAsync(role);
+                foreach (var claim in roleClaims.Where(c => c.Type == "Permission"))
+                {
+                    claims.Add(claim);
+                }
+            }
         }
 
         return claims;
