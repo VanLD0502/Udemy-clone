@@ -21,11 +21,11 @@ public class TranscodeVideoWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _config;
     private readonly RabbitMQConsumer _consumer;
-    private readonly S3Setting _s3Settings;
+    private readonly S3Settings _s3Settings;
 
     private const string QueueName = QueueNames.TranscodeVideoQueue;
 
-    public TranscodeVideoWorker(IServiceScopeFactory scopeFactory, RabbitMQConsumer consumer, IConfiguration config, IOptions<S3Setting> s3Settings)
+    public TranscodeVideoWorker(IServiceScopeFactory scopeFactory, RabbitMQConsumer consumer, IConfiguration config, IOptions<S3Settings> s3Settings)
     {
         _scopeFactory = scopeFactory;
         _consumer = consumer;

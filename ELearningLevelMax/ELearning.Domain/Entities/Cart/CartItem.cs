@@ -1,6 +1,5 @@
 
 using ELearning.Domain.Common;
-using ELearning.Models.Entities;
 
 namespace ELearning.Domain.Entities;
 

@@ -1,11 +1,6 @@
 ---
 name: code-review
-description: >
-  Performs comprehensive multi-dimensional code review covering correctness,
-  security, performance, readability, and project convention adherence.
-  Reports findings with severity levels and actionable suggestions.
-  Use when reviewing any code changes, doing pre-commit checks, or
-  auditing code quality.
+description: Comprehensive multi-dimensional code review covering correctness, security, performance, readability, and project conventions. Reports findings with severity levels.
 ---
 
 # Code Review Skill

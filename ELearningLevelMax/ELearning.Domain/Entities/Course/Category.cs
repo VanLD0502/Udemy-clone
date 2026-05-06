@@ -28,3 +28,4 @@ public class Category
     [JsonIgnore]
     public virtual ICollection<CategoryTopic> CategoryTopics { get; set; } = new List<CategoryTopic>();
 }
+

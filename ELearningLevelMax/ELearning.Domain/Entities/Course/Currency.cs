@@ -1,4 +1,4 @@
-namespace ELearning.Models.Entities;
+namespace ELearning.Domain.Entities;
 
 public enum RoundingType
 {

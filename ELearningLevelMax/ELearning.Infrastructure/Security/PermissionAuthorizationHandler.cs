@@ -19,3 +19,4 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
         return Task.CompletedTask;
     }
 }
+

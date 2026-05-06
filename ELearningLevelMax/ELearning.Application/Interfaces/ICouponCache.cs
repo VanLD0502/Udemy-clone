@@ -10,3 +10,4 @@ public interface ICouponCache
     Task SetCouponsAsync(IEnumerable<Coupon> coupons);
     Task<List<Coupon>> GetCouponsAsync(List<string> codes);
 }
+

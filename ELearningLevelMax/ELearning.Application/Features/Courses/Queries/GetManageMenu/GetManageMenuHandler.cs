@@ -1,8 +1,10 @@
-
-using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
-using ELearning.Domain.Entities;
+using ELearning.Application.Common;
 using MediatR;
+using ELearning.Application.Features.Courses.DTOs;
+
+namespace ELearning.Application.Features.Courses.Queries.GetManageMenu;
+
 public record GetManageMenuQuery(long CourseId) : IRequest<Result<ManageMenuDto>>;
 
 public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<ManageMenuDto>>
@@ -22,7 +24,7 @@ public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<M
         if (!courseResult.IsSuccess) return Result<ManageMenuDto>.Failure(courseResult.Message);
 
         var validationResultResponse = await _mediator.Send(new ELearning.Application.Features.Courses.Queries.GetCourseValidation.GetCourseValidationQuery(request.CourseId), cancellationToken);
-        
+
         if (!validationResultResponse.IsSuccess) return Result<ManageMenuDto>.Failure(validationResultResponse.Message);
 
         var validationResult = validationResultResponse.Data;
@@ -43,3 +45,6 @@ public class GetManageMenuHandler : IRequestHandler<GetManageMenuQuery, Result<M
     }
 
 }
+
+
+

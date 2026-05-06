@@ -1,11 +1,6 @@
 ---
 name: stitch-ui-design
-description: >
-  Uses the Stitch MCP (Google Agent Builder) to generate, edit, or
-  manage UI screen designs for the LearnSphere project. Contains
-  project configuration, prompt templates, screen inventory, and
-  design system settings for Stitch. Use when generating UI mockups,
-  creating screen variants, or applying the design system via Stitch tools.
+description: Uses Stitch MCP to generate/manage UI designs. Contains project config, prompt templates, and screen inventory for LearnSphere.
 ---
 
 # Stitch MCP UI Design Skill
@@ -22,7 +17,7 @@ Project ID:    13406724232314392998
 Color Mode:    LIGHT
 Font:          LEXEND
 Roundness:     ROUND_EIGHT (8px)
-Custom Color:  #0d7ff2
+Custom Color:  #38bdf8
 Saturation:    2
 ```
 
@@ -32,7 +27,7 @@ Design [SCREEN NAME] for "LearnSphere" E-learning platform.
 Layout: [description of layout and content].
 Device: Desktop (1280px).
 Style: Light mode, white background, cards with light grey border
-(border-slate-200), rounded 8-12px corners. Primary Blue (#0d7ff2).
+(border-slate-200), rounded 8-12px corners. Primary Blue (#38bdf8).
 Lexend font for headings, Inter for body. Soft ambient shadows.
 Lucide-style line icons. Generous whitespace and editorial spacing.
 Include realistic sample data with actual course names and descriptions.
@@ -51,6 +46,7 @@ Include realistic sample data with actual course names and descriptions.
 | Checkout | `517558e0f3bb4fdf908fa2dcd1b0a0a8` |
 | Profile | `7f6b6d145120464281533bfdad1e4e26` |
 | Instructor Dashboard | `b51e1b3db4cb445dbee933f7dd736eff` |
+| My Learning (Enrolled & History) | `e96f5e5effd0401aa80438d1a2636254` |
 
 ## Stitch Tool Usage
 1. **New screen:** `generate_screen_from_text` with prompt template above

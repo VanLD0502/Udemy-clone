@@ -7,6 +7,7 @@ public class Enrollment : BaseEntity
 {
     public long UserId { get; set; }
     public long CourseId { get; set; }
-    public long OrderId { get; set; }
+    public long? OrderId { get; set; }
     public DateTime? CompletedAt { get; set; }
 }
+

@@ -36,3 +36,4 @@ public class UpdateAdminReviewFeedbackHandler : IRequestHandler<UpdateAdminRevie
         return Result<string>.Success("Feedback draft saved successfully.");
     }
 }
+

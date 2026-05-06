@@ -11,6 +11,7 @@ public static class InfrastructureConfiguration
     {
         services.Configure<JwtSettings>(configuration.GetSection("Jwt"));
         services.Configure<CloudinaryOptions>(configuration.GetSection("CloudinarySettings"));
+        services.Configure<CourseMaintenanceSettings>(configuration.GetSection("CourseMaintenance"));
 
         services.AddMinIOConfiguration(configuration);
         services.AddIdentityConfiguration(configuration);

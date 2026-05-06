@@ -8,6 +8,8 @@ namespace ELearning.Application.IRepositories
         IGenericRepository<T> Repository<T>() where T : class;
         ICourseRepository CourseRepository { get; }
         ICurriculumRepository CurriculumRepository { get; }
+        IStudentReviewRepository StudentReviewRepository { get; }
+        IOrderRepository OrderRepository { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
         // Transaction helpers

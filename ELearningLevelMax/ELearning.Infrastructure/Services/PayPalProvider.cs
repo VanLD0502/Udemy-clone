@@ -1,13 +1,13 @@
+using ELearning.Application.Features.Payments.DTOs;
+using ELearning.Application.Interfaces;
+using ELearning.Application.Common;
+using ELearning.Application.Common.DTOs;
 // PaymentDemo.Infrastructure/Providers/PayPalProvider.cs
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
-using ELearning.Application.DTOs.Payment;
-using ELearning.Application.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
-using PaymentDemo.Application.DTOs.Payment;
-
 namespace PaymentDemo.Infrastructure.Providers;
 
 public class PayPalProvider : IPaymentProvider
@@ -150,3 +150,8 @@ public class PayPalVerificationResponse
 {
     public string VerificationStatus { get; set; } = string.Empty;
 }
+
+
+
+
+

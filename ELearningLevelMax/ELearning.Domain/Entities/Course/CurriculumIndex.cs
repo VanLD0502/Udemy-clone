@@ -9,4 +9,5 @@ public class CurriculumIndex
     public long TargetId { get; set; }
     public string Class { get; set; } = string.Empty;
     public int Order { get; set; }
+    public bool IsPendingUpdate { get; set; } = false;
 }

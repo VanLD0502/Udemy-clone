@@ -21,8 +21,10 @@ public class TopicController : ControllerBase
     public async Task<IActionResult> GetTopics([FromQuery] string? q)
     {
         var result = await _mediator.Send(new GetTopicsQuery(q));
-        if (result.IsSuccess)
-            return Ok(result.Data);
+        if (result.IsSuccess) return Ok(result.Data);
         return BadRequest(result.Message);
     }
 }
+
+
+

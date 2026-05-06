@@ -1,5 +1,6 @@
+using ELearning.Application.Features.Courses.DTOs;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Course;
+
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
@@ -74,3 +75,7 @@ public class RespondToReviewAuthorizationHandler : IRequestHandler<RespondToRevi
         return Result<string>.Success(request.Accept ? "Authorization accepted." : "Authorization rejected.");
     }
 }
+
+
+
+

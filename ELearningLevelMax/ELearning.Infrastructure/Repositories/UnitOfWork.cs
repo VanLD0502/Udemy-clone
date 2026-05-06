@@ -8,16 +8,20 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace ELearning.Infrastructure.Repositories;
 
 
-public class UnitOfWork : IUnitOfWork
+public class UnitOfWork : IUnitOfWork, IQueryUnitOfWork
 {
     private readonly AppDbContext _context;
     private IDbContextTransaction? _transaction;
     private readonly ConcurrentDictionary<Type, object> _repositories = new();
     private ICurriculumRepository? _curriculumRepository;
     private ICourseRepository? _courseRepository;
+    private IStudentReviewRepository? _studentReviewRepository;
+    private IOrderRepository? _orderRepository;
 
     public ICourseRepository CourseRepository => _courseRepository ??= new CourseRepository(_context);
     public ICurriculumRepository CurriculumRepository => _curriculumRepository ??= new CurriculumRepository(_context);
+    public IStudentReviewRepository StudentReviewRepository => _studentReviewRepository ??= new StudentReviewRepository(_context);
+    public IOrderRepository OrderRepository => _orderRepository ??= new OrderRepository(_context);
 
     public UnitOfWork(AppDbContext context)
     {
@@ -89,3 +93,4 @@ public class UnitOfWork : IUnitOfWork
         return _context.Database.GetDbConnection();
     }
 }
+

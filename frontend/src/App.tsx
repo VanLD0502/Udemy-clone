@@ -3,57 +3,59 @@ import {
 	Navigate,
 	RouterProvider,
 } from "react-router-dom";
-import LoginPage from "./pages/LoginPage.tsx";
-import RegisterPage from "./pages/RegisterPage.tsx";
-import LandingPage from "./pages/LandingPage.tsx";
-import CartPage from "./pages/CartPage.tsx";
+import LoginPage from "./features/auth/pages/LoginPage.tsx";
+import RegisterPage from "./features/auth/pages/RegisterPage.tsx";
+import LandingPage from "./features/landing/pages/LandingPage.tsx";
+import CartPage from "./features/cart/pages/CartPage.tsx";
 import { Toaster } from "sonner";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { useEffect, useState } from "react";
-import { authService } from "./services/authService.ts";
-import { useAuthStore } from "./stores/useAuthStore.tsx";
-import Profile from "./pages/Profile.tsx";
-import CreateExamPage from "./components/Workspace/Exam/WorkspaceCreateExam.tsx";
-import Workspace from "./pages/Workspace.tsx";
-import { SidebarProvider } from "./components/ui/sidebar.tsx";
-import WorkspaceCourses from "./components/Workspace/WorkspaceCourses.tsx";
-import WorkspaceExam from "./components/Workspace/Exam/WorkspaceExam.tsx";
-import QuizEditPage from "./pages/QuizEditPage.tsx";
+import { authService } from "./features/auth/service.ts";
+import { useAuthStore } from "./features/auth/store.ts";
+import Profile from "./features/landing/pages/Profile.tsx";
+import CreateExamPage from "./features/workspace/components/Exam/WorkspaceCreateExam.tsx";
+import Workspace from "./features/landing/pages/Workspace.tsx";
+import { SidebarProvider } from "./shared/components/ui/sidebar.tsx";
+import WorkspaceCourses from "./features/workspace/components/WorkspaceCourses.tsx";
+import WorkspaceExam from "./features/workspace/components/Exam/WorkspaceExam.tsx";
+import QuizEditPage from "./features/quiz/pages/QuizEditPage.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import ExamDetailPage from "./pages/ExamDetailPage.tsx";
-import ExamDoInfoPage from "./pages/ExamDoInfoPage.tsx";
-import ExamDoPage from "./pages/ExamDoPage.tsx";
-import ProtectedRoute from "./components/ProtectedRoute.tsx";
-import PermissionProtectedRoute from "./components/PermissionProtectedRoute.tsx";
-import { Dashboard } from "./pages/Dashboard.tsx";
-import CourseDetailPage from "./pages/CourseDetailPage.tsx";
-import InstructorDashboard from "./components/Instructor/InstructorDashboard.tsx";
-import CreateCourseFlow from "./components/Course/CreateCourseFlow.tsx";
-import Forbidden from "./pages/ForbiddenPage.tsx";
-import CheckoutPage from "./pages/CheckoutPage.tsx";
-import CourseDashboard from "./components/Instructor/CourseDashboard.tsx";
-import InstructorEditProfile from "./components/Instructor/InstructorEditProfile.tsx";
-import CourseEdit from "./components/CourseEdit/CourseSubEditPage/CourseEdit.tsx";
-import CourseEditBasicInfo from "./components/CourseEdit/CourseSubEditPage/CourseEditBasicInfo.tsx";
-import CourseCurriculum from "./components/CourseEdit/CourseSubEditPage/CourseCurriculum.tsx";
-import CourseEditPricing from "./components/CourseEdit/CourseSubEditPage/CourseEditPricing.tsx";
-import CourseEditPromotion from "./components/CourseEdit/CourseSubEditPage/CourseEditPromotion.tsx";
-import CourseIntendedLearners from "./components/CourseEdit/CourseSubEditPage/CourseIntendedLearners.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import CourseViewPage from "./pages/CourseViewPage.tsx";
-import SearchPage from "./pages/SearchPage.tsx";
-import AdminReviewLayout from "./components/Admin/AdminReviewLayout.tsx";
-import AdminReviewDetail from "./components/Admin/AdminReviewDetail.tsx";
-import AdminReviewCurriculum from "./components/Admin/AdminReviewCurriculum.tsx";
-import AdminPage from "./pages/AdminPage.tsx";
-import AdminCoursePage from "./pages/AdminCoursePage.tsx";
-import { NotificationManager } from "./components/Notifications/NotificationManager.tsx";
-import AdminCourseApprovals from "./components/Admin/AdminCourses/AdminCourseApprovals.tsx";
-import AdminCourseReviewing from "./components/Admin/AdminCourses/AdminCourseReviewing.tsx";
-import AdminCategoryManagement from "./components/Admin/AdminCategories/AdminCategoryManagement.tsx";
-import TestPage from "./pages/TestPage.tsx";
-import ExplorePage from "./pages/ExplorePage.tsx";
-import QuizPlayerPage from "./pages/QuizPlayerPage.tsx";
+import ExamDetailPage from "./features/exam/pages/ExamDetailPage.tsx";
+import ExamDoInfoPage from "./features/landing/pages/ExamDoInfoPage.tsx";
+import ExamDoPage from "./features/exam/pages/ExamDoPage.tsx";
+import ProtectedRoute from "./shared/components/ProtectedRoute.tsx";
+import PermissionProtectedRoute from "./shared/components/PermissionProtectedRoute.tsx";
+import { Dashboard } from "./features/landing/pages/Dashboard.tsx";
+import CourseDetailPage from "./features/courses/pages/CourseDetailPage.tsx";
+import InstructorDashboard from "./features/instructor/components/InstructorDashboard.tsx";
+import CreateCourseFlow from "./features/courses/components/CreateCourseFlow.tsx";
+import Forbidden from "./features/landing/pages/ForbiddenPage.tsx";
+import CheckoutPage from "./features/cart/pages/CheckoutPage.tsx";
+import CourseDashboard from "./features/instructor/components/CourseDashboard.tsx";
+import InstructorEditProfile from "./features/instructor/components/InstructorEditProfile.tsx";
+import CourseEdit from "./features/course-editor/components/CourseSubEditPage/CourseEdit.tsx";
+import CourseEditBasicInfo from "./features/course-editor/components/CourseSubEditPage/CourseEditBasicInfo.tsx";
+import CourseCurriculum from "./features/course-editor/components/CourseSubEditPage/CourseCurriculum.tsx";
+import CourseEditPricing from "./features/course-editor/components/CourseSubEditPage/CourseEditPricing.tsx";
+import CourseEditPromotion from "./features/course-editor/components/CourseSubEditPage/CourseEditPromotion.tsx";
+import CourseIntendedLearners from "./features/course-editor/components/CourseSubEditPage/CourseIntendedLearners.tsx";
+import NotFound from "./features/landing/pages/NotFound.tsx";
+import CourseViewPage from "./features/courses/pages/CourseViewPage.tsx";
+import SearchPage from "./features/landing/pages/SearchPage.tsx";
+import AdminReviewLayout from "./features/admin/components/AdminReviewLayout.tsx";
+import AdminReviewDetail from "./features/admin/components/AdminReviewDetail.tsx";
+import AdminReviewCurriculum from "./features/admin/components/AdminReviewCurriculum.tsx";
+import AdminPage from "./features/admin/pages/AdminPage.tsx";
+import AdminCoursePage from "./features/admin/pages/AdminCoursePage.tsx";
+import { NotificationManager } from "./features/notifications/components/NotificationManager.tsx";
+import AdminCourseApprovals from "./features/admin/components/AdminCourses/AdminCourseApprovals.tsx";
+import AdminCourseReviewing from "./features/admin/components/AdminCourses/AdminCourseReviewing.tsx";
+import AdminCategoryManagement from "./features/admin/components/AdminCategories/AdminCategoryManagement.tsx";
+import TestPage from "./features/landing/pages/TestPage.tsx";
+import ExplorePage from "./features/courses/pages/ExplorePage.tsx";
+import QuizPlayerPage from "./features/quiz/pages/QuizPlayerPage.tsx";
+import MyLearningPage from "./features/my-learning/pages/MyLearningPage.tsx";
+import MarketingHubPage from "./features/admin/pages/MarketingHub/MarketingHubPage.tsx";
 
 const router = createBrowserRouter([
 	// --- PUBLIC ROUTES (Ai cũng vào được) ---
@@ -114,6 +116,7 @@ const router = createBrowserRouter([
 				],
 			},
 			{ path: "/profile", element: <Profile /> },
+			{ path: "/my-learning", element: <MyLearningPage /> },
 			{ path: "/instructor/course/:courseId/quiz/:quizId/edit", element: <QuizEditPage /> },
 			{ path: "exams/:examId/details", element: <ExamDetailPage /> },
 			{ path: "exams/:examId/prepare", element: <ExamDoInfoPage /> },
@@ -184,6 +187,10 @@ const router = createBrowserRouter([
 							{
 								path: "categories",
 								element: <AdminCategoryManagement />,
+							},
+							{
+								path: "marketing",
+								element: <MarketingHubPage />,
 							},
 							// { path: "dashboard", element: <AdminDashboard /> },
 							// { path: "users", element: <AdminUsers /> },

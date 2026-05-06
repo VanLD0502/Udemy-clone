@@ -10,8 +10,7 @@ public static class MinIOConfiguration
 {
     public static void AddMinIOConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<S3Setting>(configuration.GetSection("MinIO"));
-        Console.WriteLine($"MinIO Base URL: {configuration["MinIO:BaseUrl"]}");
+        services.Configure<S3Settings>(configuration.GetSection("MinIO"));
         services.AddSingleton<IAmazonS3>(sp =>
         {
             var config = new AmazonS3Config

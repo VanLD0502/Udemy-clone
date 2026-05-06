@@ -10,3 +10,4 @@ public class CategoryTopic
     public virtual Category Category { get; set; } = null!;
     public virtual Topic Topic { get; set; } = null!;
 }
+

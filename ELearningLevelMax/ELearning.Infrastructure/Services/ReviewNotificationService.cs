@@ -1,9 +1,9 @@
-using ELearning.Application.DTOs.Course;
 using ELearning.Application.Interfaces;
 using ELearning.Domain.Enums;
 using ELearning.Infrastructure.Realtime;
-using ELearning.Models.Entities.Courses;
 using Microsoft.AspNetCore.SignalR;
+using ELearning.Application.Features.Courses.DTOs;
+using ELearning.Domain.Entities;
 
 namespace ELearning.Infrastructure.Services;
 
@@ -30,9 +30,9 @@ public class ReviewNotificationService : IReviewNotificationService
             IsRead = false,
             CreatedAt = DateTime.UtcNow
         };
-        
+
         await _notificationService.SaveAndNotifyAsync(notification, cancellationToken);
-        
+
         payload.Type = NotificationType.ReviewAuthorizationRequest;
         await _hubContext.Clients.User(receiverAdminId.ToString()).SendAsync(
             "ReviewAuthorizationRequested",
@@ -49,3 +49,7 @@ public class ReviewNotificationService : IReviewNotificationService
             cancellationToken);
     }
 }
+
+
+
+

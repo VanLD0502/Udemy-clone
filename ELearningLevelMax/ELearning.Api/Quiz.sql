@@ -6,12 +6,14 @@ INSERT into dbo.AspnetRoles (Name, NormalizedName) VALUES ('ReviewManager', 'REV
 INSERT into dbo.AspnetRoles (Name, NormalizedName) VALUES ('DataAnalyzer', 'DATAANALYZER');
 INSERT into dbo.AspNetRoles (Name, NormalizedName) VALUES ('EventManager', 'EVENTMANAGER');
 INSert into dbo.AspNetUserRoles (UserId, RoleId) VALUES (16, 10);
-
+SELECT * from dbo.Notifications;
 Select * from dbo.AspNetRoleClaims
 SELECT * from dbo.AspNetRoles;
 Select * from dbo.Enrollments;
 -- 11 - admin
 SELECT* from dbo.Users;
+SELECT * from dbo.Notifications;
+SELECT * from dbo.StudentReviews;
 UPDATE dbo.Users SET CurrencyCode = 'USD' WHERE Id % 4 = 0;
 UPDATE dbo.Users SET CurrencyCode = 'VND' WHERE Id % 4 = 1;
 UPDATE dbo.Users SET CurrencyCode = 'EUR' WHERE Id % 4 = 2;
@@ -20,15 +22,16 @@ DELETE FROM dbo.Courses where Id >= 9;
 UPDATE dbo.Users SET AvatarUrl = '';
 UPDATE dbo.Users SET CurrencyCode = 'USD' WHERE Id = 11;
 SELECT * from dbo.AspNetRoleClaims;
-SELECT * from dbo.Courses;
 UPDATE dbo.Courses SET InstructorId = 14;
 Select * from dbo.Topics;
+SELECT * from dbo.Quizzes;
 SELECT * from dbo.Categories;
 DELETE from Courses where id >= 4;
 SELECT * from dbo.Courses;
 
-
-
+SELECT * from dbo.StudentReviews;
+SELECT * from dbo.StudentReviews where CourseId = 443;
+SELECT * from dbo.Topics;
 -- UPDATE Courses
 -- SET Slug = REPLACE(LOWER(TRIM(
 --     CAST(Title AS VARCHAR(MAX)) COLLATE SQL_Latin1_General_CP1253_CI_AI
@@ -62,6 +65,8 @@ INSERT INTO dbo.PriceTiers (Price) VALUES (0);
 -- UPDATE dbo.Courses SET PriceTierId = NULL; -- Chạy dòng này trước
 -- DELETE FROM dbo.PriceTiers;                -- Sau đó mới chạy dòng này
 
+
+SELECT * from dbo.Notifications;
 
 SELECT * from dbo.Orders;
 
@@ -126,3 +131,66 @@ DELETE FROM dbo.Assets;
 -- SELECT r.Name as RoleName, rc.ClaimValue as Permission
 -- FROM dbo.AspNetRoles r
 -- JOIN dbo.AspNetRoleClaims rc ON r.Id = rc.RoleId;
+UPDATE Courses
+SET 
+    Rating = T.AvgRating,
+    NumReviews = T.TotalReviews
+FROM Courses C
+INNER JOIN (
+    SELECT 
+        CourseId, 
+        AVG(CAST(Rating AS FLOAT)) as AvgRating, 
+        COUNT(*) as TotalReviews
+    FROM StudentReviews
+    GROUP BY CourseId
+) T ON C.Id = T.CourseId;
+
+SELECT * from CourseRatingSummaries;
+-- Kiểm tra kết quả
+SELECT Id, Title, Rating, NumReviews FROM Courses WHERE NumReviews > 0;
+
+-- TEST SQL
+MERGE CourseRatingSummaries T
+USING (SELECT 1 as CourseId, 1 as R1, 0 as R2, 0 as R3, 0 as R4, 0 as R5) S ON T.CourseId = S.CourseId
+WHEN MATCHED THEN UPDATE SET Rating1Count = S.R1
+WHEN NOT MATCHED THEN INSERT (CourseId, Rating1Count, Rating2Count, Rating3Count, Rating4Count, Rating5Count, CreatedAt) VALUES (S.CourseId, S.R1, S.R2, S.R3, S.R4, S.R5, GETDATE());
+
+-- 1. Tự động tạo Enrollment cho sinh viên đã lỡ Review mà chưa đăng ký
+-- Chúng ta gán OrderId = NULL vì đây là dữ liệu seed/hợp thức hóa
+-- INSERT INTO Enrollments (UserId, CourseId, OrderId, CreatedAt, UpdatedAt)
+-- SELECT DISTINCT sr.StudentId, sr.CourseId, NULL, DATEADD(minute, -10, sr.CreatedAt), DATEADD(minute, -10, sr.CreatedAt)
+-- FROM StudentReviews sr
+-- LEFT JOIN Enrollments e ON sr.StudentId = e.UserId AND sr.CourseId = e.CourseId
+-- WHERE e.Id IS NULL;
+
+-- -- 2. Cập nhật lại Rating và NumReviews trong bảng Courses cho chính xác 100%
+-- UPDATE Courses
+-- SET 
+--     NumReviews = (SELECT COUNT(*) FROM StudentReviews WHERE CourseId = Courses.Id),
+--     Rating = (SELECT COALESCE(AVG(CAST(Rating AS FLOAT)), 0) FROM StudentReviews WHERE CourseId = Courses.Id)
+-- WHERE Id IN (SELECT DISTINCT CourseId FROM StudentReviews);
+
+-- -- 3. Đồng bộ lại bảng Summary (Thống kê 1-5 sao)
+-- DELETE FROM CourseRatingSummaries;
+
+-- INSERT INTO CourseRatingSummaries (CourseId, Star5Count, Star4Count, Star3Count, Star2Count, Star1Count, CreatedAt, UpdatedAt)
+-- SELECT 
+--     CourseId,
+--     COUNT(CASE WHEN Rating = 5 THEN 1 END),
+--     COUNT(CASE WHEN Rating = 4 THEN 1 END),
+--     COUNT(CASE WHEN Rating = 3 THEN 1 END),
+--     COUNT(CASE WHEN Rating = 2 THEN 1 END),
+--     COUNT(CASE WHEN Rating = 1 THEN 1 END),
+--     GETUTCDATE(),
+--     GETUTCDATE()
+-- FROM StudentReviews
+-- GROUP BY CourseId;
+
+-- INSERT INTO Enrollments (UserId, CourseId, OrderId, CreatedAt, UpdatedAt)
+-- SELECT DISTINCT sr.StudentId, sr.CourseId, NULL, DATEADD(minute, -10, sr.CreatedAt), DATEADD(minute, -10, sr.CreatedAt)
+-- FROM StudentReviews sr
+-- LEFT JOIN Enrollments e ON sr.StudentId = e.UserId AND sr.CourseId = e.CourseId
+-- WHERE e.Id IS NULL;
+
+UPDATE Courses
+SET InstructorId = ABS(CHECKSUM(NEWID())) % (374 - 4 + 1) + 4;

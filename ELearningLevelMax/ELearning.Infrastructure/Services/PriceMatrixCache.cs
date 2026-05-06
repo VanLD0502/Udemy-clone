@@ -1,5 +1,5 @@
+using ELearning.Application.Features.Courses.DTOs;
 using ELearning.Application.Common.Extensions;
-using ELearning.Application.Dtos.Common;
 using ELearning.Application.Interfaces;
 using ELearning.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -82,7 +82,7 @@ public class PriceMatrixCache : IPriceMatrixCache
         {
             return string.Format(culture, "{0:N0} {1}", amount, symbol).Trim();
         }
-        
+
         // Nếu là số nguyên thì không hiện .00 kể cả USD
         if (amount % 1 == 0)
         {
@@ -121,7 +121,7 @@ public class PriceMatrixCache : IPriceMatrixCache
                     StringComparer.OrdinalIgnoreCase
                 )
             );
-            
+
             _isLoaded = true;
             Console.WriteLine($"[PriceMatrixCache] SUCCESS: Loaded {_matrix.Count} tiers and {_currencySymbols.Count} currencies.");
         }
@@ -131,3 +131,5 @@ public class PriceMatrixCache : IPriceMatrixCache
         }
     }
 }
+
+

@@ -2,9 +2,9 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Text;
 using ELearning.Application.Common;
-using ELearning.Application.Dtos;
-using ELearning.Application.DTOs;
-using ELearning.Application.Features.Courses.Commands.CreateCourse;
+
+
+
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
@@ -81,3 +81,6 @@ namespace ELearning.Application.Features.Courses.Commands.CreateCourse
         }
     }
 }
+
+
+

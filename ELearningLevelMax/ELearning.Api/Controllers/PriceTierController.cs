@@ -1,7 +1,8 @@
+using ELearning.Application.Features.Currencies.Queries.PriceTiers;
 using ELearning.Application.Features.Currencies.Commands.AddCurrency;
 using ELearning.Application.Features.Currencies.Commands.AddPriceTier;
 using ELearning.Application.Features.Currencies.Queries.GetAllValidCurrenciesQuery;
-using ELearning.Application.Features.Currencies.Queries.GetPriceTiersQuery;
+using ELearning.Application.Features.Currencies.Queries.GetAllPrice;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -57,3 +58,5 @@ public class PriceTierController : ControllerBase
     }
 
 }
+
+

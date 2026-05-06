@@ -1,17 +1,12 @@
 ---
 name: testing-quality
-description: >
-  Testing and quality assurance workflow for LearnSphere. Covers
-  identifying testable units, writing backend tests (xUnit + Moq),
-  frontend tests (Vitest + RTL), running test suites, analyzing
-  coverage, and fixing failures. Use when writing tests or doing
-  quality audits.
+description: Testing and quality assurance workflow for LearnSphere. Covers identifying testable units, writing backend tests (xUnit + Moq), frontend tests (Vitest + RTL), and analyzing coverage.
 ---
 
 # Workflow: Testing & Quality
 
-## Mục Đích
-Quy trình viết test và kiểm tra chất lượng code cho LearnSphere.
+## Purpose
+Standard testing and quality assurance process for the LearnSphere platform.
 
 ## Tech Stack Testing
 | Layer | Framework | Runner |
@@ -21,15 +16,15 @@ Quy trình viết test và kiểm tra chất lượng code cho LearnSphere.
 | Frontend Unit | Vitest + React Testing Library | `npm run test` |
 | E2E (Phase 3) | Playwright | `npx playwright test` |
 
-## Các Bước
+## Steps
 
-### Bước 1: Xác Định Testable Units
-- **Backend Handlers:** Mỗi Command/Query handler = 1 test class
-- **Backend Services:** Mỗi service method = multiple test cases
-- **Frontend Components:** Components có logic = test rendering + interaction
-- **Frontend Hooks/Stores:** Custom hooks, Zustand stores = test state changes
+### Step 1: Identify Testable Units
+- **Backend Handlers:** Each Command/Query handler = one test class.
+- **Backend Services:** Each service method = multiple test cases.
+- **Frontend Components:** Logic-heavy components = test rendering and interaction.
+- **Frontend Hooks/Stores:** Custom hooks and Zustand stores = test state transitions.
 
-### Bước 2: Viết Tests
+### Step 2: Implement Test Cases
 
 #### Backend Test Template (xUnit + Moq)
 ```csharp
@@ -61,7 +56,7 @@ public class CreateCourseHandlerTests
     [Fact]
     public async Task Handle_InvalidData_ReturnsFailure()
     {
-        // Test failure paths too
+        // Test failure paths as well
     }
 }
 ```
@@ -87,26 +82,26 @@ describe('CourseCard', () => {
 });
 ```
 
-### Bước 3: Chạy Tests
+### Step 3: Execute Test Suites
 ```powershell
 # Backend
 dotnet test ELearningLevelMax/ELearning.sln --verbosity normal
 
-# Frontend (cần setup Vitest trước)
+# Frontend (Ensure Vitest is configured)
 cd frontend && npm run test
 ```
 
-### Bước 4: Phân Tích Coverage
-- Target: ≥70% coverage cho production code
-- Focus on: Handlers, Services, Complex components
-- Skip: DTOs, Entities (pure data), Config files
+### Step 4: Analyze Test Coverage
+- Target: ≥70% coverage for production code.
+- Focus: Handlers, Services, and Complex components.
+- Exclude: DTOs, Entities (pure data), and Configuration files.
 
-### Bước 5: Fix Failures
-- Nếu test fail → dùng workflow `bug-triage` để debug
-- Nếu test flaky → check async timing, mock setup
-- Update tests khi code changes
+### Step 5: Resolve Test Failures
+- If tests fail: use the `bug-triage` workflow to debug.
+- If tests are flaky: check asynchronous timing and mock setups.
+- Update tests whenever code changes.
 
-### Bước 6: Báo Cáo
+### Step 6: Quality Assurance Report
 ```
 ## Test Report
 - ✅ Backend: X/Y tests passed

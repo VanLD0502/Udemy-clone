@@ -24,6 +24,11 @@ public class GeminiAIService : IAIService
         return await CallGeminiAsync($"Analyze the user's learning intent for this search query: \"{query}\". Return a concise summary of the main topic and level.");
     }
 
+    public async Task<string> GenerateContentAsync(string prompt)
+    {
+        return await CallGeminiAsync(prompt);
+    }
+
     public async Task<string> CallGeminiAsync(string prompt)
     {
         if (string.IsNullOrEmpty(_apiKey) || _apiKey == "YOUR_GEMINI_API_KEY_HERE")
@@ -67,3 +72,4 @@ public class GeminiAIService : IAIService
         }
     }
 }
+

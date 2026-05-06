@@ -1,3 +1,4 @@
+using ELearning.Application.Features.Carts.Queries;
 
 
 using ELearning.Application.Features.Carts.Commands.AddToCart;
@@ -5,6 +6,7 @@ using ELearning.Application.Features.Carts.Commands.RemoveFromCart;
 using ELearning.Application.Features.Carts.Commands.ToggleSelection;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using ELearning.Application.Features.Carts.Queries.GetCartList;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -21,8 +23,7 @@ public class CartController : ControllerBase
     public async Task<IActionResult> AddToCart([FromBody] AddToCartCommand command)
     {
         var result = await _mediator.Send(command);
-        if (result.IsSuccess)
-            return Ok(result.Data);
+        if (result.IsSuccess) return Ok(result.Data);
         return BadRequest(result.Message);
     }
 
@@ -30,8 +31,7 @@ public class CartController : ControllerBase
     public async Task<IActionResult> RemoveFromCart(long id)
     {
         var result = await _mediator.Send(new RemoveFromCartCommand(id));
-        if (result.IsSuccess)
-            return Ok(result.Data);
+        if (result.IsSuccess) return Ok(result.Data);
         return BadRequest(result.Message);
     }
 
@@ -39,8 +39,7 @@ public class CartController : ControllerBase
     public async Task<IActionResult> ToggleSelection([FromBody] ToggleSelectionCommand command)
     {
         var result = await _mediator.Send(command);
-        if (result.IsSuccess)
-            return Ok(result.Data);
+        if (result.IsSuccess) return Ok(result.Data);
         return BadRequest(result.Message);
     }
 
@@ -53,3 +52,7 @@ public class CartController : ControllerBase
         return Ok();
     }
 }
+
+
+
+

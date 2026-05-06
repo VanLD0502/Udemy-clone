@@ -25,3 +25,4 @@ public class UpdateCourseIntendedLearnersValidator : AbstractValidator<UpdateCou
             .MaximumLength(160).WithMessage("Each target audience description cannot exceed 160 characters.");
     }
 }
+

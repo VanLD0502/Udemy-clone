@@ -17,3 +17,4 @@ public class QuizQuestion
     
     public string Explanation { get; set; } = string.Empty;
 }
+

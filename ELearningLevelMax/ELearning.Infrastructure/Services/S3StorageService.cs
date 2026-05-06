@@ -1,22 +1,21 @@
+using ELearning.Application.Features.Assets.DTOs;
+using ELearning.Application.Interfaces;
 using System;
 using System.Security.Cryptography;
 using System.Text;
 using Amazon.S3;
 using Amazon.S3.Model;
 using ELearning.Application.Common.Settings;
-using ELearning.Application.DTOs.Assets;
-using ELearning.Application.DTOs.Media;
-using ELearning.Application.Interfaces;
 using Microsoft.Extensions.Options;
 namespace ELearning.Infrastructure.Services;
 
 public class S3StorageService : IStorageService
 {
     private readonly IAmazonS3 _s3Client;
-    private readonly S3Setting _s3Settings;
+    private readonly S3Settings _s3Settings;
     private readonly long MaxFileSize = 600L * 1024 * 1024 * 1024; // 600GB
 
-    public S3StorageService(IAmazonS3 s3, IOptions<S3Setting> s3Settings)
+    public S3StorageService(IAmazonS3 s3, IOptions<S3Settings> s3Settings)
     {
         _s3Client = s3;
         _s3Settings = s3Settings.Value;
@@ -219,3 +218,8 @@ public class S3StorageService : IStorageService
         }
     }
 }
+
+
+
+
+

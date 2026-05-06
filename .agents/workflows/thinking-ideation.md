@@ -1,67 +1,62 @@
 ---
 name: thinking-ideation
-description: >
-  Structured brainstorming and ideation workflow for LearnSphere.
-  Analyzes requirements, researches approaches, proposes multiple
-  options with tradeoff analysis, and lets the user decide. Use when
-  exploring new ideas, designing features, or making architectural
-  decisions that have multiple valid approaches.
+description: Structured brainstorming and ideation workflow for LearnSphere. Analyzes requirements, researches approaches, proposes multiple options with tradeoff analysis, and lets the user decide.
 ---
 
 # Workflow: Thinking & Ideation
 
-## Mục Đích
-Quy trình tư duy có cấu trúc khi cần brainstorm ý tưởng hoặc đưa ra quyết định thiết kế có nhiều lựa chọn.
+## Purpose
+Structured brainstorming process for exploring ideas or making design decisions with multiple alternatives.
 
-## Khi Nào Dùng
-- User hỏi "nên làm thế nào?"
-- Có nhiều cách tiếp cận hợp lệ cho 1 vấn đề
-- Quyết định kiến trúc hoặc công nghệ
-- Thiết kế feature mới chưa có trong roadmap
-- Tối ưu hóa performance hoặc UX
+## When to Use
+- User asks "How should we do this?"
+- Multiple valid approaches exist for a single problem.
+- Architectural or technology choices.
+- Designing new features not yet in the roadmap.
+- Optimizing performance or UX.
 
-## Các Bước
+## Steps
 
-### Bước 1: Phân Tích Yêu Cầu
-- Tóm tắt lại yêu cầu bằng ngôn ngữ của mình
-- Xác định: Constraints (ràng buộc), Goals (mục tiêu), Non-goals (không làm)
-- Check KI: roadmap có đề cập không? Đã có precedent chưa?
-- Hỏi clarifying questions nếu yêu cầu mơ hồ
+### Step 1: Requirement Analysis
+- Summarize requirements in professional technical terms.
+- Identify: Constraints, Goals, and Non-goals.
+- Check KI: Does the roadmap mention this? Are there existing precedents?
+- Ask clarifying questions if the request is ambiguous.
 
-### Bước 2: Research
-- Search web cho best practices, case studies
-- Đọc code hiện tại để hiểu patterns đang dùng
-- Xác định dependencies và impacts
-- Tìm xem cộng đồng giải quyết bài toán tương tự thế nào
+### Step 2: Research & Exploration
+- Search the web for best practices and case studies.
+- Review existing code to understand current patterns.
+- Identify dependencies and potential impacts.
+- Investigate how the community solves similar problems.
 
-### Bước 3: Đề Xuất 2-3 Phương Án
-Trình bày mỗi phương án với format:
+### Step 3: Propose 2-3 Alternative Solutions
+Present each option using the following format:
 
 ```markdown
-### Phương án A: [Tên]
-**Mô tả:** [1-2 câu]
-**Ưu điểm:**
+### Option A: [Name]
+**Description:** [1-2 sentences]
+**Pros:**
 - ...
-**Nhược điểm:**
+**Cons:**
 - ...
 **Effort:** [Low / Medium / High]
 **Risk:** [Low / Medium / High]
 ```
 
-### Bước 4: Bảng So Sánh Tradeoff
-| Tiêu chí | Phương án A | Phương án B | Phương án C |
+### Step 4: Tradeoff Analysis Table
+| Criteria | Option A | Option B | Option C |
 |:---------|:------------|:------------|:------------|
 | Complexity | ... | ... | ... |
 | Performance | ... | ... | ... |
 | Maintainability | ... | ... | ... |
-| Time to implement | ... | ... | ... |
+| Time to Implement | ... | ... | ... |
 | Scalability | ... | ... | ... |
 
-### Bước 5: Khuyến Nghị
-- Đưa ra recommendation có lý do rõ ràng
-- Nói rõ: "Nếu ưu tiên X thì chọn A, nếu ưu tiên Y thì chọn B"
-- **⏸️ DỪNG — CHỜ USER QUYẾT ĐỊNH**
+### Step 5: Strategic Recommendation
+- Provide a clear recommendation with rationale.
+- Clarify: "If priority is X, choose A; if priority is Y, choose B."
+- **⏸️ STOP — WAIT FOR USER DECISION.**
 
-### Bước 6: Thực Hiện (sau khi user chọn)
-- Chuyển sang workflow phù hợp (new-feature, refactor, etc.)
-- Hoặc tạo implementation plan chi tiết
+### Step 6: Implementation Plan (Post-Approval)
+- Transition to the appropriate workflow (new-feature, refactor, etc.).
+- Or create a detailed implementation plan.

@@ -1,57 +1,54 @@
 ---
 name: deploy-check
-description: >
-  Pre-deployment verification workflow for LearnSphere. Runs type
-  checking, linting, build verification, and optional browser preview
-  before pushing code. Use before any git push or deployment.
+description: Pre-deployment verification workflow for LearnSphere. Runs type checking, linting, build verification, and optional browser preview before pushing code.
 ---
 
 # Workflow: Deploy Check
 
-## Mục Đích
-Kiểm tra chất lượng code trước khi push/deploy — bắt lỗi sớm.
+## Purpose
+Pre-deployment verification to ensure code quality and catch errors early before pushing or deploying.
 
-## Các Bước
+## Steps
 
-### Bước 1: Backend Build Check
+### Step 1: Backend Build Verification
 ```powershell
-# Từ ELearningLevelMax/
+# From ELearningLevelMax/
 dotnet build ELearning.sln
 ```
-- Nếu fail → liệt kê errors, đề xuất fix
-- Nếu pass → tiếp tục
+- If failed: list errors and propose fixes.
+- If passed: proceed to next step.
 
-### Bước 2: Frontend TypeScript Check
+### Step 2: Frontend TypeScript Type Checking
 ```powershell
-# Từ frontend/
+# From frontend/
 npx tsc --noEmit
 ```
-- Nếu có type errors → liệt kê, đề xuất fix
-- Nếu pass → tiếp tục
+- If type errors exist: list them and propose fixes.
+- If passed: proceed to next step.
 
-### Bước 3: Frontend Lint
+### Step 3: Frontend Linting
 ```powershell
-# Từ frontend/
+# From frontend/
 npx eslint src/ --max-warnings 0
 ```
-- Nếu có warnings → liệt kê, hỏi user có muốn fix
-- Nếu clean → tiếp tục
+- If warnings exist: list them and ask if the user wants to fix.
+- If clean: proceed to next step.
 
-### Bước 4: Frontend Build
+### Step 4: Frontend Production Build
 ```powershell
-# Từ frontend/
+# From frontend/
 npm run build
 ```
-- Verify `dist/` được tạo thành công
-- Check bundle size không quá lớn
+- Verify that the `dist/` directory is created successfully.
+- Ensure bundle size is within reasonable limits.
 
-### Bước 5: Browser Preview (Optional)
-- Nếu user yêu cầu → chạy `npm run preview`
-- Dùng `browser_subagent` mở localhost
-- Chụp screenshot các trang chính: Landing, Explore, Course Detail
-- Confirm UI render đúng
+### Step 5: Browser Preview & UI Verification (Optional)
+- If requested: run `npm run preview`.
+- Use `browser_subagent` to open localhost.
+- Take screenshots of key pages: Landing, Explore, Course Detail.
+- Confirm UI renders correctly.
 
-### Bước 6: Báo Cáo
+### Step 6: Final Verification Report
 ```
 ## Deploy Check Report
 - ✅/❌ Backend build

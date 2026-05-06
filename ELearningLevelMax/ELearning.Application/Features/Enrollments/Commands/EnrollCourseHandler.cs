@@ -4,7 +4,6 @@ using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using ELearning.Domain.Entities.Cart;
 using ELearning.Domain.Enums;
-using ELearning.Models.Entities.Courses;
 using MediatR;
 
 namespace ELearning.Application.Features.Enrollments.Commands;
@@ -31,20 +30,25 @@ public class EnrollCourseHandler : IRequestHandler<EnrollCourseCommand, Result<s
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
         try
         {
-            var existingEnrollment = await _unitOfWork.Repository<Enrollment>().AnyAsync(e => e.OrderId == request.OrderId);
-            if (existingEnrollment)
-            {
-                await _unitOfWork.RollbackAsync(cancellationToken);
-                return Result<string>.Success("Webhook đã được xử lý trước đó.");
-            }
-
-            // Tối ưu: Không Include(User) ở đây để tránh join bảng lớn
-            var order = await _unitOfWork.Repository<Order>().GetByIdAsync(request.OrderId);
+            // 1. Khóa bi quan dòng Order để chống race condition
+            var order = await _unitOfWork.OrderRepository.GetByIdWithUpdateLockAsync(request.OrderId, cancellationToken);
+            
             if (order == null)
             {
                 await _unitOfWork.RollbackAsync(cancellationToken);
                 return Result<string>.Failure("Đơn hàng không tồn tại");
             }
+
+            // 2. State Machine: Nếu đã thanh toán hoặc đang xử lý thì không làm lại
+            if (order.Status == OrderStatus.Paid || order.Status == OrderStatus.Processing)
+            {
+                await _unitOfWork.CommitAsync(cancellationToken);
+                return Result<string>.Success("Webhook đã được xử lý trước đó.");
+            }
+
+            // Đánh dấu đang xử lý
+            order.Status = OrderStatus.Processing;
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var userId = order.UserId;
             var orderItems = await _unitOfWork.Repository<OrderItem>().GetAllAsync(oi => oi.OrderId == request.OrderId, includes: oi => oi.Course);
@@ -55,18 +59,28 @@ public class EnrollCourseHandler : IRequestHandler<EnrollCourseCommand, Result<s
                 return Result<string>.Failure("Đơn hàng trống");
             }
 
-            // 1. Ghi danh
+            // 3. Ghi danh (Enrollment không cần quá dính líu đến Order nhưng vẫn lưu lại để Audit)
             foreach (var item in orderItems)
             {
-                _unitOfWork.Repository<Enrollment>().Add(new Enrollment 
-                { 
-                    OrderId = request.OrderId, 
-                    UserId = userId, 
-                    CourseId = item.CourseId 
-                });
+                // Kiểm tra xem đã enroll chưa (phòng hờ)
+                var alreadyEnrolled = await _unitOfWork.Repository<Enrollment>()
+                    .AnyAsync(e => e.UserId == userId && e.CourseId == item.CourseId, cancellationToken);
+                
+                if (!alreadyEnrolled)
+                {
+                    _unitOfWork.Repository<Enrollment>().Add(new Enrollment
+                    {
+                        UserId = userId,
+                        CourseId = item.CourseId,
+                        OrderId = request.OrderId // Vẫn lưu để biết enroll này từ đơn hàng nào
+                    });
+                }
             }
 
-            // 2. Xóa giỏ hàng
+            // Đánh dấu hoàn tất đơn hàng
+            order.Status = OrderStatus.Paid;
+
+            // 4. Xóa giỏ hàng
             var courseIds = orderItems.Select(oi => oi.CourseId).ToList();
             var cart = await _unitOfWork.Repository<Cart>().FirstOrDefaultAsync(c => c.UserId == userId);
             if (cart != null)
@@ -78,7 +92,7 @@ public class EnrollCourseHandler : IRequestHandler<EnrollCourseCommand, Result<s
                 }
             }
 
-            // 3. Tạo thông báo hệ thống (Quả chuông)
+            // 5. Tạo thông báo hệ thống (Quả chuông)
             foreach (var item in orderItems)
             {
                 var notification = new Notification
@@ -97,7 +111,7 @@ public class EnrollCourseHandler : IRequestHandler<EnrollCourseCommand, Result<s
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _unitOfWork.CommitAsync(cancellationToken);
 
-            // 4. Phát SignalR Real-time
+            // 6. Phát SignalR Real-time
             try
             {
                 await _notificationService.NotifyCartUpdatedAsync(userId.ToString());
@@ -108,7 +122,7 @@ public class EnrollCourseHandler : IRequestHandler<EnrollCourseCommand, Result<s
                 Console.WriteLine($"SignalR Error: {ex.Message}");
             }
 
-            // 5. Gửi Email thông báo (Lấy Email/UserName từ service để tối ưu performance)
+            // 7. Gửi Email thông báo (Lấy Email/UserName từ service để tối ưu performance)
             try
             {
                 var userName = await _identityService.GetUserNameByIdAsync(userId);

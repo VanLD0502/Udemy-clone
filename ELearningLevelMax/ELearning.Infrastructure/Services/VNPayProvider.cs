@@ -1,7 +1,7 @@
+using ELearning.Application.Features.Payments.DTOs;
+using ELearning.Application.Interfaces;
 using System.Security.Cryptography;
 using System.Text;
-using ELearning.Application.DTOs.Payment;
-using ELearning.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
 
 public class VNPayProvider : IPaymentProvider
@@ -131,3 +131,7 @@ public class VNPayProvider : IPaymentProvider
         return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(data))).ToLower();
     }
 }
+
+
+
+

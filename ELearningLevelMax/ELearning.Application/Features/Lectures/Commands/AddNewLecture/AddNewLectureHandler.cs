@@ -1,7 +1,7 @@
 
 
 using ELearning.Application.Common;
-using ELearning.Application.DTOs;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MapsterMapper;
@@ -28,6 +28,7 @@ public class AddNewLectureHandler : IRequestHandler<AddNewLectureCommand, Result
         {
             var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
             if (course == null) return Result<Lecture>.Failure("Course not found");
+            if (course.IsCurriculumSealed()) return Result<Lecture>.Failure("Giáo trình đã bị phong ấn, không thể thêm bài giảng mới.");
 
             var lecture = new Lecture
             {
@@ -58,3 +59,4 @@ public class AddNewLectureHandler : IRequestHandler<AddNewLectureCommand, Result
         }
     }
 }
+

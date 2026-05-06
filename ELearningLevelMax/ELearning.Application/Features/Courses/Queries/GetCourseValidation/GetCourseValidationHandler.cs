@@ -1,6 +1,7 @@
+using ELearning.Application.Features.Courses.DTOs;
 
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Course;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
@@ -171,3 +172,7 @@ public class GetCourseValidationHandler : IRequestHandler<GetCourseValidationQue
     }
 
 }
+
+
+
+

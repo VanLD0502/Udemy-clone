@@ -28,3 +28,4 @@ public class PermissionPolicyProvider : IAuthorizationPolicyProvider
         return FallbackPolicyProvider.GetPolicyAsync(policyName);
     }
 }
+

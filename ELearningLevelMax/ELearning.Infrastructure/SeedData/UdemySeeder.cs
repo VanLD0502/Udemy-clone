@@ -7,7 +7,6 @@ using ELearning.Domain.Entities;
 using ELearning.Domain.Enums;
 using ELearning.Infrastructure.Context;
 using ELearning.Infrastructure.Services;
-using ELearning.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,34 +64,34 @@ public static class UdemySeeder
         var currentCount = await context.Courses.CountAsync();
         var hasTopics = await context.CourseTopics.AnyAsync();
 
-        if (currentCount >= 500 && hasTopics) return;
+        if (currentCount >= 1000 && hasTopics) return;
 
-        if (currentCount >= 500 && !hasTopics)
+        if (currentCount >= 1000 && !hasTopics)
         {
             await RunTopicEnrichment(serviceProvider);
             return;
         }
 
-        Console.WriteLine("[Seeder] Resetting counters and starting Smart Seeding (Target: 500 Courses)...");
+        Console.WriteLine("[Seeder] Resetting counters and starting Smart Seeding (Target: 1000 Courses)...");
         SubCatCounter.Clear();
 
         var instructorIds = await SeedInstructorsAsync(userManager);
         var csvPath = Path.Combine("d:\\AMyProjectWeb\\YaYa\\udemy_courses.csv");
         if (!File.Exists(csvPath)) return;
 
-        // Tăng maxPerCategory để đảm bảo đủ 500 sau khi trừ các danh mục bị loại bỏ
-        var selectedRecords = LoadDiverseRecords(csvPath, maxPerCategory: 70);
+        // Tăng maxPerCategory để đảm bảo đủ 1000 sau khi trừ các danh mục bị loại bỏ
+        var selectedRecords = LoadDiverseRecords(csvPath, maxPerCategory: 150);
         Console.WriteLine($"[Seeder] Loaded {selectedRecords.Count} records after filtering.");
 
         var random = new Random();
         var priceTiers = await context.PriceTiers.ToListAsync();
         var freeTier = priceTiers.FirstOrDefault(p => p.Price == 0);
-        var thumbnailKeys = Enumerable.Range(1, 11).Select(i => $"OIP ({i}).jpg").ToArray();
+        var thumbnailKeys = Enumerable.Range(1, 30).Select(i => $"OIP ({i}).jpg").ToArray();
 
         int seededCount = 0;
         foreach (var record in selectedRecords)
         {
-            if (seededCount >= 500) break;
+            if (seededCount >= 1000) break;
 
             var (catId, subCatId) = await GetOrCreateCategories(context, record.Category, record.Title);
 
@@ -124,7 +123,7 @@ public static class UdemySeeder
                 SubCategoryId = subCatId,
                 Level = level,
                 PriceTierId = record.IsPaid ? priceTiers[random.Next(1, priceTiers.Count)].Id : freeTier?.Id,
-                InstructorId = instructorIds[random.Next(instructorIds.Count)],
+                InstructorId = instructorIds[random.Next(Math.Min(3, instructorIds.Count))], // Chỉ lấy 3 admin/instructor đầu tiên làm instructor
                 Status = CourseStatus.Published,
                 Requirements = JsonSerializer.Serialize(new List<string> { "Basic skills", "Interest in " + record.Category }),
                 WhoIsCourseFor = JsonSerializer.Serialize(new List<string> { level.ToString() + " learners" }),
@@ -230,18 +229,48 @@ public static class UdemySeeder
     private static async Task<List<long>> SeedInstructorsAsync(UserManager<AppUser> userManager)
     {
         var ids = userManager.Users.Select(u => u.Id).ToList();
-        if (ids.Count > 0)
+        if (ids.Count >= 200)
         {
             return ids;
         }
-        ids = new List<long>();
-        var names = new[] { "Quách Tĩnh", "Hoàng Dung", "Dương Quá", "Tiểu Long Nữ", "Lệnh Hồ Xung", "Nhậm Doanh Doanh", "Trương Vô Kỵ", "Triệu Mẫn", "Tiêu Phong", "Hư Trúc" };
-        foreach (var name in names)
+
+        var names = new List<string>
         {
-            var email = $"vanpc1906+{Guid.NewGuid().ToString().Substring(0, 5)}@gmail.com";
-            var user = new AppUser { UserName = email, Email = email, FullName = name, EmailConfirmed = true, CreatedAt = DateTime.UtcNow };
-            await userManager.CreateAsync(user, "Seed@123");
-            await userManager.AddToRoleAsync(user, "User");
+            // Admins/Instructors (3)
+            "Kakashi Hatake", "Satoru Gojo", "Jiraiya",
+            // One Piece
+            "Monkey D. Luffy", "Roronoa Zoro", "Nami", "Usopp", "Sanji", "Tony Tony Chopper", "Nico Robin", "Franky", "Brook", "Jinbe", "Trafalgar Law", "Portgas D. Ace", "Sabo", "Boa Hancock", "Dracule Mihawk", "Shanks", "Gol D. Roger", "Kuzan", "Borsalino", "Sakazuki", "Fujitora", "Ryokugyu", "Monkey D. Dragon", "Monkey D. Garp", "Sengoku", "Silvers Rayleigh", "Kozuki Oden", "Yamato", "Kaido", "Big Mom", "Blackbeard", "Whitebeard", "Marco", "Buggy", "Crocodile", "Donquixote Doflamingo", "Enel", "Rob Lucci", "Smoker", "Tashigi", "Coby", "Helmeppo", "Eustass Kid", "Killer", "Jewelry Bonney", "Capone Bege", "Basil Hawkins", "X Drake", "Scratchmen Apoo", "Urouge", "Kin'emon", "Kanjuro", "Raizo", "Inuarashi", "Nekomamushi", "Carrot", "Pedro", "Pekoms", "Tamago", "Charlotte Katakuri", "Charlotte Smoothie", "Charlotte Cracker", "Charlotte Perospero", "Charlotte Pudding", "Vinsmoke Reiju", "Vinsmoke Ichiji", "Vinsmoke Niji", "Vinsmoke Yonji", "Vinsmoke Judge", "Caesar Clown", "Monet", "Vergo", "Pica", "Diamante", "Trebol", "Senor Pink", "Sugar", "Baby 5", "Buffalo", "Jora", "Lao G", "Machvise", "Dellinger", "Gladius", "Corazon", "Bellamy", "Bartolomeo", "Cavendish", "Sai", "Hajrudin", "Ideo", "Leo", "Orlumbus", "Koby",
+            // Naruto
+            "Naruto Uzumaki", "Sasuke Uchiha", "Sakura Haruno", "Hinata Hyuga", "Shikamaru Nara", "Ino Yamanaka", "Choji Akimichi", "Kiba Inuzuka", "Shino Aburame", "Rock Lee", "Neji Hyuga", "Tenten", "Gaara", "Temari", "Kankuro", "Minato Namikaze", "Kushina Uzumaki", "Hiruzen Sarutobi", "Tobirama Senju", "Hashirama Senju", "Tsunade", "Orochimaru", "Jiraiya", "Itachi Uchiha", "Kisame Hoshigaki", "Deidara", "Sasori", "Hidan", "Kakuzu", "Nagato", "Konan", "Yahiko", "Obito Uchiha", "Madara Uchiha", "Zetsu", "Kabuto Yakushi", "Suigetsu Hozuki", "Karin", "Jugo", "Killer Bee", "A (Fourth Raikage)", "Darui", "Onoi", "Kurotsuchi", "Mei Terumi", "Chojuro", "Ao", "Gengetsu Hozuki", "Mu", "Rasa", "A (Third Raikage)", "Danzo Shimura", "Sai", "Yamato", "Iruka Umino", "Asuma Sarutobi", "Kurenai Yuhi", "Might Guy", "Shizune", "Konohamaru Sarutobi", "Udon", "Moegi", "Ebisu", "Zabuza Momochi", "Haku", "Kimimaro", "Tayuya", "Sakon", "Ukon", "Kidomaru", "Jirobo", "Kushina",
+            // Dragon Ball
+            "Son Goku", "Vegeta", "Gohan", "Piccolo", "Krillin", "Bulma", "Trunks", "Goten", "Frieza", "Cell", "Majin Buu", "Broly", "Beerus", "Whis", "Tien Shinhan", "Yamcha", "Chiaotzu", "Master Roshi", "Oolong", "Puar", "Launch", "Chi-Chi", "Videl", "Mr. Satan", "Android 18", "Android 17", "Android 16", "Dr. Gero", "Raditz", "Nappa", "Bardock", "King Vegeta", "Zarbon", "Dodoria", "Ginyu", "Recoome", "Burter", "Jeice", "Guldo", "King Cold", "Cooler", "Dabura", "Babidi", "Supreme Kai", "Kibito", "Old Kai", "Gotenks", "Vegito", "Gogeta", "Vampa", "Cheelai", "Lemo", "Paragus", "Gine", "Toppo", "Jiren", "Dyspo", "Cabba", "Caulifla", "Kale", "Hit", "Frost", "Zeno", "Grand Minister",
+            // Demon Slayer
+            "Tanjiro Kamado", "Nezuko Kamado", "Zenitsu Agatsuma", "Inosuke Hashibira", "Giyu Tomioka", "Shinobu Kocho", "Kyojuro Rengoku", "Tengen Uzui", "Muichiro Tokito", "Mitsuri Kanroji", "Obanai Iguro", "Sanemi Shinazugawa", "Gyomei Himejima", "Kanao Tsuyuri", "Genya Shinazugawa", "Muzan Kibutsuji", "Kokushibo", "Doma", "Akaza", "Hantengu", "Gyokko", "Daki", "Gyutaro", "Kaigaku", "Nakime", "Rui", "Enmu", "Tamayo", "Yushiro", "Kagaya Ubuyashiki", "Amane Ubuyashiki", "Kiriya Ubuyashiki", "Kanata Ubuyashiki", "Kuina Ubuyashiki", "Nichika Ubuyashiki", "Hinaki Ubuyashiki", "Sakonji Urokodaki", "Jigoro Kuwajima", "Sabito", "Makomo", "Hotaru Haganezuka", "Kozo Kanamori", "Kotoha Hashibira", "Suma", "Makio", "Hinatsuru", "Senjuro Rengoku", "Shinjuro Rengoku",
+            // Jujutsu Kaisen
+            "Yuji Itadori", "Megumi Fushiguro", "Nobara Kugisaki", "Maki Zenin", "Toge Inumaki", "Panda", "Yuta Okkotsu", "Kinji Hakari", "Kirara Hoshi", "Kento Nanami", "Kiyotaka Ijichi", "Shoko Ieiri", "Masamichi Yaga", "Yoshinobu Gakuganji", "Utahime Iori", "Aoi Todo", "Noritoshi Kamo", "Momo Nishimiya", "Mai Zenin", "Kasumi Miwa", "Kokichi Muta", "Suguru Geto", "Mahito", "Jogo", "Hanami", "Dagon", "Choso", "Eso", "Kechizu", "Ryomen Sukuna", "Uraume", "Toji Fushiguro", "Naoya Zenin", "Naobito Zenin", "Ogi Zenin", "Jinichi Zenin", "Tsumiki Fushiguro", "Junpei Yoshino", "Hiromi Higuruma", "Fumihiko Takaba", "Hajime Kashimo", "Ryu Ishigori", "Takako Uro", "Hana Kurusu",
+            // Bleach
+            "Ichigo Kurosaki", "Rukia Kuchiki", "Orihime Inoue", "Uryu Ishida", "Yasutora Sado", "Renji Abarai", "Byakuya Kuchiki", "Toshiro Hitsugaya", "Kenpachi Zaraki", "Sosuke Aizen", "Gin Ichimaru", "Kaname Tosen", "Ulquiorra Cifer", "Grimmjow Jaegerjaquez", "Tier Harribel", "Nelliel Tu Odelschwanck", "Kisuke Urahara", "Yoruichi Shihoin", "Isshin Kurosaki", "Ryuken Ishida", "Sui-Feng", "Retsu Unohana", "Shunsui Kyoraku", "Jushiro Ukitake", "Sajin Komamura", "Mayuri Kurotsuchi", "Nemu Kurotsuchi", "Ikkaku Madarame", "Yumichika Ayasegawa", "Nanaao Ise", "Rangiku Matsumoto", "Momo Hinamori", "Izuru Kira", "Shuhei Hisagi", "Ida", "Yamamoto",
+            // Spy x Family
+            "Loid Forger", "Yor Forger", "Anya Forger", "Bond Forger", "Yuri Briar", "Fiona Frost", "Sylvia Sherwood", "Henry Henderson", "Donovan Desmond", "Damian Desmond", "Becky Blackbell", "Franky Franklin"
+        };
+
+        ids = new List<long>();
+        for (int i = 0; i < names.Count; i++)
+        {
+            var email = $"vanpc1906+anime_{i}@gmail.com";
+            var user = new AppUser { UserName = email, Email = email, FullName = names[i], EmailConfirmed = true, CreatedAt = DateTime.UtcNow };
+            await userManager.CreateAsync(user, "Top1zata");
+
+            // First 3 users are Admins
+            if (i < 3)
+            {
+                await userManager.AddToRoleAsync(user, "Admin");
+            }
+            else
+            {
+                await userManager.AddToRoleAsync(user, "User");
+            }
+
             ids.Add(user.Id);
         }
         return ids;
@@ -255,3 +284,4 @@ public static class UdemySeeder
         await enrichmentService.AutoAssignTopicsAsync();
     }
 }
+

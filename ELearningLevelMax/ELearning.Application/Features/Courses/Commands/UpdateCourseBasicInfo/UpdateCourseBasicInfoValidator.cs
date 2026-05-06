@@ -1,7 +1,7 @@
-using ELearning.Application.Features.Courses.Commands.UpdateCourseBasicInfo;
+
 using FluentValidation;
 
-namespace ELearning.Application.Features.Courses.Commands.UpdateDraftBasicInfo;
+namespace ELearning.Application.Features.Courses.Commands.UpdateCourseBasicInfo;
 
 public class UpdateCourseBasicInfoValidator : AbstractValidator<UpdateCourseBasicInfoCommand>
 {
@@ -55,3 +55,5 @@ public class UpdateCourseBasicInfoValidator : AbstractValidator<UpdateCourseBasi
             .When(x => x.Dto.TopicIds != null && x.Dto.TopicIds.Count > 0);
     }
 }
+
+

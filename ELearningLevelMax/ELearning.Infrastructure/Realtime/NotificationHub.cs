@@ -8,3 +8,4 @@ public class NotificationHub : Hub
 {
     // Hub này dùng để phục vụ đẩy thông báo (CartUpdated, NewNotification, v.v.)
 }
+

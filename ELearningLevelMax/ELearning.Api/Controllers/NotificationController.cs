@@ -1,7 +1,7 @@
 using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
-using ELearning.Models.Entities.Courses;
+using ELearning.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,9 +27,9 @@ public class NotificationController : ControllerBase
         var userId = _identityService.GetUserId();
         var notifications = await _unitOfWork.Repository<Notification>()
             .GetAllAsync(n => n.UserId == userId);
-            
+
         var sortedNotifications = notifications.OrderByDescending(n => n.CreatedAt);
-        
+
         if (limit.HasValue && limit.Value > 0)
         {
             return Ok(sortedNotifications.Take(limit.Value).ToList());
@@ -54,13 +54,16 @@ public class NotificationController : ControllerBase
     {
         var userId = _identityService.GetUserId();
         var notifications = await _unitOfWork.Repository<Notification>().GetAllAsync(n => n.UserId == userId && !n.IsRead);
-        
+
         foreach (var n in notifications)
         {
             n.IsRead = true;
         }
-        
+
         await _unitOfWork.SaveChangesAsync();
         return Ok();
     }
 }
+
+
+

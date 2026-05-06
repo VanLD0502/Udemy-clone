@@ -1,4 +1,3 @@
-
 using ELearning.Application.Common.Settings;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
@@ -33,7 +32,9 @@ public static class ServiceConfiguration
 
 
         services.AddScoped<IAssetService, AssetService>();
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<UnitOfWork>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
+        services.AddScoped<IQueryUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IStorageService, S3StorageService>();
         services.AddScoped<MessagePublisher>();
@@ -58,6 +59,11 @@ public static class ServiceConfiguration
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IAIService, GeminiAIService>();
         services.AddScoped<TopicEnrichmentService>();
+
+        services.AddScoped<ICertificateGenerator, CertificatePdfGenerator>();
+        services.AddScoped<ICertificateService, CertificateService>();
+        services.AddScoped<IInstructorRevenueService, InstructorRevenueService>();
+
         var config = TypeAdapterConfig.GlobalSettings;
         // Quét assembly chứa MappingRegister (ELearning.Application)
         config.Scan(typeof(ELearning.Application.Mapping.MappingRegister).Assembly);

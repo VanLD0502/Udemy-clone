@@ -4,7 +4,7 @@
 // using ELearning.Domain.Enums;
 // using MediatR;
 
-// namespace ELearning.Application.Features.Courses.SaveErrorsCourseDraft;
+// namespace ELearning.Application.Features.Courses.Commands.SaveErrorsCourseDraft;
 
 // public class SaveReviewErrorsRequest
 // {
@@ -75,4 +75,6 @@
 //         throw new NotImplementedException();
 //     }
 // }
+
+
 

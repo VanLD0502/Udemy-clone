@@ -1,10 +1,11 @@
+using ELearning.Application.Features.Courses.DTOs;
 using ELearning.Application.Common;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using ELearning.Domain.Enums;
 using MediatR;
 using ELearning.Application.Interfaces;
-using ELearning.Application.Dtos;
+
 
 namespace ELearning.Application.Features.Courses.Queries.GetCourseBySlug;
 
@@ -15,12 +16,18 @@ public class GetCourseBySlugHandler : IRequestHandler<GetCourseBySlugQuery, Resu
     private readonly IUnitOfWork _unitOfWork;
     private readonly IIdentityService _identityService;
     private readonly IPriceMatrixCache _priceMatrixCache;
+    private readonly ICouponCache _couponCache;
 
-    public GetCourseBySlugHandler(IUnitOfWork unitOfWork, IIdentityService identityService, IPriceMatrixCache priceMatrixCache)
+    public GetCourseBySlugHandler(
+        IUnitOfWork unitOfWork, 
+        IIdentityService identityService, 
+        IPriceMatrixCache priceMatrixCache,
+        ICouponCache couponCache)
     {
         _unitOfWork = unitOfWork;
         _identityService = identityService;
         _priceMatrixCache = priceMatrixCache;
+        _couponCache = couponCache;
     }
 
     public async Task<Result<CourseDetailDto>> Handle(GetCourseBySlugQuery request, CancellationToken cancellationToken)
@@ -29,7 +36,7 @@ public class GetCourseBySlugHandler : IRequestHandler<GetCourseBySlugQuery, Resu
         {
             var course = await _unitOfWork.Repository<Course>().FirstOrDefaultAsync(
                 c => c.Slug == request.Slug && c.Status == CourseStatus.Published,
-                includes: [c => c.Instructor, c => c.PriceTier!, c => c.Category!, c => c.SubCategory!, c => c.PromoVideoAsset!]
+                includes: [c => c.Instructor, c => c.PriceTier!, c => c.Category!, c => c.SubCategory!, c => c.PromoVideoAsset!, c => c.RatingSummary!]
             );
 
             if (course == null)
@@ -43,7 +50,7 @@ public class GetCourseBySlugHandler : IRequestHandler<GetCourseBySlugQuery, Resu
 
             if (userId > 0)
             {
-                isEnrolled = await _unitOfWork.Repository<Enrollment>().AnyAsync(e => e.CourseId == course.Id && e.UserId == userId);
+                isEnrolled = await _unitOfWork.Repository<Enrollment>().AnyAsync(e => e.CourseId == course.Id && e.UserId == userId, cancellationToken);
                 isOwner = course.InstructorId == userId;
                 
                 // Debug log
@@ -51,6 +58,7 @@ public class GetCourseBySlugHandler : IRequestHandler<GetCourseBySlugQuery, Resu
             }
 
             var currencyCode = _identityService.GetCurrencyCode();
+            var globalCoupon = await _couponCache.GetGlobalCouponAsync();
 
             var courseDto = new CourseDetailDto
             {
@@ -80,8 +88,38 @@ public class GetCourseBySlugHandler : IRequestHandler<GetCourseBySlugQuery, Resu
                 PromoVideoAsset = course.PromoVideoAsset,
                 IsEnrolled = isEnrolled,
                 IsOwner = isOwner,
+                Rating = course.Rating ?? 0,
+                ReviewCount = course.NumReviews ?? 0,
+                UpdatedAt = course.UpdatedAt,
+                Rating1Count = course.RatingSummary?.Rating1Count ?? 0,
+                Rating2Count = course.RatingSummary?.Rating2Count ?? 0,
+                Rating3Count = course.RatingSummary?.Rating3Count ?? 0,
+                Rating4Count = course.RatingSummary?.Rating4Count ?? 0,
+                Rating5Count = course.RatingSummary?.Rating5Count ?? 0,
                 PriceInfo = _priceMatrixCache.GetPriceResponse(course.PriceTierId ?? 0, currencyCode)
             };
+
+            // Apply Global Discount Logic (Udemy Style)
+            if (globalCoupon != null && globalCoupon.Type == CouponType.TierMapping && course.IsPaid == true)
+            {
+                int currentTier = course.PriceTierId ?? 0;
+                int targetTier = 1;
+
+                if (currentTier >= 21) targetTier = 3;
+                else if (currentTier >= 11) targetTier = 2;
+                else targetTier = 1;
+
+                if (targetTier < currentTier)
+                {
+                    var discountedPrice = _priceMatrixCache.GetPriceResponse(targetTier, currencyCode);
+                    courseDto.DiscountPriceInfo = discountedPrice;
+
+                    if (courseDto.PriceInfo.Amount > 0)
+                    {
+                        courseDto.DiscountPercent = (int)(100 - (discountedPrice.Amount * 100 / courseDto.PriceInfo.Amount));
+                    }
+                }
+            }
 
             return Result<CourseDetailDto>.Success(courseDto);
         }
@@ -91,3 +129,8 @@ public class GetCourseBySlugHandler : IRequestHandler<GetCourseBySlugQuery, Resu
         }
     }
 }
+
+
+
+
+

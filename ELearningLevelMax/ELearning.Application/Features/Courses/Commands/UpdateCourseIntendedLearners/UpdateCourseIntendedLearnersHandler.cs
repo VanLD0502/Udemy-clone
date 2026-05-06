@@ -28,6 +28,11 @@ public class UpdateCourseIntendedLearnersHandler : IRequestHandler<UpdateCourseI
                 return Result<string>.Failure("Course not found.");
             }
 
+            if (course.IsUnderActiveMaintenance())
+            {
+                return Result<string>.Failure("Khóa học đang bảo trì, không thể cập nhật mục tiêu học tập.");
+            }
+
             if (course.InstructorId != _identityService.GetUserId())
             {
                 return Result<string>.Failure("You are not authorized to update this course.", StatusCode.Unauthorized);
@@ -53,3 +58,4 @@ public class UpdateCourseIntendedLearnersHandler : IRequestHandler<UpdateCourseI
         }
     }
 }
+

@@ -1,7 +1,7 @@
+using ELearning.Application.Features.Payments.DTOs;
+using ELearning.Application.Interfaces;
 // PaymentDemo.Infrastructure/Providers/StripeCardProvider.cs
 using ELearning.Application.Common.Extensions;
-using ELearning.Application.DTOs.Payment;
-using ELearning.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Stripe;
 
@@ -62,3 +62,7 @@ public class StripeCardProvider : IPaymentProvider
         return Task.FromResult(PaymentResult.Fail("Card payments are synchronous — no callback needed.", ProviderKey));
     }
 }
+
+
+
+

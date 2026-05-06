@@ -1,56 +1,53 @@
 ---
 name: bug-triage
-description: >
-  Systematic workflow for triaging, debugging, and fixing bugs in
-  LearnSphere. Includes information collection, reproduction, root
-  cause analysis, minimal fix, and regression testing.
+description: Systematic workflow for triaging, debugging, and fixing bugs in LearnSphere. Includes information collection, reproduction, root cause analysis, minimal fix, and regression testing.
 ---
 
 # Workflow: Bug Triage
 
-## Mục Đích
-Quy trình chuẩn khi gặp bug — đảm bảo fix đúng root cause, không tạo thêm bug mới.
+## Purpose
+Systematic process for handling bugs to ensure the root cause is fixed without introducing regressions.
 
-## Các Bước
+## Steps
 
-### Bước 1: Thu Thập Thông Tin
-- Error message / stack trace cụ thể
-- Reproduction steps (user làm gì để gặp bug)
-- Expected behavior vs actual behavior
-- Môi trường: browser, OS, backend logs
-- Hỏi thêm user nếu thiếu thông tin — KHÔNG đoán mò
+### Step 1: Information Gathering
+- Collect the specific error message and full stack trace.
+- Document exact reproduction steps (what the user did).
+- Define expected behavior vs. actual behavior.
+- Identify the environment: browser, OS, backend logs.
+- Ask the user for clarification if information is missing — DO NOT guess.
 
-### Bước 2: Reproduce Bug
+### Step 2: Reproduce the Bug
 - Load skill: `debug-systematic`
-- Follow reproduction steps chính xác
-- Nếu bug liên quan UI → dùng `browser_subagent` mở trang, reproduce, chụp screenshot
-- Nếu bug liên quan API → test endpoint bằng terminal (curl hoặc dotnet run + test)
-- Capture bằng chứng: screenshot, console log, API response
-- **Nếu không reproduce được → báo user, yêu cầu thêm thông tin**
+- Follow the reproduction steps exactly.
+- For UI bugs: use `browser_subagent` to open the page, reproduce, and take screenshots.
+- For API bugs: test the endpoint using the terminal (curl or dotnet test).
+- Capture evidence: screenshots, console logs, API responses.
+- **If unable to reproduce: inform the user and request more details.**
 
-### Bước 3: Root Cause Analysis
-- **NGHIÊM CẤM: Không nhảy vào fix ngay!**
-- Trace code flow step-by-step từ entry point → failure point
-- Dùng `grep_search` tìm tất cả code paths liên quan
-- Check `git log --oneline -5` xem thay đổi gần đây
-- Xác định: **file nào, dòng nào, logic nào sai**
-- Giải thích root cause cho user trước khi fix
+### Step 3: Root Cause Analysis
+- **CRITICAL: Do not jump straight to the fix.**
+- Trace the code flow step-by-step from the entry point to the failure point.
+- Use `grep_search` to find all related code paths.
+- Check `git log --oneline -5` to see recent changes.
+- Identify exactly: **which file, which line, and which logic is flawed.**
+- Explain the root cause to the user before implementing the fix.
 
-### Bước 4: Fix (Minimal Change)
-- Áp dụng fix **nhỏ nhất có thể** giải quyết root cause
-- KHÔNG refactor code trong lúc fix bug
-- KHÔNG thêm feature mới trong lúc fix bug
-- Update `.readme.md` nếu fix thay đổi data flow
+### Step 4: Implement Fix (Minimal Change)
+- Apply the **smallest possible change** that resolves the root cause.
+- DO NOT refactor code while fixing a bug.
+- DO NOT add new features while fixing a bug.
+- Update `.readme.md` if the fix changes the data flow.
 
-### Bước 5: Regression Test
-- Reproduce lại bug ban đầu → confirm đã fix
-- Test 2-3 flow liên quan → confirm không bị ảnh hưởng
-- Dùng `browser_subagent` verify UI nếu applicable
-- Chạy `dotnet build` / `npx tsc --noEmit` → confirm no errors
-- Báo cáo:
+### Step 5: Regression Testing & Verification
+- Reproduce the original bug to confirm it is fixed.
+- Test 2-3 related flows to ensure no regressions.
+- Use `browser_subagent` to verify UI if applicable.
+- Run `dotnet build` / `npx tsc --noEmit` to confirm no compilation errors.
+- **Final Report Format:**
   ```
-  🐛 Bug: [mô tả]
-  📍 Root Cause: [file:line — vấn đề]
-  🔧 Fix: [thay đổi gì, tại sao]
-  ✅ Verified: [cách kiểm tra]
+  🐛 Bug: [description]
+  📍 Root Cause: [file:line — the issue]
+  🔧 Fix: [what was changed and why]
+  ✅ Verified: [how it was tested]
   ```

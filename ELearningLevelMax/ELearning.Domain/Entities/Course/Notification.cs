@@ -1,6 +1,6 @@
 using ELearning.Domain.Enums;
 
-namespace ELearning.Models.Entities.Courses;
+namespace ELearning.Domain.Entities;
 
 public class Notification
 {
@@ -14,3 +14,4 @@ public class Notification
     public long? TargetId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+

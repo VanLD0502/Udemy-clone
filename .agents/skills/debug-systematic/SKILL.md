@@ -1,11 +1,6 @@
 ---
 name: debug-systematic
-description: >
-  Performs systematic debugging using a structured 5-step methodology:
-  Collect, Reproduce, Isolate, Fix, Verify. Enforces root cause analysis
-  before applying fixes, minimal change principle, and regression testing.
-  Use for any bug investigation, error troubleshooting, or unexpected
-  behavior analysis.
+description: Performs systematic debugging using a structured 5-step methodology (Collect, Reproduce, Isolate, Fix, Verify). Enforces root cause analysis, minimal changes, and regression testing.
 ---
 
 # Systematic Debug Skill

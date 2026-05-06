@@ -32,3 +32,4 @@ public class GetPermissionsByRoleHandler : IRequestHandler<GetPermissionsByRoleQ
         return Result<List<string>>.Success(permissions);
     }
 }
+

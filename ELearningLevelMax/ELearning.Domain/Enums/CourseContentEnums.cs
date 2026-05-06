@@ -30,5 +30,7 @@ public enum NotificationType
     System,
     Enrollment,
     Other,
-    ReviewAuthorizationRequest
+    ReviewAuthorizationRequest,
+    CourseMaintenance
 }
+

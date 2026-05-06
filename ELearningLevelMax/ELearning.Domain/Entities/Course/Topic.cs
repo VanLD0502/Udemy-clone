@@ -12,3 +12,4 @@ public class Topic : BaseEntity
     public virtual ICollection<CourseTopic> CourseTopics { get; set; } = new List<CourseTopic>();
     public virtual ICollection<CategoryTopic> CategoryTopics { get; set; } = new List<CategoryTopic>();
 }
+

@@ -1,7 +1,8 @@
+using ELearning.Application.Features.Admin.DTOs;
 
 
 using ELearning.Application.Common;
-using ELearning.Application.DTOs;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using ELearning.Domain.Enums;
@@ -38,3 +39,7 @@ public class GetAdminCourseReviewingsHandler : IRequestHandler<GetAdminCourseRev
         return Result<List<AdminCourseReviewingDto>>.Success(listCourseDto);
     }
 }
+
+
+
+

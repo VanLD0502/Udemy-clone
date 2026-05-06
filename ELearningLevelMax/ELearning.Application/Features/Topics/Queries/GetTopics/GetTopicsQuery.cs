@@ -56,3 +56,4 @@ public class GetTopicsHandler : IRequestHandler<GetTopicsQuery, Result<List<Topi
         return Result<List<TopicDto>>.Success(availableTopics.OrderBy(t => t.Name).ToList());
     }
 }
+

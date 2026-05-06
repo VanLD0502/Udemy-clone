@@ -1,11 +1,6 @@
 ---
 name: ui-design-system
-description: >
-  Applies the Lucid Curator design philosophy when creating or reviewing
-  UI elements for LearnSphere. Covers oklch color system, Lexend + Inter
-  typography, No-Line Rule, Glass and Gradient Rule, dark mode conventions,
-  animation patterns, elevation, and visual hierarchy. Use for any
-  design-related task, CSS styling, or visual consistency review.
+description: Applies Lucid Curator philosophy (oklch, Lexend, No-Line rule, Glass/Gradient) to UI elements. Ensures visual consistency and modern aesthetics.
 ---
 
 # UI Design System — The Lucid Curator

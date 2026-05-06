@@ -1,4 +1,4 @@
-using ELearning.Application.Dtos.Common;
+using ELearning.Application.Features.Courses.DTOs;
 
 namespace ELearning.Application.Interfaces;
 
@@ -9,3 +9,5 @@ public interface IPriceMatrixCache
     PriceResponseDto GetPriceResponseFromAmount(decimal amount, string currencyCode);
     Task ReloadCache();
 }
+
+

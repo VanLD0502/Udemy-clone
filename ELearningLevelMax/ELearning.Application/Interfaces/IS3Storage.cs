@@ -1,5 +1,7 @@
-using ELearning.Application.DTOs.Assets;
-using ELearning.Application.DTOs.Media;
+using ELearning.Application.Features.Assets.DTOs;
+
+
+
 
 namespace ELearning.Application.Interfaces;
 
@@ -32,3 +34,7 @@ public interface IStorageService
 
     public string SignRequest(string stringToSign);
 };
+
+
+
+

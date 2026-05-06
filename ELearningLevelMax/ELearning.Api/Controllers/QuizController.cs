@@ -47,3 +47,6 @@ public class QuizController : ControllerBase
         return result.IsSuccess ? Ok(result) : BadRequest(result);
     }
 }
+
+
+

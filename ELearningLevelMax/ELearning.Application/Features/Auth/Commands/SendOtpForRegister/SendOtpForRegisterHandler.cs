@@ -4,6 +4,8 @@ using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
 using MediatR;
 
+namespace ELearning.Application.Features.Auth.Commands.SendOtpForRegister;
+
 public record SendOtpForRegisterCommand(string Email) : IRequest<Result<string>>;
 
 public class SendOtpForRegisterHandler : IRequestHandler<SendOtpForRegisterCommand, Result<string>>
@@ -34,3 +36,4 @@ public class SendOtpForRegisterHandler : IRequestHandler<SendOtpForRegisterComma
         }
     }
 }
+

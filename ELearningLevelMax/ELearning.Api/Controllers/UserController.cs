@@ -1,6 +1,10 @@
+using ELearning.Application.Features.Users.Queries.FetchMe;
+using ELearning.Application.Features.Users.Queries.GetProfile;
+using ELearning.Application.Features.Users.Commands.UpdateProfile;
+using ELearning.Application.Features.Users.Commands.UploadAvatar;
 
-using ELearning.Application.Features.User.Commands.UploadProfile;
-using ELearning.Application.Features.User.Queries.GetProfile;
+
+
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -72,3 +76,7 @@ public class UserController : ControllerBase
     }
 
 }
+
+
+
+

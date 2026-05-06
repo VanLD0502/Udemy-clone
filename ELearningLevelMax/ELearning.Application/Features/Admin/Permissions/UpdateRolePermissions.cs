@@ -43,3 +43,4 @@ public class UpdateRolePermissionsHandler : IRequestHandler<UpdateRolePermission
         return Result<string>.Success($"Role '{role.Name}' permissions updated.");
     }
 }
+

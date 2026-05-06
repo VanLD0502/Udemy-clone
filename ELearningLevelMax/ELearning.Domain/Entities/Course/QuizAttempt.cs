@@ -20,3 +20,4 @@ public class QuizAttempt
     // Navigation property
     public AppUser User { get; set; } = null!;
 }
+

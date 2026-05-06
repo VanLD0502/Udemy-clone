@@ -11,3 +11,4 @@ public class Lecture : CurriculumItem
 
     public List<Asset> Assets { get; set; } = new List<Asset>();
 }
+

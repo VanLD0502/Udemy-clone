@@ -20,12 +20,12 @@ public sealed class AuthService : IAuthService
     private readonly IConfiguration _configuration;
 
     private readonly string DefaultAvatarUrl;
-    private readonly S3Setting _s3Setting;
+    private readonly S3Settings _s3Setting;
     public AuthService(
         UserManager<AppUser> userManager,
         AppDbContext dbContext,
         IJwtService jwtService,
-        IConfiguration configuration, IOptions<S3Setting> s3Setting)
+        IConfiguration configuration, IOptions<S3Settings> s3Setting)
     {
         _userManager = userManager;
         _dbContext = dbContext;
@@ -152,7 +152,7 @@ public sealed class AuthService : IAuthService
             var allUserTokens = await _dbContext.AuthTokens
                 .Where(x => x.UserId == oldToken.UserId)
                 .ToListAsync(cancellationToken);
-            
+
             _dbContext.AuthTokens.RemoveRange(allUserTokens);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -164,15 +164,15 @@ public sealed class AuthService : IAuthService
             return Result<AuthTokenResult>.Failure("Người dùng không tồn tại", StatusCode.NotFound);
 
         // --- TOKEN ROTATION ---
-        
+
         // 3. Thay vì xóa, ta chỉ đánh dấu là đã Revoked
         oldToken.IsRevoked = true;
         oldToken.RevokedAt = DateTime.UtcNow;
         _dbContext.AuthTokens.Update(oldToken);
-        
+
         // 4. Phát hành cặp mới
         var result = await IssueTokensAsync(user, ipAddress, userAgent, cancellationToken);
-        
+
         return Result<AuthTokenResult>.Success(result);
     }
 

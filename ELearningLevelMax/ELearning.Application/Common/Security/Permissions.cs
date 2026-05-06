@@ -30,3 +30,4 @@ public static class Permissions
         public const string Manage = "Permissions.Categories.Manage";
     }
 }
+

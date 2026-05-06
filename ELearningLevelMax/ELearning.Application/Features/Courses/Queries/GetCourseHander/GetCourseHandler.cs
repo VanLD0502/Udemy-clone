@@ -1,5 +1,5 @@
 using ELearning.Application.Common;
-using ELearning.Application.DTOs;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
@@ -7,7 +7,7 @@ using MapsterMapper;
 using ELearning.Application.Common.Helper;
 using ELearning.Application.Interfaces;
 
-namespace ELearning.Application.Features.Courses.Queries.GetCourse;
+namespace ELearning.Application.Features.Courses.Queries.GetCourseHander;
 
 public record GetCourseQuery(long CourseId, Dictionary<string, List<string>> Fieldsets) : IRequest<Result<object>>;
 public class GetCourseHandler : IRequestHandler<GetCourseQuery, Result<object>>
@@ -68,3 +68,5 @@ public class GetCourseHandler : IRequestHandler<GetCourseQuery, Result<object>>
         }
     }
 }
+
+

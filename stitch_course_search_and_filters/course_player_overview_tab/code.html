@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d7ff2",
+                        "background-light": "#f5f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+<div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Top Navigation Bar -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 md:px-10 py-3 sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-primary">
+<div class="size-8 bg-primary/10 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">school</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight">EduFlow</h2>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary text-sm font-medium transition-colors" href="#">My Learning</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary text-sm font-medium transition-colors" href="#">Resources</a>
+</nav>
+</div>
+<div class="flex flex-1 justify-end gap-4 items-center">
+<label class="hidden sm:flex flex-col min-w-40 h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full bg-slate-100 dark:bg-slate-800 border border-transparent focus-within:border-primary/50 transition-all">
+<div class="text-slate-500 flex items-center justify-center pl-3">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent focus:ring-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 text-sm font-normal" placeholder="Search lessons..." value=""/>
+</div>
+</label>
+<div class="flex gap-2">
+<button class="flex items-center justify-center rounded-lg size-10 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex items-center justify-center rounded-lg size-10 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+<div class="bg-primary/20 rounded-full size-10 border-2 border-primary/10 overflow-hidden">
+<img alt="Profile" class="w-full h-full object-cover" data-alt="User profile avatar placeholder" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbynZa-V0xt6805qVvVNX612HSJuimwBTTwtqFbwIG4qYngIDFxF2HXXeuRhgwYPeB5a0OLGg9We_HV4KvdvkyKdVuOpINzhIh9MW9mV3nEaF9WHbijZ1Senr36CkGHEVE27ClpfgDIDAQz6sjEoLY2sXXnz-21O6lsDtI2vKgrKLap35VDUOdz0qRynKOjAqUWeiN0NFwP7jZrVMWKEC8xjZwbJBVDIAVmmdeB2GZ7u_zBoeBaNxp0yaOjEukxoJhCZo4LIsYzJMI"/>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col items-center">
+<div class="w-full max-w-[1100px] px-4 py-6">
+<!-- Video Player Container -->
+<div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl group/player border border-slate-200 dark:border-slate-800">
+<img alt="Course Thumbnail" class="w-full h-full object-cover opacity-60" data-alt="Modern digital interface design preview for course video" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn6xDIXQV01sIF6cQhpxuPQ8ikZW-JWwzL-1QOyBzfHdX9Yym7Q4dunLFgiMmtCUSEg45N_TLwdkbFD6Dyv2yelKazJxHgEjeFOaroODghfpRP0xV_LlAkGgPej8akyTmMd5011jPJQAoju0xkCz6OAL0XEDWz7pTfr02bDfa6vWMNcmQnG14T5RLt_6w-NEORby9ysRW9cK1h3KVy4tD9V0FkTU4pAmS859jS4CI4u2N3Nnh7LcvFe96N4WpR0lhkUPQ_I6zNZ_CT"/>
+<!-- Center Play Button -->
+<div class="absolute inset-0 flex items-center justify-center">
+<button class="flex shrink-0 items-center justify-center rounded-full size-20 bg-primary/90 text-white hover:scale-110 transition-transform shadow-lg shadow-primary/30">
+<span class="material-symbols-outlined fill-icon text-4xl">play_arrow</span>
+</button>
+</div>
+<!-- Video Controls Overlay -->
+<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-6 py-6 transition-opacity duration-300">
+<div class="flex flex-col gap-4">
+<!-- Progress Bar -->
+<div class="relative w-full h-1.5 bg-white/20 rounded-full cursor-pointer group">
+<div class="absolute top-0 left-0 h-full w-[35%] bg-primary rounded-full relative">
+<div class="absolute -right-2 -top-1.5 size-4 rounded-full bg-primary border-2 border-white shadow-md scale-0 group-hover:scale-100 transition-transform"></div>
+</div>
+</div>
+<!-- Control Icons -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-6">
+<button class="text-white hover:text-primary transition-colors"><span class="material-symbols-outlined">play_arrow</span></button>
+<button class="text-white hover:text-primary transition-colors"><span class="material-symbols-outlined">skip_next</span></button>
+<button class="text-white hover:text-primary transition-colors"><span class="material-symbols-outlined">volume_up</span></button>
+<span class="text-white text-xs font-medium">12:45 / 48:20</span>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-white hover:text-primary transition-colors text-xs font-bold uppercase tracking-widest">1.0x</button>
+<button class="text-white hover:text-primary transition-colors"><span class="material-symbols-outlined">closed_caption</span></button>
+<button class="text-white hover:text-primary transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="text-white hover:text-primary transition-colors"><span class="material-symbols-outlined">fullscreen</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Course Title & Actions -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mt-8 mb-6 gap-4">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-0.5 bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider rounded">UI Design</span>
+<span class="text-slate-500 dark:text-slate-400 text-sm">Updated Sept 2024</span>
+</div>
+<h1 class="text-slate-900 dark:text-slate-100 text-3xl font-bold leading-tight">Mastering Modern UI Design Systems</h1>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm font-semibold hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-lg">share</span> Share
+                        </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-lg">bookmark</span> Save
+                        </button>
+</div>
+</div>
+<!-- Tabs Navigation -->
+<div class="border-b border-slate-200 dark:border-slate-800 mb-8 overflow-x-auto">
+<div class="flex gap-8 min-w-max">
+<button class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-slate-400 pb-3 font-semibold text-sm hover:text-slate-800 transition-all">
+                            Course Content
+                        </button>
+<button class="flex flex-col items-center justify-center border-b-[3px] border-primary text-primary pb-3 font-semibold text-sm">
+                            Overview
+                        </button>
+<button class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-slate-400 pb-3 font-semibold text-sm hover:text-slate-800 transition-all">
+                            Q&amp;A
+                        </button>
+<button class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-slate-400 pb-3 font-semibold text-sm hover:text-slate-800 transition-all">
+                            Ratings
+                        </button>
+<button class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-slate-400 pb-3 font-semibold text-sm hover:text-slate-800 transition-all">
+                            Announcements
+                        </button>
+</div>
+</div>
+<!-- Overview Tab Content -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+<div class="lg:col-span-2 space-y-10">
+<!-- About Section -->
+<section>
+<h2 class="text-slate-900 dark:text-slate-100 text-2xl font-bold mb-4">About this course</h2>
+<p class="text-slate-600 dark:text-slate-400 leading-relaxed text-base">
+                                This comprehensive course covers everything you need to know about building scalable, maintainable, and beautiful design systems for modern digital products. We'll explore atomic design principles, documentation strategies, and technical implementation using industry-leading tools.
+                            </p>
+</section>
+<!-- What You'll Learn -->
+<section class="p-6 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold mb-4">What you'll learn</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-6">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Create foundational color and typography scales</p>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Design responsive component libraries</p>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Implement tokens for design consistency</p>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Structure professional documentation</p>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Collaboration workflows for teams</p>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Version control for design assets</p>
+</div>
+</div>
+</section>
+<!-- Requirements -->
+<section>
+<h3 class="text-slate-900 dark:text-slate-100 text-xl font-bold mb-4">Requirements</h3>
+<ul class="list-disc pl-5 space-y-2 text-slate-600 dark:text-slate-400 text-sm">
+<li>Basic knowledge of UI design principles (layout, color, type)</li>
+<li>Familiarity with Figma or similar design tools</li>
+<li>No coding experience required, though basic HTML/CSS is helpful</li>
+</ul>
+</section>
+</div>
+<!-- Instructor Info Sidebar -->
+<div class="lg:col-span-1">
+<div class="sticky top-24 p-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold mb-6">Instructor</h3>
+<div class="flex flex-col items-center text-center">
+<div class="size-24 rounded-full overflow-hidden border-4 border-slate-50 dark:border-slate-800 mb-4 ring-2 ring-primary/20">
+<img alt="Marcus Chen" class="w-full h-full object-cover" data-alt="Portrait of Marcus Chen, UI/UX expert and course instructor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdy1Y4vma1SPjMx4RpUZgtRngNt3LMSqiCBbpQHErQvmO_YBI1dtQSAaRdPlfMmbiyoVMbtC77K3dcJxmLiDQSa-hzubN78WMuOBCkSR-4dSza6pzmNKT19BTBczyaP8hfdov6SywBN4JZuv-MF9WykM-AG5g-z9VrjbfQoj41XBFbq4qf987aBug9XTEdtRzolgLi1piHlt0yzxsdIVLsIKNyzC8qMrUKrH1tf0-BZZS5vXj98t8ej1NZKrd__JiyYvHXymVNL2IW"/>
+</div>
+<h4 class="text-slate-900 dark:text-slate-100 text-lg font-bold">Marcus Chen</h4>
+<p class="text-primary text-sm font-medium mb-4">Senior Design Systems Architect</p>
+<div class="flex items-center gap-4 mb-6">
+<div class="flex flex-col items-center">
+<span class="text-slate-900 dark:text-slate-100 font-bold">4.9</span>
+<span class="text-slate-500 text-[10px] uppercase">Rating</span>
+</div>
+<div class="w-px h-6 bg-slate-200 dark:bg-slate-800"></div>
+<div class="flex flex-col items-center">
+<span class="text-slate-900 dark:text-slate-100 font-bold">12k+</span>
+<span class="text-slate-500 text-[10px] uppercase">Students</span>
+</div>
+<div class="w-px h-6 bg-slate-200 dark:bg-slate-800"></div>
+<div class="flex flex-col items-center">
+<span class="text-slate-900 dark:text-slate-100 font-bold">14</span>
+<span class="text-slate-500 text-[10px] uppercase">Courses</span>
+</div>
+</div>
+<p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+                                    Marcus is a designer with 10+ years of experience building design systems for Fortune 500 companies. He's passionate about bridging the gap between design and engineering.
+                                </p>
+<button class="w-full py-2.5 rounded-lg border border-primary text-primary font-bold text-sm hover:bg-primary/5 transition-colors">
+                                    View Full Profile
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="border-t border-slate-200 dark:border-slate-800 py-8 bg-white dark:bg-slate-900 mt-20">
+<div class="max-w-[1100px] mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+<div class="flex items-center gap-2 text-slate-400">
+<span class="material-symbols-outlined text-lg">school</span>
+<span class="text-sm">© 2024 EduFlow Online Learning Inc.</span>
+</div>
+<div class="flex gap-8 text-sm text-slate-500 dark:text-slate-400">
+<a class="hover:text-primary transition-colors" href="#">Help Center</a>
+<a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+</div>
+</div>
+</footer>
+</div>
+</div>
+</body></html>

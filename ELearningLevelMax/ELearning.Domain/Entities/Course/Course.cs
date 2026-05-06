@@ -23,12 +23,14 @@ public class Course : BaseEntity
     public double? Rating { get; set; }
     public int? NumReviews { get; set; }
     public CourseStatus? Status { get; set; }
+    public DateTime? MaintenanceStartTime { get; set; }
+    public DateTime? LastCurriculumUpdateAt { get; set; }
 
     public bool? IsPaid { get; set; }
 
     //Khóa ngoại
     public virtual PriceTier? PriceTier { get; set; }
-    
+
     [ForeignKey("CategoryId")]
     public virtual Category? Category { get; set; }
 
@@ -37,11 +39,27 @@ public class Course : BaseEntity
 
     public long VideoLength { get; set; }
     public long? PromoVideoAssetId { get; set; }
-    
+
     [ForeignKey("PromoVideoAssetId")]
     public virtual Asset? PromoVideoAsset { get; set; }
 
     public AppUser Instructor { get; set; } = null!;
 
     public virtual ICollection<CourseTopic> CourseTopics { get; set; } = new List<CourseTopic>();
+    public virtual CourseRatingSummary? RatingSummary { get; set; }
+
+    public bool IsCurriculumSealed()
+    {
+        // Giáo trình bị phong ấn ngay khi giảng viên lập lịch bảo trì
+        return MaintenanceStartTime.HasValue;
+    }
+
+    public bool IsUnderActiveMaintenance()
+    {
+        var now = DateTime.UtcNow;
+
+        // Chặn học viên ngay khi đến giờ hẹn bảo trì
+        // Khi bảo trì xong, MaintenanceStartTime sẽ được set về null để mở khóa
+        return MaintenanceStartTime.HasValue && now >= MaintenanceStartTime.Value;
+    }
 }

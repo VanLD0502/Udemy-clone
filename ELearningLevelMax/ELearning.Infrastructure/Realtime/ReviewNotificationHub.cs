@@ -7,3 +7,4 @@ namespace ELearning.Infrastructure.Realtime;
 public class ReviewNotificationHub : Hub
 {
 }
+

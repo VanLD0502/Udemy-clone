@@ -1,10 +1,6 @@
 ---
 name: frontend-page-layout
-description: >
-  Creates new pages or modifies page-level layouts for the LearnSphere 
-  React frontend. Covers page structure, routing integration, responsive
-  design, Lucid Curator editorial spacing, and layout composition patterns.
-  Use when creating a new route/page or redesigning page structure.
+description: Creates or modifies page-level layouts. Covers page structure, routing, responsive design, Lucid Curator spacing, and composition patterns.
 ---
 
 # Frontend Page Layout Skill
@@ -20,7 +16,7 @@ description: >
 import type { FC } from 'react';
 import { useParams } from 'react-router-dom';
 
-// Page component — lives in src/pages/
+// Page component — lives in src/features/<feature>/pages/
 export default function CourseDetailPage() {
   const { courseId } = useParams();
   

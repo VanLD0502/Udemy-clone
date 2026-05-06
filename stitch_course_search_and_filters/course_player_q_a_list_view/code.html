@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#d6e3ff",
+                    "surface-container": "#e7eeff",
+                    "secondary-fixed": "#dce3eb",
+                    "surface-dim": "#d0daf0",
+                    "surface-container-high": "#dee8ff",
+                    "error-container": "#ffdad6",
+                    "tertiary-container": "#bf5500",
+                    "surface-bright": "#f9f9ff",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary": "#585f66",
+                    "on-secondary-fixed-variant": "#40484e",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#d9e3f9",
+                    "on-tertiary-fixed": "#331200",
+                    "on-background": "#121c2c",
+                    "inverse-surface": "#273141",
+                    "secondary-fixed-dim": "#c0c7cf",
+                    "on-tertiary-container": "#fffbff",
+                    "on-primary-fixed": "#001b3d",
+                    "on-primary-container": "#fefcff",
+                    "inverse-on-surface": "#ebf1ff",
+                    "on-primary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "tertiary": "#984200",
+                    "on-primary-fixed-variant": "#00468b",
+                    "tertiary-fixed-dim": "#ffb68f",
+                    "primary-container": "#0073de",
+                    "on-secondary-container": "#5e656c",
+                    "primary": "#005bb2",
+                    "outline-variant": "#c1c6d6",
+                    "on-surface-variant": "#414754",
+                    "background": "#f9f9ff",
+                    "secondary-container": "#dce3eb",
+                    "primary-fixed-dim": "#a9c7ff",
+                    "on-tertiary-fixed-variant": "#773200",
+                    "on-secondary-fixed": "#151c22",
+                    "inverse-primary": "#a9c7ff",
+                    "outline": "#717785",
+                    "surface-container-low": "#f0f3ff",
+                    "on-secondary": "#ffffff",
+                    "tertiary-fixed": "#ffdbca",
+                    "on-tertiary": "#ffffff",
+                    "on-surface": "#121c2c",
+                    "on-error-container": "#93000a",
+                    "surface-container-highest": "#d9e3f9",
+                    "surface-tint": "#005db6",
+                    "surface": "#f9f9ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "40px",
+                    "gutter": "24px",
+                    "container-max": "1120px",
+                    "xs": "8px",
+                    "unit": "4px",
+                    "xl": "64px",
+                    "sm": "16px",
+                    "md": "24px"
+            },
+            "fontFamily": {
+                    "body-sm": ["Inter"],
+                    "label-caps": ["Inter"],
+                    "h1": ["Lexend"],
+                    "h3": ["Lexend"],
+                    "body-lg": ["Inter"],
+                    "h2": ["Lexend"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "h3": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "h2": ["32px", {"lineHeight": "1.25", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-shadow {
+            box-shadow: 0 4px 20px -2px rgba(13, 127, 242, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md">
+<!-- TopNavBar -->
+<header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50">
+<div class="max-w-[1120px] mx-auto flex justify-between items-center px-6 h-16">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold font-lexend text-slate-900 dark:text-white">Lumina Academy</span>
+<nav class="hidden md:flex items-center gap-6 font-lexend text-sm tracking-wide">
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors" href="#">Curriculum</a>
+<a class="text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 pb-1 font-medium" href="#">Q&amp;A</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors" href="#">Resources</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors" href="#">Progress</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-full transition-all">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-full transition-all">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-slate-200 overflow-hidden ml-2 border border-slate-200">
+<img alt="Instructor profile avatar" class="w-full h-full object-cover" data-alt="A professional headshot of a senior academic instructor in a minimalist studio setting. The lighting is soft and even, highlighting a friendly yet authoritative expression. The color palette is clean, dominated by neutral greys and whites to match a modern light-mode educational platform's professional aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANKRZZF7jQKaseYfs8uP0C1bknW7ZYZ5KC36wpiOPMTzWxKmKsEXEy6fIUIr6LUhYLScnYY3hWRX1w3NEfUr7Tremg-8OGWom5l8zjF8UC9S0S0qreSAlHBXuQ_qsgZnwfLbh9JW6x8SShrKq6EC9m87Q0SpyhYijRdKY_KUagcqs1qTzOO2i2pxS9QT9AX1vO9woZoQ5Bq_bT_GGHbLoJqBmPLTmsBs-id_c_aBAlDa6HnG1bkBP0ORBKLj_Ik-xEbUQ_69y8lE2i"/>
+</div>
+</div>
+</div>
+</header>
+<div class="max-w-[1120px] mx-auto flex">
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col h-[calc(100vh-64px)] sticky top-16 w-72 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-6">
+<div class="mb-8">
+<div class="aspect-video rounded-xl bg-primary-fixed mb-4 overflow-hidden border border-primary/10">
+<img alt="Course Thumbnail" class="w-full h-full object-cover" data-alt="A sophisticated close-up of a high-resolution motherboard with glowing blue circuitry, representing advanced UI architecture. The image uses a shallow depth of field and a cool, intellectual color palette of deep blues and silver, creating an atmosphere of precision, technology, and professional academic inquiry." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxRDEoUS8DTVbUIlhteJwoxZUU3G8iNp7p7LaXa4td2ntcL6ol6NVpcZPnymqFrAEfKKDKBj0DUOAmWbFhFx5kuywAworRMEEHmnc8OiNqUgVPzZbRxMKmSOosMAt8_JzTzhhU44FAfNzO7_ayjr6x4lE8GgJVlPT1nsI3kw3PZ0sTzwqUxBXaN9O-5Zwf_TFG1YB7FayPw9AW3wBikBOvJZpaD2b6SzxIgC3eZju0VitGPoe_rbDZxIW22ec3UBkur1gMZJzeLGCw"/>
+</div>
+<h2 class="font-lexend font-bold text-slate-900 text-lg leading-tight">Modern UI Architecture</h2>
+<p class="text-slate-500 font-body-sm mt-1">Module 3: Global Shells</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-all font-lexend text-sm" href="#">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+                    Introduction
+                </a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-all font-lexend text-sm" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                    Foundations
+                </a>
+<a class="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 font-semibold border-r-4 border-blue-600 px-4 py-3 flex items-center gap-3 rounded-l-lg transition-all font-lexend text-sm" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+                    Advanced Theory
+                </a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-all font-lexend text-sm" href="#">
+<span class="material-symbols-outlined" data-icon="biotech">biotech</span>
+                    Case Studies
+                </a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-all font-lexend text-sm" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_turned_in">assignment_turned_in</span>
+                    Final Assessment
+                </a>
+</nav>
+<button class="mt-auto bg-primary text-white font-medium py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all font-lexend text-sm">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                Ask a Question
+            </button>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 min-w-0 bg-white p-6 md:p-10 lg:p-12">
+<div class="flex justify-between items-end mb-lg">
+<div>
+<h1 class="font-h1 text-h1 text-on-background">Course Q&amp;A</h1>
+<p class="text-body-md text-secondary mt-2">Discuss theories and seek clarification with instructors and peers.</p>
+</div>
+<div class="hidden sm:block">
+<div class="flex items-center gap-2 p-1 bg-surface-container rounded-lg border border-outline-variant">
+<button class="px-4 py-2 bg-white rounded-md text-primary font-medium shadow-sm font-label-caps uppercase text-[11px] tracking-widest">All Questions</button>
+<button class="px-4 py-2 text-secondary font-medium font-label-caps uppercase text-[11px] tracking-widest">Unresolved</button>
+<button class="px-4 py-2 text-secondary font-medium font-label-caps uppercase text-[11px] tracking-widest">My Posts</button>
+</div>
+</div>
+</div>
+<!-- Search & Filters -->
+<div class="mb-lg flex flex-col md:flex-row gap-4">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-12 pr-4 py-4 bg-white border border-surface-variant rounded-xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all font-body-md" placeholder="Search for questions or keywords..." type="text"/>
+</div>
+<button class="flex items-center gap-2 px-6 py-4 border border-surface-variant rounded-xl text-secondary hover:bg-surface-container-low transition-colors font-body-md">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+                    Filter
+                </button>
+</div>
+<!-- Question List -->
+<div class="space-y-md">
+<!-- Question Card 1 (Active/Focused Style) -->
+<article class="p-md md:p-lg bg-white border border-primary/20 rounded-xl editorial-shadow hover:border-primary/40 transition-all cursor-pointer">
+<div class="flex flex-col md:flex-row gap-6">
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-4">
+<span class="bg-primary-fixed text-on-primary-fixed-variant px-3 py-1 rounded-full font-label-caps text-[10px] uppercase">Lecture 10</span>
+<span class="text-outline font-label-caps text-[10px] uppercase">• 2 hours ago</span>
+</div>
+<h3 class="font-h3 text-h3 text-on-background mb-3">Does semantic mapping override functional accessibility roles in this framework?</h3>
+<p class="text-body-md text-on-surface-variant line-clamp-2 mb-6">In the latest lecture regarding the "Semantic Shell," you mentioned that identity mapping takes priority. I'm wondering if this specifically relates to ARIA roles or if it's purely a visual layer concern within the course player components...</p>
+<div class="flex items-center justify-between pt-6 border-t border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-slate-200 overflow-hidden ring-2 ring-white">
+<img alt="Student Avatar" class="w-full h-full object-cover" data-alt="A portrait of a young male student in a brightly lit modern library. He has a thoughtful expression and is wearing casual, modern attire. The background is softly blurred with rows of books and warm ambient lighting, creating a focused academic atmosphere that complements the clean UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhT_aeOSjn-n0A2b-7j-2XJnZ3DGosSr-_GOyUoB8JLZdagPmOuMyPHj31jH7111xivpI7Vp6nTajngIdgBKLEGLZ6QX5F8NbZuQ6cFuxyJp1YYgKLkskki_4GF5gmxG58gkrPjpDqle_w-xO924tQY4R2gmIf08qQuCAxQ_fp-GV9uYgPulnv_2nTgegOnJo-fgSADeaRAp4J7f-NYtzdLfX_Liq8kB9GMjjM5_zPRRtzFnBrYzslPKTmN_MDjigClwIVesTUc8uL"/>
+</div>
+<div>
+<p class="font-lexend text-sm font-semibold text-on-background">Julian Thorne</p>
+<p class="font-body-sm text-secondary">Student Researcher</p>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-primary font-medium">
+<span class="material-symbols-outlined text-xl" data-icon="chat_bubble_outline">chat_bubble_outline</span>
+<span class="font-label-caps">12 REPLIES</span>
+</div>
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span>
+<span class="font-label-caps">142 VIEWS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Question Card 2 -->
+<article class="p-md md:p-lg bg-white border border-surface-variant rounded-xl hover:border-primary/20 transition-all cursor-pointer">
+<div class="flex flex-col md:flex-row gap-6">
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-4">
+<span class="bg-surface-container text-on-surface-variant px-3 py-1 rounded-full font-label-caps text-[10px] uppercase">Lecture 10</span>
+<span class="text-outline font-label-caps text-[10px] uppercase">• 6 hours ago</span>
+</div>
+<h3 class="font-h3 text-h3 text-on-background mb-3">Confusion regarding the responsive pivot in the Global Shell</h3>
+<p class="text-body-md text-on-surface-variant line-clamp-2 mb-6">I followed the implementation for the BottomNavBar on mobile, but I'm seeing some layout shifts when transitioning to the TopAppBar cluster on tablet sizes. Is there a recommended breakpoint for the flex-col to flex-row switch?</p>
+<div class="flex items-center justify-between pt-6 border-t border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-slate-200 overflow-hidden ring-2 ring-white">
+<img alt="Student Avatar" class="w-full h-full object-cover" data-alt="A smiling female student in a minimalist office space with large windows and natural lighting. She is wearing a modern teal blazer and has a professional, approachable look. The lighting is crisp and clear, reflecting the high-end, modern editorial aesthetic of the educational platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFdu04rspH89ZLPsTH3ggaSQp_kNT6O6YYo53btxCbaPrrEQ9fWiwiy5-k4ecRdlhpTYwUc_9AX-0o-R844rVp8t89N9ToG6nLssGqzRZJg8l8hDTO364b843i5_fDREJ8wSNA4VyWPuD6bZ47vReX8KjgCpsbZC_9Kwcv-FchWABrLmYA_L2weSELE7YdVqj_3qv5LcJCN2UCLMYoOGMik4K5vRMdHHM1BIXpu0Lc219fkMWK7vS2j0BXphOnR2WToRcsrG8pJlrt"/>
+</div>
+<div>
+<p class="font-lexend text-sm font-semibold text-on-background">Elena Rodriguez</p>
+<p class="font-body-sm text-secondary">Junior Designer</p>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="chat_bubble_outline">chat_bubble_outline</span>
+<span class="font-label-caps">4 REPLIES</span>
+</div>
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span>
+<span class="font-label-caps">89 VIEWS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Question Card 3 -->
+<article class="p-md md:p-lg bg-white border border-surface-variant rounded-xl hover:border-primary/20 transition-all cursor-pointer">
+<div class="flex flex-col md:flex-row gap-6">
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-4">
+<span class="bg-surface-container text-on-surface-variant px-3 py-1 rounded-full font-label-caps text-[10px] uppercase">Lecture 10</span>
+<span class="text-outline font-label-caps text-[10px] uppercase">• Yesterday</span>
+</div>
+<h3 class="font-h3 text-h3 text-on-background mb-3">Best practices for nesting chips inside the author block</h3>
+<p class="text-body-md text-on-surface-variant line-clamp-2 mb-6">When we have multiple subject tags or difficulty levels, does it clutter the editorial spacing of the author block? I'm trying to find a balance between data density and the spacious rhythm discussed in the layout guidelines.</p>
+<div class="flex items-center justify-between pt-6 border-t border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-slate-200 overflow-hidden ring-2 ring-white">
+<img alt="Student Avatar" class="w-full h-full object-cover" data-alt="A close-up portrait of a male engineering student in a high-tech lab. The background features blurred electronic equipment and soft blue neon lighting. He is looking directly at the camera with an inquisitive and intelligent expression, perfectly capturing the authoritative and accessible personality of the platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5IqbCfGjB3xpeGX43oaLJLao-3LuMJr6fmHZXfC7XxK4JlPkT2sVlKqjz1oCViB8nXbaGzpoz2CrG1TC7b4TTl9uHuSQMM-wIwOCkBXUJbL13Z_LuXNFXjFtAhmF-MBTR3Q8DAzjJmecdN1kIDkjYeyrGhJ06u8iVf0stSaQOWd5nkEgwxkpRjn6T9UkWKBHHGzvWozvirFinGWTzWhfE98VtJTL-PI6EPhhqyQCQtVKtxpEr4Iz3d5ONIpmVvPoN547kVLWyNsfc"/>
+</div>
+<div>
+<p class="font-lexend text-sm font-semibold text-on-background">Marcus Chen</p>
+<p class="font-body-sm text-secondary">Frontend Engineer</p>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-primary font-medium">
+<span class="material-symbols-outlined text-xl" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-caps text-green-600">ANSWERED</span>
+</div>
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="chat_bubble_outline">chat_bubble_outline</span>
+<span class="font-label-caps">2 REPLIES</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Pagination/Load More -->
+<div class="mt-xl flex justify-center">
+<button class="px-12 py-4 border-2 border-primary text-primary font-lexend font-bold rounded-xl hover:bg-primary-fixed/30 transition-all">
+                    Load More Discussions
+                </button>
+</div>
+</main>
+</div>
+<!-- Floating Action Button (FAB) - For Mobile/General Use -->
+<button class="fixed bottom-8 right-8 h-16 w-16 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center lg:hidden hover:scale-105 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-3xl" data-icon="add">add</span>
+</button>
+</body></html>

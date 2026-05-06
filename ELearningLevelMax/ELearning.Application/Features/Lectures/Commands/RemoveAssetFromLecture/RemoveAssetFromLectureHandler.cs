@@ -5,7 +5,7 @@ using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
 
-namespace ELearning.Application.Lectures.Commands.RemoveAssetFromLecture;
+namespace ELearning.Application.Features.Lectures.Commands.RemoveAssetFromLecture;
 
 public record RemoveAssetFromLectureCommand(long CourseId, long LectureId, long AssetId) : IRequest<Result<string>>;
 
@@ -22,6 +22,9 @@ public class RemoveAssetFromLectureHandler : IRequestHandler<RemoveAssetFromLect
     public async Task<Result<string>> Handle(RemoveAssetFromLectureCommand request, CancellationToken cancellationToken)
     {
         var userId = _identityService.GetUserId();
+        var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
+        if (course == null) return Result<string>.Failure("Course not found");
+        if (course.IsCurriculumSealed()) return Result<string>.Failure("Giáo trình đã bị phong ấn, không thể xóa tài liệu bài học.");
 
         var asset = await _unitOfWork.Repository<Asset>().FirstOrDefaultAsync(a => a.Id == request.AssetId);
 
@@ -47,3 +50,4 @@ public class RemoveAssetFromLectureHandler : IRequestHandler<RemoveAssetFromLect
 
     }
 }
+

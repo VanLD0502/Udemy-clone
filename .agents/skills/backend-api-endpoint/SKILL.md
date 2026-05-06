@@ -1,11 +1,6 @@
 ---
 name: backend-api-endpoint
-description: >
-  Creates or modifies ASP.NET Core API controllers and endpoints for
-  LearnSphere. Enforces RESTful conventions, thin controller pattern
-  (MediatR dispatch only), proper HTTP status codes, authorization
-  attributes, and ProducesResponseType annotations. Use when creating
-  new API routes or modifying existing controllers.
+description: Creates or modifies ASP.NET Core API controllers. Enforces RESTful conventions, thin controllers (MediatR only), proper status codes, and authorization.
 ---
 
 # Backend API Endpoint Skill
@@ -29,23 +24,21 @@ public class CoursesController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Instructor")]
-    [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(long), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create([FromBody] CreateCourseCommand command)
     {
         var result = await _mediator.Send(command);
-        return result.IsSuccess
-            ? CreatedAtAction(nameof(GetById), new { id = result.Value }, result.Value)
-            : BadRequest(result.Error);
+        return StatusCode(result.Status, result.IsSuccess ? result.Data : result.Message);
     }
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("{id:long}")]
     [ProducesResponseType(typeof(CourseDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(Guid id)
+    public async Task<IActionResult> GetById(long id)
     {
         var result = await _mediator.Send(new GetCourseDetailQuery(id));
-        return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
+        return StatusCode(result.Status, result.IsSuccess ? result.Data : result.Message);
     }
 }
 ```
@@ -61,9 +54,12 @@ public class CoursesController : ControllerBase
 | Delete | DELETE | 204 NoContent | `/api/courses/{id}` |
 
 ## Rules
+- **API Standard**: Phải tuân thủ nghiêm ngặt [.agents/rules/api-design-standard.md](file:///d:/AMyProjectWeb/YaYa/.agents/rules/api-design-standard.md).
 - Controllers are **THIN** — only receive request and dispatch to MediatR
 - Always add `[ProducesResponseType]` for Swagger documentation
 - Use `[Authorize(Roles = "...")]` for role-based access
+- **Mandatory Response Pattern**: Always use the status code from the result: `return StatusCode(result.Status, result.IsSuccess ? result.Data : result.Message);`.
+- **Command/Handler Co-location**: Never separate Command/Query and Handler into different files. Always keep them in the same file.
 - Pagination: offset-based, default `page=1, size=20`
-- Route parameters: use type constraints `{id:guid}`, `{slug}`
+- Route parameters: use type constraints `{id:long}`, `{slug}`
 - File location: `ELearning.Api/Controllers/<Name>Controller.cs`

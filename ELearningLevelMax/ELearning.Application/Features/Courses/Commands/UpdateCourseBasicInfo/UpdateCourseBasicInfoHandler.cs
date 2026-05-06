@@ -44,6 +44,11 @@ public class UpdateCourseBasicInfoHandler : IRequestHandler<UpdateCourseBasicInf
                 return Result<string>.Failure("Course not found.");
             }
 
+            if (course.IsUnderActiveMaintenance())
+            {
+                return Result<string>.Failure("Khóa học đang bảo trì, không thể cập nhật thông tin lúc này.");
+            }
+
             if (course.InstructorId != _identityService.GetUserId())
             {
                 return Result<string>.Failure("You are not authorized to update this course.", StatusCode.Unauthorized);

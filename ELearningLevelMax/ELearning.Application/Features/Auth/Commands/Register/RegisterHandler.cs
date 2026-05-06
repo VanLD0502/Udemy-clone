@@ -1,9 +1,11 @@
 
 
 using ELearning.Application.Common;
-using ELearning.Application.Features.Auth.Commands.Register;
+
 using ELearning.Application.Interfaces;
 using MediatR;
+
+namespace ELearning.Application.Features.Auth.Commands.Register;
 
 public class RegisterHandler : IRequestHandler<RegisterCommand, Result<string>>
 {
@@ -48,10 +50,11 @@ public class RegisterHandler : IRequestHandler<RegisterCommand, Result<string>>
             string allErrors = string.Join(", ", result.Errors.Select(x => x.Description));
             return Result<string>.Failure(allErrors ?? "Đăng ký thất bại", StatusCode.BadRequest);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return Result<string>.Failure($"Đăng ký thất bại", StatusCode.InternalServerError);
         }
 
     }
 }
+

@@ -1,9 +1,11 @@
+using ELearning.Application.Features.Carts.DTOs;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Cart;
+
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using ELearning.Domain.Entities.Cart;
+
 
 namespace ELearning.Application.Services;
 
@@ -180,3 +182,8 @@ public class CartService : ICartService
         return Result<string>.Success("Cart validation passed");
     }
 }
+
+
+
+
+

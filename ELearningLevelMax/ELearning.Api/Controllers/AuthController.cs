@@ -1,5 +1,6 @@
+using ELearning.Application.Features.Auth.Commands.SendOtpForRegister;
 // ...existing code...
-using ELearning.Application.DTOs;
+
 using ELearning.Application.Features.Auth.Commands.GoogleLogin;
 using ELearning.Application.Features.Auth.Commands.Login;
 using ELearning.Application.Features.Auth.Commands.Logout;
@@ -7,6 +8,7 @@ using ELearning.Application.Features.Auth.Commands.RefreshAccessToken;
 using ELearning.Application.Features.Auth.Commands.Register;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using ELearning.Application.Features.Auth.DTOs;
 
 namespace ELearning.Controllers;
 
@@ -28,7 +30,7 @@ public class AuthController : ControllerBase
         var userAgent = Request.Headers["User-Agent"].ToString() ?? "Unknown";
 
         var result = await _mediator.Send(new LoginCommand(request.Username, request.Password, ipAddress, userAgent));
-        
+
         if (!result.IsSuccess)
         {
             return Unauthorized(result.Message);
@@ -57,6 +59,10 @@ public class AuthController : ControllerBase
                 request.FullName,
                 request.Otp));
 
+        if (!result.IsSuccess)
+        {
+            return StatusCode(result.Status, result.Message);
+        }
         return Ok(result);
 
     }
@@ -136,3 +142,6 @@ public class AuthController : ControllerBase
 // ...existing code...
 
 //XFnAMD4mHucm
+
+
+

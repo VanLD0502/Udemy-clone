@@ -33,3 +33,4 @@ public class GetSystemPermissionsHandler : IRequestHandler<GetSystemPermissionsQ
         return Task.FromResult(Result<List<string>>.Success(permissions));
     }
 }
+

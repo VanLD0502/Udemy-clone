@@ -1,5 +1,6 @@
+using ELearning.Application.Features.Admin.DTOs;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Admin;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using ELearning.Domain.Enums;
@@ -7,7 +8,7 @@ using MapsterMapper;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
-namespace ELearning.Application.Features.Admin.Courses.GetAdminCourseApprovals;
+namespace ELearning.Application.Features.Admin.Courses;
 
 public record GetAdminCourseApprovalsQuery(
     int Page,
@@ -45,3 +46,8 @@ public class GetAdminCourseApprovalsHandler :
     }
 
 }
+
+
+
+
+

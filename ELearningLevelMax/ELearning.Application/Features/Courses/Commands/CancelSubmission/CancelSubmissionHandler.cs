@@ -48,3 +48,4 @@ public class CancelSubmissionHandler : IRequestHandler<CancelSubmissionCommand, 
         return Result<string>.Success("Course submission canceled successfully. The course is now in 'Draft' mode.");
     }
 }
+

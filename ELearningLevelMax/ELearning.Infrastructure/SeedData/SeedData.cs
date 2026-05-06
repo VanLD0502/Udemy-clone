@@ -1,6 +1,6 @@
+using ELearning.Application.Common;
 using ELearning.Domain.Entities;
 using ELearning.Infrastructure.Context;
-using ELearning.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using ELearning.Application.Common.Security;
@@ -9,67 +9,6 @@ using System.Security.Claims;
 
 public static class DbInitializer
 {
-    public static async Task SeedCategoriesAsync(AppDbContext context)
-    {
-        // 1. Kiểm tra xem đã có dữ liệu chưa
-        if (await context.Categories.AnyAsync()) return;
-
-        // 2. Tạo các Category cha (Level 1)
-        var devCategory = new Category
-        {
-            Name = "Lập trình",
-            Slug = "development",
-            Description = "Software Development",
-            CreatedBy = 1
-        };
-
-        var designCategory = new Category
-        {
-            Name = "Thiết kế",
-            Slug = "design",
-            Description = "UI/UX & Graphics",
-            CreatedBy = 1
-        };
-
-        await context.Categories.AddRangeAsync(devCategory, designCategory);
-
-        // Lưu lần 1 để Database sinh ID (int)
-        await context.SaveChangesAsync();
-
-        // 3. Tạo các Category con (Level 2) sử dụng ID vừa được sinh ra
-        var subCategories = new List<Category>
-        {
-            // Con của Lập trình
-            new Category {
-                ParentCategoryId = devCategory.Id, // Lấy ID vừa sinh
-                Name = "ASP.NET Core API",
-                Slug = "aspnet-core-api",
-            },
-            new Category {
-                ParentCategoryId = devCategory.Id,
-                Name = "React & Next.js",
-                Slug = "react-nextjs",
-            },
-
-            // Con của Thiết kế
-            new Category {
-                ParentCategoryId = designCategory.Id, // Lấy ID vừa sinh
-                Name = "Figma UI Design",
-                Slug = "figma-design",
-            },
-            new Category {
-                ParentCategoryId = designCategory.Id,
-                Name = "Photoshop Basics",
-                Slug = "photoshop-basics",
-            }
-        };
-
-        await context.Categories.AddRangeAsync(subCategories);
-
-        // Lưu lần 2 để hoàn tất
-        await context.SaveChangesAsync();
-    }
-
     public static async Task SeedPricingAsync(AppDbContext context)
     {
         // 1. Seed Price Tiers
@@ -186,7 +125,7 @@ public static class DbInitializer
         }
 
         // 3. Tạo User Admin mặc định
-        var adminEmail = "uchiha@gmail.com";
+        var adminEmail = "vanpc1906+admin@gmail.com";
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
         if (adminUser == null)
         {
@@ -199,7 +138,7 @@ public static class DbInitializer
                 CreatedAt = DateTime.UtcNow
             };
 
-            var result = await userManager.CreateAsync(adminUser, "Admin@123");
+            var result = await userManager.CreateAsync(adminUser, "Top1zata");
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(adminUser, "Admin");
@@ -301,3 +240,4 @@ public static class DbInitializer
         }
     }
 }
+

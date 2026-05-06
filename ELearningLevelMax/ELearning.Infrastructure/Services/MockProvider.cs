@@ -1,4 +1,4 @@
-using ELearning.Application.DTOs.Payment;
+using ELearning.Application.Features.Payments.DTOs;
 using ELearning.Application.Interfaces;
 using System.Collections.Generic;
 using System.Threading;
@@ -28,3 +28,8 @@ namespace ELearning.Infrastructure.Services
         }
     }
 }
+
+
+
+
+

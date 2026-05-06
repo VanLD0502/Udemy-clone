@@ -4,6 +4,8 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Prevent MSB4018: DiscoverPrecompressedAssets task failed by disabling compression in dev -->
+    <EnableStaticWebAssetsCompression>false</EnableStaticWebAssetsCompression>
   </PropertyGroup>
 
   <ItemGroup>

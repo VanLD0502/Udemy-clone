@@ -1,3 +1,66 @@
+export interface PriceResponseDto {
+	amount: number;
+	currencyCode: string;
+	symbol: string;
+	formattedPrice: string;
+}
+
+export interface Instructor {
+	id: number;
+	fullName: string;
+	avatarUrl?: string;
+	headLine?: string;
+	bio?: string;
+	websiteUrl?: string;
+	facebookUrl?: string;
+	linkedinUrl?: string;
+	youtubeUrl?: string;
+}
+
+export interface Course {
+	id: number;
+	instructorId: number;
+	title: string;
+	subtitle?: string;
+	slug: string;
+	description?: string;
+	thumbnailKey?: string;
+	thumbnailUrl?: string;
+	categoryId?: number;
+	subCategoryId?: number;
+	level: string;
+	priceTierId?: number;
+	language?: string;
+	requirements?: string;
+	whatYouWillLearn?: string;
+	whoIsCourseFor?: string;
+	reviewFeedback?: string;
+	status: CourseStatus;
+	isPaid?: boolean;
+	videoLength?: number;
+
+	// Relationships
+	instructor: Instructor;
+	priceTier?: { id: number; price: number };
+	category?: { id: number; name: string };
+	subCategory?: { id: number; name: string };
+
+	// UI/Metadata
+	students?: number;
+	reviewCount?: number;
+	rating?: number;
+	updatedAt?: string;
+	isEnrolled?: boolean;
+	isOwner?: boolean;
+	priceInfo: PriceResponseDto;
+	discountPriceInfo?: PriceResponseDto;
+	discountPercent?: number;
+	maintenanceStartTime?: string | null;
+
+	// Backend Projections
+	instructorName?: string;
+}
+
 export interface CreateBasicCourse {
 	title: string;
 	categoryId: string;
@@ -44,6 +107,8 @@ interface BaseItem {
 	title: string;
 	description: string;
 	class: CurriculumItemClass;
+	isPendingUpdate: boolean;
+	isDeleted: boolean;
 }
 
 export interface Chapter extends BaseItem {

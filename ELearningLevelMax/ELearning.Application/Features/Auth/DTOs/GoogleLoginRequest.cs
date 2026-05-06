@@ -1,0 +1,22 @@
+
+
+
+
+
+namespace ELearning.Application.Features.Auth.DTOs
+{
+    public class GoogleLoginRequest
+    {
+        public string IdToken { get; set; } = null!;
+    }
+}
+
+
+
+
+
+
+
+
+
+

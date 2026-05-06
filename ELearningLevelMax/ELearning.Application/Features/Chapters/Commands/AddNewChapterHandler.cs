@@ -25,6 +25,7 @@ public class AddNewChapterHandler : IRequestHandler<AddNewChapterCommand, Result
         {
             var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
             if (course == null) return Result<Chapter>.Failure("Course not found");
+            if (course.IsCurriculumSealed()) return Result<Chapter>.Failure("Giáo trình đã bị phong ấn, không thể thêm chương mới.");
 
             var chapter = new Chapter
             {

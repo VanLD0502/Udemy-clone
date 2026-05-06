@@ -1,5 +1,6 @@
+using ELearning.Application.Features.Admin.DTOs;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Admin;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
@@ -76,3 +77,7 @@ public class GetAdminCourseReviewDetailHandler : IRequestHandler<GetAdminCourseR
         return Result<AdminCourseReviewDetailDto>.Success(dto);
     }
 }
+
+
+
+

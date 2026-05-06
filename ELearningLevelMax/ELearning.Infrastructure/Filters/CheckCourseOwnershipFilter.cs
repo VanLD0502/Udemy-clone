@@ -1,3 +1,4 @@
+using ELearning.Application.Common;
 using System.Security.Claims;
 using System.Security.Principal;
 using ELearning.Application.Interfaces;
@@ -47,3 +48,4 @@ public class CheckCourseOwnershipFilter : IAsyncActionFilter
         await next();
     }
 }
+

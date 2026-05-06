@@ -1,11 +1,6 @@
 ---
 name: frontend-react-component
-description: >
-  Creates or modifies React 19 components for the LearnSphere frontend.
-  Enforces TypeScript strict mode, Tailwind CSS v4 oklch tokens, shadcn/ui
-  patterns (Radix + CVA), Zustand for global state, TanStack Query for
-  server state, and Lucid Curator design philosophy. Use for any React
-  component, hook, store, or type creation task.
+description: Creates or modifies React 19 components. Enforces TS strict mode, Tailwind v4 oklch, shadcn/ui patterns, Zustand, TanStack Query, and Lucid Curator design.
 ---
 
 # Frontend React Component Skill
@@ -18,18 +13,18 @@ description: >
 
 ## Component Template
 ```tsx
-// 1. Type imports first
-import type { CourseDto } from '@/types';
+// 1. Type imports first (use feature or shared types)
+import type { CourseDto } from '@/features/courses/types';
 
 // 2. React/library imports
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/utils';
 
 // 3. Props interface (if needed)
 interface CourseCardProps {
   course: CourseDto;
-  onEnroll?: (id: string) => void;
+  onEnroll?: (id: number) => void;
 }
 
 // 4. Named export, PascalCase
@@ -41,21 +36,22 @@ export function CourseCard({ course, onEnroll }: CourseCardProps) {
 ## State Management Decision Table
 | State Type | Tool | Location | Example |
 |:-----------|:-----|:---------|:--------|
-| Auth, Cart, Theme, Notifications | Zustand | `src/stores/use*Store.ts` | `useAuthStore` |
+| Auth, Cart, Theme, Notifications | Zustand | `src/features/<feature>/store.ts` | `useAuthStore` |
 | API data, cache | TanStack Query | `src/Query/*Queries.ts` | `useCourseQuery` |
 | Local UI (open/close, temp input) | useState | Component-level | `const [open, setOpen] = useState(false)` |
 
 ## File Location Rules
 | Type | Path Pattern |
 |:-----|:-------------|
-| Pages | `src/pages/<PageName>.tsx` |
-| Shared components | `src/components/<Domain>/<ComponentName>.tsx` |
-| UI primitives (shadcn) | `src/components/ui/<name>.tsx` |
-| Hooks | `src/hooks/use<Name>.ts` |
-| Stores | `src/stores/use<Name>Store.ts` |
-| Types | `src/types/<entity>.ts` |
-| API services | `src/api/<entity>Api.ts` |
-| Query hooks | `src/Query/<entity>Queries.ts` |
+| Feature Pages | `src/features/<feature>/pages/<PageName>.tsx` |
+| Feature Components | `src/features/<feature>/components/<ComponentName>.tsx` |
+| Feature Hooks | `src/features/<feature>/hooks/use<Name>.ts` |
+| Feature Service (API) | `src/features/<feature>/service.ts` |
+| Feature Store (Zustand) | `src/features/<feature>/store.ts` |
+| UI Primitives (shadcn) | `src/shared/components/ui/<name>.tsx` |
+| Shared Components | `src/shared/components/<ComponentName>.tsx` |
+| Shared Hooks | `src/shared/hooks/use<Name>.ts` |
+| Global Query hooks | `src/Query/<entity>Queries.ts` |
 | SignalR services | `src/services/<name>Service.ts` |
 
 ## Styling Rules
@@ -66,7 +62,7 @@ export function CourseCard({ course, onEnroll }: CourseCardProps) {
 - Dark mode: via `dark:` prefix. Surface = darkest, containers lighter as they stack
 
 ## Reference Files
-- Component example: `src/components/Landing/CourseCard.tsx`
-- Store example: `src/stores/useCartStore.ts`
-- Query example: `src/Query/`
-- CVA example: `src/components/ui/button.tsx`
+- Feature component: `src/features/courses/components/CourseCard.tsx`
+- Feature store: `src/features/auth/store.ts`
+- Feature service: `src/features/auth/service.ts`
+- UI primitive: `src/shared/components/ui/button.tsx`

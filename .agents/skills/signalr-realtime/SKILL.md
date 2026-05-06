@@ -1,11 +1,6 @@
 ---
 name: signalr-realtime
-description: >
-  Implements real-time features using SignalR for the LearnSphere platform.
-  Covers Hub creation on .NET backend, INotificationService pattern,
-  frontend SignalR connection as singleton service, and Zustand store
-  integration. Use when adding real-time notifications, live updates,
-  or any WebSocket-based communication feature.
+description: Implements real-time features using SignalR. Covers Hubs, INotificationService, frontend connections, and Zustand store integration.
 ---
 
 # SignalR Real-time Skill

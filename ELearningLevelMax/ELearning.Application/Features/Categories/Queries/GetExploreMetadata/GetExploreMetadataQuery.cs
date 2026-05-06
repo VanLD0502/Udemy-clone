@@ -1,8 +1,12 @@
+using ELearning.Application.Features.Categories.DTOs;
+using ELearning.Application.Features.Topics.DTOs;
+using ELearning.Application.Features.Courses.DTOs;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Category;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
+
 
 namespace ELearning.Application.Features.Categories.Queries.GetExploreMetadata;
 
@@ -52,19 +56,19 @@ public class GetExploreMetadataHandler : IRequestHandler<GetExploreMetadataQuery
             .FirstOrDefaultAsync(
                 c => c.Id == currentSubCategory.Id,
                 null,
-                c => c.CategoryTopics); 
-        
+                c => c.CategoryTopics);
+
         // Cần lấy thêm thông tin Topic thực tế (vì include trên chỉ lấy CategoryTopic)
         // Trong kiến trúc hiện tại, ta có thể dùng TopicRepository hoặc query trực tiếp nếu cần.
         // Tuy nhiên, để tuân thủ pattern, ta sẽ lấy danh sách TopicId rồi load hoặc include sâu hơn.
-        
+
         // Cập nhật lại: Ta sẽ dùng include sâu hơn nếu EF hỗ trợ qua Expression
         var subCategoryFull = await _unitOfWork.Repository<Category>()
             .FirstOrDefaultAsync(
                 c => c.Id == currentSubCategory.Id,
                 null,
                 c => c.CategoryTopics);
-                
+
         // Lấy danh sách TopicId
         var topicIds = subWithTopics?.CategoryTopics.Select(ct => ct.TopicId).ToList() ?? new List<long>();
         var relatedTopics = new List<Topic>();
@@ -76,27 +80,27 @@ public class GetExploreMetadataHandler : IRequestHandler<GetExploreMetadataQuery
 
         var result = new ExploreMetadataDto
         {
-            ParentCategory = new SimpleCategoryDto 
-            { 
-                Id = parentCategory.Id, 
-                Name = parentCategory.Name, 
-                Slug = parentCategory.Slug 
+            ParentCategory = new SimpleCategoryDto
+            {
+                Id = parentCategory.Id,
+                Name = parentCategory.Name,
+                Slug = parentCategory.Slug
             },
-            CurrentSubCategory = new SimpleCategoryDto 
-            { 
-                Id = currentSubCategory.Id, 
-                Name = currentSubCategory.Name, 
-                Slug = currentSubCategory.Slug 
+            CurrentSubCategory = new SimpleCategoryDto
+            {
+                Id = currentSubCategory.Id,
+                Name = currentSubCategory.Name,
+                Slug = currentSubCategory.Slug
             },
             SiblingSubCategories = parentCategory.SubCategories
-                .Select(s => new SimpleCategoryDto 
-                { 
-                    Id = s.Id, 
-                    Name = s.Name, 
-                    Slug = s.Slug 
+                .Select(s => new SimpleCategoryDto
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    Slug = s.Slug
                 })
                 .ToList(),
-            Topics = relatedTopics.Select(t => new Dtos.Topic.SimpleTopicDto
+            Topics = relatedTopics.Select(t => new SimpleTopicDto
             {
                 Id = t.Id,
                 Name = t.Name,
@@ -107,3 +111,8 @@ public class GetExploreMetadataHandler : IRequestHandler<GetExploreMetadataQuery
         return Result<ExploreMetadataDto>.Success(result);
     }
 }
+
+
+
+
+

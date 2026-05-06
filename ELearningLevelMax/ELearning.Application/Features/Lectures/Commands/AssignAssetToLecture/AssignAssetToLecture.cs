@@ -5,6 +5,8 @@ using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
 
+namespace ELearning.Application.Features.Lectures.Commands.AssignAssetToLecture;
+
 public record AssignAssetToLectureCommand(long CourseId, long LectureId, long AssetId) : IRequest<Result<string>>;
 
 
@@ -23,6 +25,7 @@ public class AssignAssetToLectureHandler : IRequestHandler<AssignAssetToLectureC
     {
         var course = await _unitOfWork.Repository<Course>().GetByIdAsync(request.CourseId);
         if (course is null) return Result<string>.Failure("Course not found.");
+        if (course.IsCurriculumSealed()) return Result<string>.Failure("Giáo trình đã bị phong ấn, không thể thay đổi tài liệu bài học.");
 
         var lecture = await _unitOfWork.Repository<Lecture>().GetByIdAsync(request.LectureId);
         if (lecture is null) return Result<string>.Failure("Lecture not found.");
@@ -54,3 +57,4 @@ public class AssignAssetToLectureHandler : IRequestHandler<AssignAssetToLectureC
         return Result<string>.Success("Asset assigned and course duration updated.");
     }
 }
+

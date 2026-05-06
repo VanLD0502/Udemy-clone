@@ -1,6 +1,7 @@
+using ELearning.Application.Features.Payments.Commands.Callback;
 // PaymentDemo.API/Controllers/CheckoutController.cs
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Payment;
+
 using ELearning.Application.Features.Payments.Commands.CreateOrder;
 using ELearning.Application.Interfaces;
 using MediatR;
@@ -29,8 +30,7 @@ public class CheckoutController : ControllerBase
     public async Task<IActionResult> GoToCheckout([FromBody] ELearning.Application.Features.Payments.Commands.GoToCheckout.GoToCheckoutCommand command)
     {
         var result = await _mediator.Send(command);
-        if (result.IsSuccess)
-            return Ok(result.Data);
+        if (result.IsSuccess) return Ok(result.Data);
         return BadRequest(result.Message);
     }
 
@@ -38,8 +38,7 @@ public class CheckoutController : ControllerBase
     public async Task<IActionResult> Pay([FromBody] CreateOrderCommand dto)
     {
         var result = await _mediator.Send(dto);
-        if (result.IsSuccess)
-            return Ok(result.Data);
+        if (result.IsSuccess) return Ok(result.Data);
         return BadRequest(result.Message);
     }
 
@@ -73,10 +72,15 @@ public class CheckoutController : ControllerBase
         var result = await _mediator.Send(new CallbackCommand("vnpay", callbackParams, orderId));
         if (!result.IsSuccess)
         {
-            return Redirect("/payment/failed?error=" + Uri.EscapeDataString(result.Message ?? "Unknown error"));
+            return Redirect("/payment/failed?error=" + Uri.EscapeDataString(result.Message?.ToString() ?? "Unknown error"));
         }
 
         // KHÔNG ENROLL Ở ĐÂY - Chờ Webhook
-        return Redirect("/payment/success?txn=" + Uri.EscapeDataString(result.Data ?? "Unknown transaction"));
+        return Redirect("/payment/success?txn=" + Uri.EscapeDataString(result.Data?.ToString() ?? "Unknown transaction"));
     }
 }
+
+
+
+
+

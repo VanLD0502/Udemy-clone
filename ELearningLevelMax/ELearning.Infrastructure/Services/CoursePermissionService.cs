@@ -1,4 +1,3 @@
-
 using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
@@ -30,3 +29,4 @@ public class CoursePermissionService : ICoursePermissionService
         return Result<Course>.Success(course);
     }
 }
+

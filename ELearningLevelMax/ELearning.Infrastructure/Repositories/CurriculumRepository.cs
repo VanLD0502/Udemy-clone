@@ -1,8 +1,6 @@
-
 namespace ELearning.Infrastructure.Repositories;
 
 using Dapper;
-using ELearning.Application.DTOs.Curriculum;
 using ELearning.Application.IRepositories;
 using ELearning.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -36,3 +34,5 @@ public class CurriculumRepository : ICurriculumRepository
         return result.Select(x => $"{x.Class.ToLower()}-{x.Id}").ToHashSet();
     }
 }
+
+

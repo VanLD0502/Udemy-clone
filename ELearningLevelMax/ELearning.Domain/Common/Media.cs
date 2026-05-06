@@ -17,3 +17,4 @@ public class Media : BaseEntity
     public long FileSize { get; set; }
     public int? Duration { get; set; }
 }
+

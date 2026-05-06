@@ -7,6 +7,8 @@
 - **NEVER** abuse `.Include()` for display-only fields — use `_identityService.GetUserNameByIdAsync()`
 - **NEVER** run long tasks in request pipeline — use Hangfire (email/sync) or RabbitMQ (video transcode)
 - **NEVER** write business logic in Controllers — controllers only dispatch to MediatR
+- **NEVER** separate Command/Query and Handler into different files — always co-locate them in the same file
+- **NEVER** return raw `Result<T>` from Controllers — always return `Ok(result.Data)` for success and `BadRequest(result.Message)` for failure
 
 ## Frontend (React / TypeScript)
 - **NEVER** use `import { Type }` for interfaces/types — use `import type { Type }`

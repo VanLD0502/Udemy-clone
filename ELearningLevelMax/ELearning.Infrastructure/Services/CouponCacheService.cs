@@ -1,3 +1,4 @@
+using ELearning.Application.Common;
 using System.Text.Json;
 using ELearning.Application.Interfaces;
 using ELearning.Domain.Entities;
@@ -67,3 +68,5 @@ public class CouponCacheService : ICouponCache
         await Task.WhenAll(tasks);
     }
 }
+
+

@@ -1,4 +1,6 @@
-using ELearning.Models.Entities;
+
+
+using ELearning.Domain.Entities;
 
 namespace ELearning.Application.Common.Helper;
 

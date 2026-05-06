@@ -1,10 +1,12 @@
+using ELearning.Infrastructure.Services;
+using ELearning.Application.Common;
 using ELearning.Application.Features.Enrollments.Commands;
 using ELearning.Application.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Stripe;
 using PaymentDemo.Core.Services;
 using PaymentDemo.Infrastructure.Providers;
-using Stripe;
 
 [ApiController]
 [Route("api/webhooks")]
@@ -71,7 +73,7 @@ public class WebhookController : ControllerBase
             _jobService.Enqueue<IMediator>(x => x.Send(new EnrollCourseCommand(orderId), CancellationToken.None));
             return Ok(new { RspCode = "00", Message = "Confirm success" });
         }
-        
+
         return Ok(new { RspCode = "01", Message = "Order not found" });
     }
 
@@ -80,7 +82,7 @@ public class WebhookController : ControllerBase
     {
         var paypalProvider = (PayPalProvider)_router.Resolve("paypal");
         var webhookId = _configuration["PayPal:WebhookId"];
-        
+
         var isValid = await paypalProvider.VerifyWebhookSignatureAsync(HttpContext, webhookId);
         if (!isValid)
         {
@@ -90,7 +92,7 @@ public class WebhookController : ControllerBase
 
         var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
         var paypalEvent = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(json);
-        
+
         var eventType = paypalEvent.GetProperty("event_type").GetString();
         if (eventType == "PAYMENT.CAPTURE.COMPLETED")
         {
@@ -110,3 +112,6 @@ public class WebhookController : ControllerBase
         return Ok();
     }
 }
+
+
+

@@ -31,3 +31,4 @@ public class CreateRoleHandler : IRequestHandler<CreateRoleCommand, Result<strin
         return Result<string>.Failure(string.Join(", ", res.Errors.Select(e => e.Description)));
     }
 }
+

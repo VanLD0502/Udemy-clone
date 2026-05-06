@@ -1,7 +1,8 @@
+using ELearning.Application.Features.Courses.DTOs;
 using System.Security.Principal;
 using System.Text.Json;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs;
+
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
@@ -37,6 +38,10 @@ public class UpdateCoursePricingCommandHandler : IRequestHandler<UpdateCoursePri
         {
             return Result<string>.Failure("Course not found.");
         }
+        if (course.IsUnderActiveMaintenance())
+        {
+            return Result<string>.Failure("Khóa học đang bảo trì, không thể cập nhật giá lúc này.");
+        }
         var priceTier = await _unitOfWork.Repository<PriceTier>().FirstOrDefaultAsync(p => p.Id == request.dto.PriceTierId);
         if (priceTier == null)
         {
@@ -59,3 +64,6 @@ public class UpdateCoursePricingCommandHandler : IRequestHandler<UpdateCoursePri
         return Result<string>.Success("Course pricing updated successfully.");
     }
 }
+
+
+

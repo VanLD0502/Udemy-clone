@@ -4,3 +4,4 @@ public class GenerateVideoUploadUrlResponse
     public string S3Key { get; set; } = null!;
     public Guid VideoId { get; set; }
 }
+

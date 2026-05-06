@@ -1,3 +1,4 @@
+using ELearning.Application.Common;
 using System.Text.Json;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
@@ -37,7 +38,7 @@ public class TopicEnrichmentService
         // For efficiency, let's process in batches of 20
         var coursesToProcess = courses.ToList();
 
-        int batchSize = 20;
+        int batchSize = 100;
         for (int i = 0; i < coursesToProcess.Count; i += batchSize)
         {
             var batch = coursesToProcess.Skip(i).Take(batchSize).ToList();
@@ -70,7 +71,7 @@ Return the result as a strictly valid JSON array of objects with this structure:
 ]
 ONLY return the JSON. No preamble or explanation.";
 
-        var aiResponse = await _aiService.AnalyzeSearchIntentAsync(prompt);
+        var aiResponse = await _aiService.GenerateContentAsync(prompt);
         
         // Clean AI response to extract only the JSON array part
         var startIndex = aiResponse.IndexOf('[');
@@ -125,3 +126,5 @@ ONLY return the JSON. No preamble or explanation.";
         }
     }
 }
+
+

@@ -40,3 +40,4 @@ public class AssignUserRoleHandler : IRequestHandler<AssignUserRoleCommand, Resu
         return Result<string>.Failure(string.Join(", ", res.Errors.Select(e => e.Description)));
     }
 }
+

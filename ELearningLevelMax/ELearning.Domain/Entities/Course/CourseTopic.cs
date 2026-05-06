@@ -12,3 +12,4 @@ public class CourseTopic
 
     public bool IsPrimary { get; set; }
 }
+

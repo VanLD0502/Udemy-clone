@@ -1,3 +1,4 @@
+using ELearning.Application.Features.Admin.Courses.GetAdminCourseReviewings;
 using ELearning.Application.Features.Admin.Permissions;
 using ELearning.Application.Features.Admin.Roles;
 using ELearning.Application.Common.Security;
@@ -6,8 +7,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ELearning.Domain.Enums;
-using ELearning.Application.Features.Admin.Courses.GetAdminCourseApprovals;
-using ELearning.Application.Features.Admin.Courses.GetAdminCourseReviewings;
+using ELearning.Application.Features.Admin.Courses;
 using ELearning.Application.Features.Courses.Commands.UpdateAdminReviewFeedback;
 using ELearning.Application.Features.Admin.Categories;
 
@@ -157,3 +157,7 @@ public class AdminController : ControllerBase
         return BadRequest(result.Message);
     }
 }
+
+
+
+

@@ -2,7 +2,7 @@
 
 
 using ELearning.Application.Common;
-using ELearning.Application.DTOs;
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
@@ -56,3 +56,4 @@ public class GetMyCourseListHandler : IRequestHandler<GetMyCourseListQuery, Resu
         }
     }
 }
+

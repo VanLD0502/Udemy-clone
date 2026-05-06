@@ -1,3 +1,4 @@
+using ELearning.Application.Features.Coupons.Commands.ApplyCoupon;
 using ELearning.Application.Features.Coupons.Commands.CreateCoupon;
 using ELearning.Application.Features.Coupons.Queries.GetAllInstructorCoupons;
 using ELearning.Domain.Entities;
@@ -56,3 +57,4 @@ public class CouponController : ControllerBase
         return BadRequest(result.Message);
     }
 }
+

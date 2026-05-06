@@ -1,3 +1,4 @@
+using ELearning.Application.Features.Lectures.DTOs;
 
 
 using System.Collections;
@@ -5,11 +6,15 @@ using System.Linq.Expressions;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using ELearning.Application.Common;
-using ELearning.Application.DTOs.Course.Curriculum;
-using ELearning.Application.DTOs.Curriculum;
+
+namespace ELearning.Application.Features.Curriculum.Queries.GetCurriculum;
+
+
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
 using MediatR;
+
+
 
 public record GetCurriculumQuery(long CourseId) : IRequest<Result<List<object>>>;
 
@@ -155,3 +160,8 @@ public class GetCurriculumHandler : IRequestHandler<GetCurriculumQuery, Result<L
         }
     }
 }
+
+
+
+
+
