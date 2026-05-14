@@ -5,21 +5,20 @@ import CourseVideoModal from "@/features/courses/components/CourseVideoModal";
 import { Button } from "@/shared/components/ui/button";
 import { Eye, Save, Loader2 } from "lucide-react";
 import { ReviewPreviewModal } from "./ReviewPreviewModal";
-import { useReviewStore } from "@/stores/useReviewStore";
+import { useReviewStore } from "@/features/admin/store";
 import { FeedbackNoteCard } from "./FeedbackNoteCard";
 import { ReviewHoverTarget } from "./ReviewHoverTarget";
 import { AdminCourseDescription } from "./AdminCourseDescription";
 import AdminCourseSidebarCard from "./AdminCourseSidebarCard";
-import CourseContent from "@/features/courses/components/CourseContent";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
-import type { FlatCurriculumItem } from "@/types/course";
+import type { FlatCurriculumItem } from "@/features/common/types/course";
 import {
 	adminService,
 	ReviewStatus,
 	type AdminCourseReviewDetail,
-} from "@/services/adminService";
+} from "@/features/admin";
 
 const AdminReviewDetail = () => {
 	const { courseId } = useParams();

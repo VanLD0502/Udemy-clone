@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 import { Loader2, Plus, X } from "lucide-react";
 

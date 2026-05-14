@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from "react";
-import type { FlatCurriculumItem } from "@/types/course";
+import type { FlatCurriculumItem } from "@/features/common/types/course";
 
 interface CurriculumContextType {
 	items: FlatCurriculumItem[];

@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { ChartPie, User, Camera, Mail, MapPin } from "lucide-react";
 import AvatarPreviewDialog from "@/features/user/components/AvatarPreviewDialog";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
 
 const Profile = () => {
 	// Tạo ref để kích hoạt input file khi bấm vào nút camera

@@ -1,7 +1,7 @@
 import { useBanners } from "../../../hooks/useMarketing";
 import { useMarketingHubStore } from "../../../store/useMarketingHubStore";
 import { Edit2, Trash2, CheckCircle, XCircle } from "lucide-react";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 
 interface Props {
   searchQuery: string;

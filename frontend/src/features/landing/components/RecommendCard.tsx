@@ -1,5 +1,5 @@
 import React from "react";
-import type { CourseData, QuizData } from "@/types/data";
+import type { CourseData, QuizData } from "@/features/common/types/data";
 
 const RecommendCard = ({ data }: { data: CourseData | QuizData }) => {
 	const isQuiz = "questionCount" in data;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 import { GripVertical } from 'lucide-react';
 
 interface SortableCurriculumItemProps {

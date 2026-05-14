@@ -3,9 +3,9 @@
  */
 import { create } from "zustand";
 import api from "@/shared/lib/axios";
-import type { CartResponse, CartItemResponse } from "@/types/cart";
+import type { CartResponse, CartItemResponse } from "@/features/common/types/cart";
 import { toast } from "sonner";
-import type { PriceResponseDto } from "@/types";
+import type { PriceResponseDto } from "@/features/common/types";
 
 interface CartState {
 	items: CartItemResponse[];
@@ -25,7 +25,12 @@ interface CartState {
 	removeItem: (cartItemId: number) => Promise<void>;
 	toggleSelection: (cartItemId: number, isSelected: boolean) => Promise<void>;
 	applyCoupon: (code: string) => Promise<void>;
-	goToCheckout: (globalCode?: string) => Promise<boolean>;
+	goToCheckout: (
+		globalCode?: string,
+		courseId?: number,
+		courseCouponCode?: string,
+	) => Promise<boolean>;
+
 }
 
 export const useCartStore = create<CartState>((set, get) => ({
@@ -114,11 +119,16 @@ export const useCartStore = create<CartState>((set, get) => ({
 	applyCoupon: async (code: string) => {
 		await get().fetchCart(code);
 	},
-	goToCheckout: async (globalCode: string = "", courseId: number = 0) => {
+	goToCheckout: async (
+		globalCode: string = "",
+		courseId: number = 0,
+		courseCouponCode: string = "",
+	) => {
 		try {
 			await api.post("/Checkout/go-to-checkout", {
 				courseId: courseId,
 				globalCode: globalCode,
+				courseCouponCode: courseCouponCode,
 			});
 			return true;
 		} catch (error: any) {
@@ -126,4 +136,5 @@ export const useCartStore = create<CartState>((set, get) => ({
 			return false;
 		}
 	},
+
 }));

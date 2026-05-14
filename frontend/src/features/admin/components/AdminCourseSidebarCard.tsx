@@ -1,6 +1,6 @@
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 import { ReviewHoverTarget } from "./ReviewHoverTarget";
-import { useReviewStore } from "@/stores/useReviewStore";
+import { useReviewStore } from "@/features/admin/store";
 
 interface AdminCourseSidebarCardProps {
 	onClickVideo: (url: string) => void;

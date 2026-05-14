@@ -37,3 +37,5 @@ appsettings.Development.json
 appsettings.Local.json
 # Nếu bạn lỡ để key ở appsettings.json bản gốc thì hãy xóa key đó đi và dùng environment variable hoặc user-secrets
 *.csv
+# --- Sensitive ---
+.agents/

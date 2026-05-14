@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CourseData, QuizData } from "@/types/data.ts";
+import type { CourseData, QuizData } from "@/features/common/types/data.ts";
 import RecommendCard from "./RecommendCard"; // Component bạn vừa tạo ở trên
 import {
 	Carousel,

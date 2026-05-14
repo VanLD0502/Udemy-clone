@@ -1,20 +1,16 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import {
 	buildCurriculumTree,
 	type FlatCurriculumItem,
 	type Lecture,
 	CurriculumItemClass,
-} from "@/types/course";
-import CourseContent from "@/features/courses/components/CourseContent";
+} from "@/features/common/types/course";
 import CourseViewMainLayout from "@/features/courses/components/CourseReview/CourseViewMainLayout";
-import { useReviewStore } from "@/stores/useReviewStore";
-import { Textarea } from "@/shared/components/ui/textarea";
+import { useReviewStore } from "@/features/admin/store";
 import { ReviewHoverTarget } from "./ReviewHoverTarget";
-import { AdminCourseDescription } from "./AdminCourseDescription";
-import AdminCourseSidebarCard from "./AdminCourseSidebarCard";
-import { ReviewStatus } from "@/services/adminService";
+import { ReviewStatus } from "@/features/admin";
 import { MessageSquareText, Save, Loader2 } from "lucide-react";
 import { FeedbackNoteCard } from "./FeedbackNoteCard";
 import { toast } from "sonner";
@@ -53,9 +49,13 @@ const AdminReviewCurriculum = () => {
 		setIsSaving(true);
 		try {
 			const feedbackJson = JSON.stringify(notes);
-			await api.put(`Admin/courses/${courseId}/review-feedback`, `"${feedbackJson.replace(/"/g, '\\"')}"`, {
-				headers: { "Content-Type": "application/json" }
-			});
+			await api.put(
+				`Admin/courses/${courseId}/review-feedback`,
+				`"${feedbackJson.replace(/"/g, '\\"')}"`,
+				{
+					headers: { "Content-Type": "application/json" },
+				},
+			);
 			toast.success("Review draft saved successfully");
 		} catch (error) {
 			console.error("Failed to save draft:", error);
@@ -167,34 +167,50 @@ const AdminReviewCurriculum = () => {
 					</div>
 					<button
 						onClick={handleSaveDraft}
-						disabled={isSaving || reviewStatus !== ReviewStatus.Reviewing || isLocked}
+						disabled={
+							isSaving ||
+							reviewStatus !== ReviewStatus.Reviewing ||
+							isLocked
+						}
 						className="p-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg transition-all disabled:opacity-50"
 						title="Save Draft"
 					>
-						{isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+						{isSaving ? (
+							<Loader2 size={16} className="animate-spin" />
+						) : (
+							<Save size={16} />
+						)}
 					</button>
 				</div>
 
 				<div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-					{notes.filter(n => n.category === "curriculum").length === 0 ? (
+					{notes.filter((n) => n.category === "curriculum").length ===
+					0 ? (
 						<div className="flex flex-col items-center justify-center py-20 text-slate-400">
 							<div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-full mb-4">
 								<Save size={24} />
 							</div>
-							<p className="text-sm">No curriculum notes added yet.</p>
+							<p className="text-sm">
+								No curriculum notes added yet.
+							</p>
 						</div>
 					) : (
 						notes
-							.filter(n => n.category === "curriculum")
+							.filter((n) => n.category === "curriculum")
 							.map((note) => (
 								<FeedbackNoteCard
 									key={note.id}
 									id={note.id}
 									tag={note.tag}
 									content={note.content}
-									onUpdate={(val) => updateNoteContent(note.id, val)}
+									onUpdate={(val) =>
+										updateNoteContent(note.id, val)
+									}
 									onRemove={() => removeNote(note.id)}
-									disabled={reviewStatus !== ReviewStatus.Reviewing || isLocked}
+									disabled={
+										reviewStatus !==
+											ReviewStatus.Reviewing || isLocked
+									}
 								/>
 							))
 					)}

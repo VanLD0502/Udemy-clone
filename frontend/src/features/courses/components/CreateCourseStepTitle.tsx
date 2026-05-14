@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import CreateCourseHeader from "./CreateCourseHeader";
-import { useCourseStore } from "@/stores/useCourseStore"; // Import store của bác
+import { useCourseStore } from "@/features/course-editor"; // Import store của bác
 
 const CreateCourseStepTitle = () => {
 	const { step } = useParams();

@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { useForm } from "react-hook-form";
@@ -13,11 +13,11 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { toast } from "sonner";
 import { useState } from "react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { NavLink, useNavigate } from "react-router-dom";
 import GoogleLoginButton from "./GoogleLoginButton";
-import { authService } from "@/services/authService";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { authService } from "@/features/auth/service";
+import { useAuthStore } from "@/features/auth/store";
 
 interface FormValues {
 	username: string;
@@ -101,8 +101,15 @@ export function LoginForm({
 								/>
 							</Field>
 							<Field>
-								<Button type="submit">
-									{isSubmitting ? "Loading..." : "Login"}
+								<Button type="submit" disabled={isSubmitting} className="w-full">
+									{isSubmitting ? (
+										<div className="flex items-center gap-2">
+											<div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+											<span>Đang xử lý...</span>
+										</div>
+									) : (
+										"Đăng nhập"
+									)}
 								</Button>
 							</Field>
 							<FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">

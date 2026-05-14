@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Search, X, CheckCircle2, Circle } from "lucide-react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 
 export interface Topic {
 	id: number;

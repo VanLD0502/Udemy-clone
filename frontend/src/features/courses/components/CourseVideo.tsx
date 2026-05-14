@@ -27,9 +27,9 @@ import {
 	Loader2,
 	Tv,
 } from "lucide-react";
-import type { Lecture } from "@/types/course";
-import { BaseStoreUrl } from "@/lib/storeApi";
-import { cn } from "@/lib/utils";
+import type { Lecture } from "@/features/common/types/course";
+import { BaseStoreUrl } from "@/shared/lib/storeApi";
+import { cn } from "@/shared/lib/utils";
 
 interface CourseVideoProps {
 	/** URL master.m3u8 đầy đủ */

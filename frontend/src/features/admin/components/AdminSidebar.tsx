@@ -11,7 +11,7 @@ import {
 	ShieldAlert,
 } from "lucide-react";
 import { ADMIN_NAV_ITEMS } from "./AdminNav";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
 import { Link } from "react-router-dom";
 
 interface AdminSidebarProps {

@@ -9,14 +9,14 @@ import {
 	LockKeyhole,
 	ExternalLink,
 } from "lucide-react";
-import type { CourseViewData } from "@/types/course";
-import { CourseStatus } from "@/types/course";
+import type { CourseViewData } from "@/features/common/types/course";
+import { CourseStatus } from "@/features/common/types/course";
 import defaultCourseThumbnail from "@/assets/defaultCourseIcon.jpg";
 import { StatusBadge } from "@/shared/components/utils/StatusBadge";
 import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
-import { courseService } from "@/services/courseService";
+import { courseService } from "@/features/courses/service";
 import { toast } from "sonner";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 interface InstructorCourseCardProps {
 	course: CourseViewData;
 	onEdit?: (id: string) => void;

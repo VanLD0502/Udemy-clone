@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 interface RoleProtectedRouteProps {
 	allowedRoles: string[];
@@ -18,7 +19,7 @@ const RoleProtectedRoute = ({ allowedRoles }: RoleProtectedRouteProps) => {
 
 	// Trường hợp đã đăng nhập nhưng chưa có thông tin user (đang fetch)
 	if (!user) {
-		return <div>Loading user information...</div>;
+		return <LoadingScreen />;
 	}
 
 	// Trường hợp role không hợp lệ

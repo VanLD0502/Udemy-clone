@@ -1,12 +1,12 @@
 import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Loader2, Crop as CropIcon } from "lucide-react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import axios from "axios";
 import type { UseFormSetValue } from "react-hook-form";
 import type { CourseForm } from "../CourseSubEditPage/CourseEditBasicInfo";
 import ManualCropper from "./ManualCropper";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 
 interface Props {
 	setValue: UseFormSetValue<CourseForm>;
@@ -116,10 +116,10 @@ export default function ImageUploader({
 	};
 
 	return (
-		<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 w-full shadow-sm">
+		<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full shadow-sm">
 			<div className="flex flex-col md:flex-row gap-8">
 				<div className="w-full md:w-[460px]">
-					<div className="w-full aspect-[750/422] bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 relative group">
+					<div className="w-full aspect-[750/422] bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 relative group">
 						{isCropMode ? (
 							<ManualCropper
 								imageSrc={previewUrl}
@@ -131,14 +131,17 @@ export default function ImageUploader({
 								<img
 									src={previewUrl}
 									alt="Preview"
-									className={`w-full object-cover ${isUploading ? "opacity-40 blur-sm" : ""}`}
+									className={`w-full h-full object-cover ${isUploading ? "opacity-40 blur-sm" : ""}`}
 								/>
 								{isUploading && (
 									<div className="absolute inset-0 flex items-center justify-center">
-										<Loader2
-											className="animate-spin text-indigo-600"
-											size={32}
-										/>
+										<div className="flex flex-col items-center gap-2">
+											<Loader2
+												className="animate-spin text-primary"
+												size={32}
+											/>
+											<span className="text-[10px] font-black uppercase text-primary">Uploading</span>
+										</div>
 									</div>
 								)}
 							</>
@@ -155,7 +158,7 @@ export default function ImageUploader({
 
 					{isCropMode ? (
 						<button
-							className="h-11 px-6 bg-white border-2 border-indigo-600 text-indigo-600 rounded-md font-bold text-sm flex items-center gap-2 hover:bg-indigo-50 transition-all shadow-sm"
+							className="h-11 px-6 bg-white border-2 border-primary text-primary rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-primary/5 transition-all shadow-sm"
 							type="button"
 							onClick={handleCrop}
 						>
@@ -164,18 +167,18 @@ export default function ImageUploader({
 					) : isUploading ? (
 						<div className="flex items-center gap-2 w-full">
 							{" "}
-							<div className="flex-1 relative h-11 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 rounded-md overflow-hidden">
+							<div className="flex-1 relative h-11 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 rounded-xl overflow-hidden">
 								{/* Phần Fill màu */}
 								<motion.div
 									initial={{ width: 0 }}
 									animate={{
 										width: `${(uploadStats.loaded / uploadStats.total) * 100}%`,
 									}}
-									className="absolute inset-y-0 left-0 bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]"
+									className="absolute inset-y-0 left-0 bg-primary shadow-[0_0_10px_rgba(99,102,241,0.5)]"
 								/>
 
 								<div className="absolute inset-0 flex items-center px-4 justify-between">
-									<span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 z-10 drop-shadow-sm">
+									<span className="text-xs font-bold text-primary dark:text-indigo-300 z-10 drop-shadow-sm">
 										{Math.round(
 											(uploadStats.loaded /
 												uploadStats.total) *
@@ -190,17 +193,17 @@ export default function ImageUploader({
 							</div>
 							<button
 								onClick={() => setIsUploading(false)}
-								className="h-11 px-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 hover:border-red-300 text-slate-900 dark:text-white font-bold text-sm flex items-center transition-all rounded-md shrink-0"
+								className="h-11 px-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 hover:border-red-300 text-slate-900 dark:text-white font-bold text-sm flex items-center transition-all rounded-xl shrink-0"
 							>
 								Cancel
 							</button>
 						</div>
 					) : (
 						<div className="flex items-center gap-2 w-full m-w-110">
-							<div className="flex-1 h-11 px-4 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-center text-sm text-slate-500 truncate rounded-md">
+							<div className="flex-1 h-11 px-4 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-center text-sm text-slate-500 truncate rounded-xl">
 								No File Selected
 							</div>
-							<label className="h-11 px-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-sm flex items-center cursor-pointer transition-colors rounded-md shrink-0">
+							<label className="h-11 px-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-sm flex items-center cursor-pointer transition-colors rounded-xl shrink-0">
 								Upload File
 								<input
 									type="file"

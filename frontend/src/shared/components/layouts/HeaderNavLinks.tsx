@@ -21,7 +21,20 @@ const HeaderNavLinks = () => {
 							to={item.href}
 							className={`px-4 py-2 text-sm font-medium transition-colors rounded-md
                             ${
-								location.pathname.startsWith(item.href)
+								(
+									item.href === "/instructor"
+										? (location.pathname ===
+												"/instructor" ||
+												location.pathname.startsWith(
+													"/instructor/",
+												)) &&
+											!/^\/instructor\/\d+$/.test(
+												location.pathname,
+											)
+										: location.pathname.startsWith(
+												item.href,
+											)
+								)
 									? "text-primary bg-primary/5"
 									: "text-slate-700 dark:text-slate-300 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800"
 							}`}

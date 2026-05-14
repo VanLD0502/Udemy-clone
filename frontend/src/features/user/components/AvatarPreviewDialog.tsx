@@ -12,11 +12,11 @@ import {
 import { Camera } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
 import { Input } from "@/shared/components/ui/input";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
 import { toast } from "sonner";
-import axios from "@/lib/axios";
-import { cn } from "@/lib/utils";
-import api from "@/lib/axios";
+import axios from "@/shared/lib/axios";
+import { cn } from "@/shared/lib/utils";
+import api from "@/shared/lib/axios";
 
 const AvatarPreviewDialog = () => {
 	const { user, setUser, accessToken } = useAuthStore();

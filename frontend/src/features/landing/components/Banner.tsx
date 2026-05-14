@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 
 interface BannerItem {
 	id: number;
@@ -44,14 +44,21 @@ const mock_datas: BannerItem[] = [
 
 const BannerCarousel: React.FC<BannerProps> = ({ activeBanner }) => {
 	// Transform activeBanner to BannerItem format
-	const campaignBanner: BannerItem[] = activeBanner ? [{
-		id: 999,
-		url: getMediaUrl("images", activeBanner.imageKey),
-		title: activeBanner.title,
-		desc: activeBanner.subtitle
-	}] : [];
+	const campaignBanner: BannerItem[] = activeBanner
+		? [
+				{
+					id: 999,
+					url: getMediaUrl("images", activeBanner.imageKey),
+					title: activeBanner.title,
+					desc: activeBanner.subtitle,
+				},
+			]
+		: [];
 
-	const banners = campaignBanner.length > 0 ? [...campaignBanner, ...mock_datas] : mock_datas;
+	const banners =
+		campaignBanner.length > 0
+			? [...campaignBanner, ...mock_datas]
+			: mock_datas;
 
 	const [currentIndex, setCurrentIndex] = useState<number>(0);
 	const [direction, setDirection] = useState<number>(0);
@@ -102,7 +109,7 @@ const BannerCarousel: React.FC<BannerProps> = ({ activeBanner }) => {
 	};
 
 	return (
-		<div className="relative w-full max-w-5xl mx-auto h-[320px] bg-white overflow-hidden group rounded-2xl shadow-sm border border-gray-100">
+		<div className="relative w-full max-w-5xl mt-3 mx-auto h-[320px] bg-white overflow-hidden group rounded-2xl shadow-sm border border-gray-100">
 			{/* Slide Content */}
 			<AnimatePresence initial={false} custom={direction} mode="wait">
 				<motion.div

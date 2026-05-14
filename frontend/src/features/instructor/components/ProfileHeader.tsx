@@ -2,10 +2,10 @@ import React, { useState, useRef, useEffect } from "react";
 import { Camera } from "lucide-react";
 import AvatarUploadModal, { type CropData } from "./AvatarUploadModal";
 import { toast } from "sonner";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import axios from "axios";
-import { getMediaUrl } from "@/lib/mediaUtils";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
+import { useAuthStore } from "@/features/auth/store";
 
 const ProfileHeader = ({ avatarUrl }: { avatarUrl: string | null }) => {
 	const user = useAuthStore((state) => state.user);

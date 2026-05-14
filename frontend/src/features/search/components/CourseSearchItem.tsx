@@ -1,7 +1,7 @@
 import React from "react";
 import { Star, Users, PlayCircle, BarChart } from "lucide-react";
-import type { Course } from "@/types";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import type { Course } from "@/features/common/types";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 import { useNavigate } from "react-router-dom";
 
 interface CourseSearchItemProps {

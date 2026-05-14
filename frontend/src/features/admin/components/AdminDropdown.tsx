@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { User as UserIcon, Settings, LogOut, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { User } from "@/types/user";
+import type { User } from "@/features/common/types/user";
 import BaseDropdown from "@/features/auth/components/BaseDropDown";
 import UserInfo from "@/features/auth/components/UserInfo";
 
@@ -20,14 +20,13 @@ const AdminDropdown = ({ user }: { user: User }) => {
 						<ShieldAlert size={20} strokeWidth={2.5} />
 					)}
 				</div>
-				<span className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-white dark:border-slate-900 shadow-sm"></span>
 			</div>
 		</div>
 	);
 
 	return (
 		<BaseDropdown trigger={AvatarTrigger} className="w-72">
-			<UserInfo user={user} />
+			<UserInfo user={user} showBorder />
 			<div className="py-2 max-h-100 overflow-y-auto custom-scrollbar">
 				<MenuLink
 					icon={<Settings size={18} />}

@@ -10,8 +10,8 @@ import {
 	Pencil,
 	Clock,
 } from "lucide-react";
-import { useCurriculum } from "@/contexts/curriculumContext";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { useCurriculum } from "@/shared/contexts/curriculumContext";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 
 export interface UploadedFile {
 	id: number;

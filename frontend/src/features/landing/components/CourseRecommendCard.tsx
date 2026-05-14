@@ -1,4 +1,4 @@
-import type { CourseData } from "@/types/data";
+import type { CourseData } from "@/features/common/types/data";
 import BaseRecommendCard from "./BaseCard";
 const CourseRecommendCard = ({ data }: { data: CourseData }) => {
 	return (

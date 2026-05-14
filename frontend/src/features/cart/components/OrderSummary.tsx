@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useCartStore } from "@/stores/useCartStore";
+import { useCartStore } from "@/features/cart/store";
 import { Tag, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 

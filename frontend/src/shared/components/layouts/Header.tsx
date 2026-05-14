@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Bell, PlusCircle, Search, User } from "lucide-react";
 import MiddleHeader from "./MiddleHeader";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
 import UserDropdown from "@/features/auth/components/UserDropdown";
 import SearchSystem from "./SearchSystem";
 import { Link, useNavigate } from "react-router-dom";
@@ -21,7 +21,11 @@ const Header = () => {
 						className="flex items-center gap-2 text-slate-900 dark:text-white group"
 						to="/"
 					>
-						<img src="/sun.png" alt="EzStudy Logo" className="size-8 object-contain" />
+						<img
+							src="/sun.png"
+							alt="EzStudy Logo"
+							className="size-8 object-contain"
+						/>
 						<h2 className="hidden md:block text-xl font-bold tracking-tight group-hover:text-primary transition-colors">
 							EzStudy
 						</h2>

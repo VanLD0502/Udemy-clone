@@ -9,15 +9,16 @@ import {
 	ShoppingCart as CartIcon,
 } from "lucide-react";
 import React, { useState } from "react";
-import type { Course } from "@/types";
-import { getMediaUrl } from "@/lib/mediaUtils";
-import api from "@/lib/axios";
+import ReactPlayer from "react-player";
+import type { Course } from "@/features/common/types";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
-import { useCartStore } from "@/stores/useCartStore";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { formatPrice } from "@/lib/utils";
+import { useCartStore } from "@/features/cart/store";
+import { useAuthStore } from "@/features/auth/store";
+import { formatPrice } from "@/shared/lib/utils";
 
 export interface CourseSidebarCardProps {
 	course: Course;
@@ -27,7 +28,7 @@ export interface CourseSidebarCardProps {
 const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 	const navigate = useNavigate();
 	const { user } = useAuthStore();
-	const { items, addToCart } = useCartStore();
+	const { items, addToCart, goToCheckout } = useCartStore();
 
 	const [showCouponInput, setShowCouponInput] = useState(false);
 	const [couponCode, setCouponCode] = useState("");
@@ -50,7 +51,7 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 	const isInCart = items.some((item) => item.courseId === course.id);
 
 	const currencyCode = course.priceInfo?.currencyCode || "VND";
-	
+
 	// Ưu tiên: 1. Coupon người dùng nhập, 2. Chiến dịch Global từ BE, 3. Giá gốc
 	const displayedPrice = couponResult
 		? formatPrice(couponResult.discountedPrice, currencyCode)
@@ -58,8 +59,10 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 			? course.discountPriceInfo.formattedPrice
 			: course.priceInfo?.formattedPrice || formatPrice(19.99, "USD");
 
-	const originalPriceFormatted = course.priceInfo?.formattedPrice || formatPrice(19.99, "USD");
-	const originalPriceAmount = course.priceInfo?.amount || course.priceTier?.price || 19.99;
+	const originalPriceFormatted =
+		course.priceInfo?.formattedPrice || formatPrice(19.99, "USD");
+	const originalPriceAmount =
+		course.priceInfo?.amount || course.priceTier?.price || 19.99;
 
 	const isCampaignDiscount = !!course.discountPriceInfo && !couponResult;
 	const isCouponDiscount = !!couponResult && couponResult.discountAmount > 0;
@@ -68,7 +71,7 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 	const discountPercent = isCouponDiscount
 		? Math.round((couponResult!.discountAmount / originalPriceAmount) * 100)
 		: isCampaignDiscount
-			? course.discountPercent ?? 0
+			? (course.discountPercent ?? 0)
 			: 0;
 
 	const thumbnailUrl =
@@ -76,6 +79,10 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 		(course.thumbnailKey
 			? getMediaUrl("images", course.thumbnailKey)
 			: "https://via.placeholder.com/800x450");
+
+	const promoVideoUrl = course.promoVideoAssetId
+		? `${import.meta.env.VITE_STORAGE_BASE_URL || "http://localhost:9111"}/videos/${course.promoVideoAssetId}/hls/master.m3u8`
+		: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
 	const handleApply = async () => {
 		if (!couponCode.trim()) return;
@@ -118,13 +125,16 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 	};
 
 	const handleBuyNow = async () => {
-		// Gọi goToCheckout với mode Direct
-		const success = await goToCheckout("", course.id);
+		// Gọi goToCheckout với mode Direct và kèm coupon nếu có
+		const success = await goToCheckout("", course.id, appliedCoupon);
 		if (success) {
 			const couponQuery = appliedCoupon ? `&coupon=${appliedCoupon}` : "";
-			navigate(`/checkout?direct=true&courseId=${course.id}${couponQuery}`);
+			navigate(
+				`/checkout?direct=true&courseId=${course.id}${couponQuery}`,
+			);
 		}
 	};
+
 
 	const handleEnrollNow = async () => {
 		setIsAddingToCart(true);
@@ -134,7 +144,7 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 				listPrice: [0],
 				providerKey: "Free",
 				courseId: course.id,
-				type: 1 // OrderType.Direct = 1
+				type: 1, // OrderType.Direct = 1
 			});
 
 			if (response.data && response.data.transactionId) {
@@ -158,12 +168,8 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 			<div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 sticky top-24 pb-8">
 				{/* Preview Section */}
 				<div
-					className="relative aspect-video group cursor-pointer overflow-hidden rounded-t-xl"
-					onClick={() =>
-						onClick(
-							"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-						)
-					}
+					className="relative aspect-video group cursor-pointer overflow-hidden rounded-t-xl bg-black"
+					onClick={() => onClick(promoVideoUrl)}
 				>
 					<img
 						className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -249,8 +255,10 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 											? "Adding..."
 											: "Add to cart"}
 								</button>
-								<button 
-									onClick={isFree ? handleEnrollNow : handleBuyNow}
+								<button
+									onClick={
+										isFree ? handleEnrollNow : handleBuyNow
+									}
 									disabled={isAddingToCart}
 									className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold py-3 px-4 rounded-lg transition-all active:scale-95 disabled:opacity-50"
 								>
@@ -310,19 +318,19 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 					{/* Admin Hides Social/Coupon */}
 					{!isAdmin && (
 						<div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-							<button className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
-								<Share2 size={14} /> Share
+							<button className="flex items-center gap-2 text-base font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+								<Share2 size={20} /> Share
 							</button>
-							<button className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
-								<Gift size={14} /> Gift
+							<button className="flex items-center gap-2 text-base font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+								<Gift size={20} /> Gift
 							</button>
 							<button
 								onClick={() =>
 									setShowCouponInput(!showCouponInput)
 								}
-								className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+								className="flex items-center gap-2 text-base font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
 							>
-								<Ticket size={14} /> Coupon
+								<Ticket size={20} /> Coupon
 							</button>
 						</div>
 					)}
@@ -349,7 +357,7 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 								<input
 									type="text"
 									placeholder="Enter code"
-									className="flex-1 text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 outline-none"
+									className="flex-1 text-base px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 outline-none"
 									value={couponCode}
 									onChange={(e) =>
 										setCouponCode(e.target.value)
@@ -358,7 +366,7 @@ const CourseSidebarCard = ({ course, onClick }: CourseSidebarCardProps) => {
 								<button
 									onClick={handleApply}
 									disabled={isLoading}
-									className="bg-slate-900 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg hover:opacity-90 disabled:opacity-50 transition-all"
+									className="bg-primary hover:bg-blue-700 text-white text-base font-bold px-6 py-2 rounded-lg disabled:opacity-50 transition-all shadow-lg shadow-primary/20"
 								>
 									Apply
 								</button>

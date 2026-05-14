@@ -6,20 +6,20 @@ import {
 	ChevronDown,
 	Video,
 } from "lucide-react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import axios from "axios";
-import type { Asset, Lecture } from "@/types/course";
+import type { Asset, Lecture } from "@/features/common/types/course";
 import { useParams } from "react-router-dom";
-import { BaseStoreUrl } from "@/lib/storeApi";
+import { BaseStoreUrl } from "@/shared/lib/storeApi";
 import type { UploadedFile } from "./LectureMainAsset";
-import { assetService } from "@/services/assetService";
+import { assetService } from "@/features/common";
 import VideoUploadingCard from "./VideoLoadingCard";
 import LectureMainAsset from "./LectureMainAsset";
 import SelectLectureVideo from "./SelectLectureVideo";
 import InlineQuizEditor from "./InlineQuizEditor";
 import type { LibraryAssetItem } from "./LibraryAssets";
 import { toast } from "sonner";
-import { useCurriculum } from "@/contexts/curriculumContext";
+import { useCurriculum } from "@/shared/contexts/curriculumContext";
 
 const CHUNK_SIZE = 5 * 1024 * 1024;
 

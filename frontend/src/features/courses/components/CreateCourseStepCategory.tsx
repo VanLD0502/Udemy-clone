@@ -2,9 +2,9 @@ import React, { use } from "react";
 import CourseStepProgress from "./CourseStepProgress";
 import { useParams, useNavigate } from "react-router-dom";
 import CreateCourseHeader from "./CreateCourseHeader";
-import { useCourseStore } from "@/stores/useCourseStore";
-import { useCategoryStore } from "@/stores/useCategoryStore";
-import api from "@/lib/axios";
+import { useCourseStore } from "@/features/course-editor";
+import { useCategoryStore } from "@/features/common";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 
 const CreateCourseStepCategory = () => {

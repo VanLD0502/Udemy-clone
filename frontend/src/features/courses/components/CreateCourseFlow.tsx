@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import CreateCourseStepTitle from "./CreateCourseStepTitle";
 import CreateCourseStepCategory from "./CreateCourseStepCategory";
-import { useCategoryStore } from "@/stores/useCategoryStore";
+import { useCategoryStore } from "@/features/common";
 
 const CreateCourseFlow = () => {
 	const { step } = useParams();

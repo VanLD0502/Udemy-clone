@@ -1,4 +1,4 @@
-import type { BaseData } from "@/types/recommendProps";
+import type { BaseData } from "@/features/common/types/recommendProps";
 import { Link } from "react-router";
 
 interface BaseCardProps {

@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
-import api from "@/lib/axios";
-import type { Course } from "@/types";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import api from "@/shared/lib/axios";
+import type { Course } from "@/features/common/types";
 import CourseCard from "./CourseCard";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Loader2, ArrowRight } from "lucide-react";
@@ -12,6 +12,9 @@ interface InfiniteRollListProps {
 	subCategoryId?: number;
 	sortBy?: string;
 	initialCourses?: Course[];
+	// Server-driven section support
+	unitIndex?: number;
+	hasMoreCourses?: boolean;
 }
 
 const InfiniteRollList: React.FC<InfiniteRollListProps> = ({
@@ -20,14 +23,18 @@ const InfiniteRollList: React.FC<InfiniteRollListProps> = ({
 	subCategoryId,
 	sortBy = "Newest",
 	initialCourses,
+	unitIndex,
+	hasMoreCourses: initialHasMore,
 }) => {
 	const [courses, setCourses] = useState<Course[]>(initialCourses || []);
 	const [isLoading, setIsLoading] = useState(false);
-	const [currentIndex, setCurrentIndex] = useState(0); // This will now represent "page" index (0, 1, 2, 3...)
+	const [hasMore, setHasMore] = useState(initialHasMore ?? true);
+	const [currentIndex, setCurrentIndex] = useState(0);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const displayCount = 4;
 	const gap = 20;
 
+	// Legacy mode: self-fetch using categoryId/sortBy (for Explore page etc.)
 	const fetchItems = async () => {
 		if (isLoading || initialCourses) return;
 
@@ -38,7 +45,7 @@ const InfiniteRollList: React.FC<InfiniteRollListProps> = ({
 			if (subCategoryId)
 				params.append("SubCategoryId", subCategoryId.toString());
 			params.append("SortBy", sortBy);
-			params.append("Limit", "23");
+			params.append("Limit", "12");
 
 			const res = await api.get(
 				`/courses/published?${params.toString()}`,
@@ -47,10 +54,35 @@ const InfiniteRollList: React.FC<InfiniteRollListProps> = ({
 		} catch (error) {
 			console.error("Failed to fetch carousel items", error);
 		} finally {
-			setIsLoading(true);
 			setTimeout(() => setIsLoading(false), 300);
 		}
 	};
+
+	// Server-driven mode: load more courses for a specific unit
+	const fetchMoreCourses = useCallback(async () => {
+		if (isLoading || unitIndex === undefined || !hasMore) return;
+
+		setIsLoading(true);
+		try {
+			const res = await api.get("/courses/landing/more", {
+				params: {
+					UnitIndex: unitIndex,
+					Skip: courses.length,
+					Take: 12,
+				},
+			});
+
+			const data = res.data;
+			if (data?.courses?.length > 0) {
+				setCourses((prev) => [...prev, ...data.courses]);
+			}
+			setHasMore(data?.hasMore ?? false);
+		} catch (error) {
+			console.error("Failed to fetch more courses", error);
+		} finally {
+			setTimeout(() => setIsLoading(false), 300);
+		}
+	}, [isLoading, unitIndex, hasMore, courses.length]);
 
 	useEffect(() => {
 		if (initialCourses) {
@@ -60,10 +92,43 @@ const InfiniteRollList: React.FC<InfiniteRollListProps> = ({
 		}
 	}, [categoryId, subCategoryId, sortBy, initialCourses]);
 
-	const handleNext = () => {
-		const maxIndex = Math.ceil(courses.length / displayCount) - 1;
+	const totalPages = Math.ceil(courses.length / displayCount);
+
+	const handleNext = async () => {
+		const maxIndex = totalPages - 1;
+		
+		// 1. If we still have pages in the current list, just slide
 		if (currentIndex < maxIndex) {
 			setCurrentIndex((prev) => prev + 1);
+			return;
+		}
+
+		// 2. If we are at the last page and have more on server, fetch then slide
+		if (hasMore && !isLoading) {
+			setIsLoading(true);
+			try {
+				const res = await api.get("/courses/landing/more", {
+					params: {
+						UnitIndex: unitIndex,
+						Skip: courses.length,
+						Take: 12,
+					},
+				});
+
+				const data = res.data;
+				if (data?.courses?.length > 0) {
+					setCourses((prev) => [...prev, ...data.courses]);
+					// Use a small timeout to ensure state (courses.length) is updated before sliding
+					setTimeout(() => {
+						setCurrentIndex((prev) => prev + 1);
+					}, 50);
+				}
+				setHasMore(data?.hasMore ?? false);
+			} catch (error) {
+				console.error("Failed to fetch more courses", error);
+			} finally {
+				setTimeout(() => setIsLoading(false), 300);
+			}
 		}
 	};
 
@@ -71,13 +136,16 @@ const InfiniteRollList: React.FC<InfiniteRollListProps> = ({
 		setCurrentIndex((prev) => Math.max(0, prev - 1));
 	};
 
-	const canGoNext = (currentIndex + 1) * displayCount < courses.length;
+	const canGoNext =
+		(currentIndex + 1) * displayCount < courses.length || hasMore;
 	const canGoPrev = currentIndex > 0;
 
-	// Check if we are at the last page
-	const totalPages = Math.ceil(courses.length / displayCount);
+	// Check if we are at the last page and no more courses
 	const isLastPage =
-		!isLoading && courses.length > 0 && currentIndex === totalPages - 1;
+		!isLoading &&
+		courses.length > 0 &&
+		currentIndex === totalPages - 1 &&
+		!hasMore;
 
 	return (
 		<div

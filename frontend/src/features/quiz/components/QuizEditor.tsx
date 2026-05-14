@@ -11,8 +11,8 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
-import { quizService, type QuizQuestionRequest } from "@/services/quizService";
-import { cn } from "@/lib/utils";
+import { quizService, type QuizQuestionRequest } from "@/features/quiz/service";
+import { cn } from "@/shared/lib/utils";
 
 interface QuizEditorProps {
 	courseId: number;

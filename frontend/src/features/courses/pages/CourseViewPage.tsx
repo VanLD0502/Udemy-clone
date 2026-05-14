@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import {
 	buildCurriculumTree,
 	type FlatCurriculumItem,
 	type Lecture,
 	CurriculumItemClass,
-} from "@/types/course";
+} from "@/features/common/types/course";
 import CourseViewMainLayout from "@/features/courses/components/CourseReview/CourseViewMainLayout";
 import { Loader2, VideoOff, ShieldAlert } from "lucide-react";
 

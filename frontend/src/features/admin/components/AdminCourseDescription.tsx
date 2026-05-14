@@ -1,5 +1,5 @@
 import { ReviewHoverTarget } from "./ReviewHoverTarget";
-import { useReviewStore } from "@/stores/useReviewStore";
+import { useReviewStore } from "@/features/admin/store";
 import { Link } from "react-router-dom";
 import { AlertCircle, ChevronRight, Globe, User } from "lucide-react";
 

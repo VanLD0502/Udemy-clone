@@ -14,8 +14,8 @@ import {
 	ChevronDown,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuthStore } from "@/stores/useAuthStore";
-import type { User } from "@/types/user";
+import { useAuthStore } from "@/features/auth/store";
+import type { User } from "@/features/common/types/user";
 import BaseDropdown from "./BaseDropDown";
 import UserInfo from "./UserInfo";
 
@@ -46,7 +46,6 @@ const UserDropdown = ({ user }: { user: User }) => {
 						</span>
 					)}
 				</div>
-				<span className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-white dark:border-slate-900 shadow-sm"></span>
 			</div>
 		</div>
 	);
@@ -85,7 +84,11 @@ const UserDropdown = ({ user }: { user: User }) => {
 			trigger={AvatarTrigger}
 			className="w-72 shadow-2xl border-slate-100 dark:border-slate-800 rounded-3xl"
 		>
-			<UserInfo user={user!} />
+			<UserInfo 
+				user={user!} 
+				showBorder 
+				onClick={() => navigate("/profile")}
+			/>
 			<div className="py-2 max-h-100 overflow-y-auto custom-scrollbar">
 				<MenuLink
 					icon={<PlayCircle size={18} />}

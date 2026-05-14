@@ -1,6 +1,6 @@
 import { Button } from "@/shared/components/ui/button";
-import { useReviewStore } from "@/stores/useReviewStore";
-import { ReviewStatus } from "@/services/adminService";
+import { useReviewStore } from "@/features/admin/store";
+import { ReviewStatus } from "@/features/admin";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 

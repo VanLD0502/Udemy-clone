@@ -1,6 +1,6 @@
-import api from "@/lib/axios";
-import { authService } from "@/services/authService";
-import { useAuthStore } from "@/stores/useAuthStore";
+import api from "@/shared/lib/axios";
+import { authService } from "@/features/auth/service";
+import { useAuthStore } from "@/features/auth/store";
 import React, { useEffect, useState } from "react";
 import { data } from "react-router-dom";
 import { toast } from "sonner";

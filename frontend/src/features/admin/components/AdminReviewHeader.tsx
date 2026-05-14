@@ -3,13 +3,13 @@ import { NavLink, useParams, useNavigate } from "react-router-dom";
 import { Check, X, Info, ListOrdered } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import AdminDropdown from "./AdminDropdown";
-import { useAuthStore } from "@/stores/useAuthStore";
-import api from "@/lib/axios";
+import { useAuthStore } from "@/features/auth/store";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
 import { AdminRejectModal } from "./AdminRejectModal";
-import { useReviewStore } from "@/stores/useReviewStore";
-import { ReviewStatus } from "@/services/adminService";
+import { useReviewStore } from "@/features/admin/store";
+import { ReviewStatus } from "@/features/admin";
 const AdminReviewHeader = () => {
 	const { courseId } = useParams();
 	const navigate = useNavigate();

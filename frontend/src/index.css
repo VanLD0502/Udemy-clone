@@ -108,6 +108,8 @@
   body {
     @apply bg-background text-foreground;
     font-family: system-ui, sans-serif;
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
   }
 }
 

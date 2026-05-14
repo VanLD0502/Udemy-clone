@@ -5,8 +5,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { authService } from "./service";
-import type { AuthState } from "@/types/store";
-import type { User } from "@/types/user";
+import type { AuthState } from "@/features/common/types/store";
+import type { User } from "@/features/common/types/user";
 
 let fetchMePromise: Promise<void> | null = null;
 

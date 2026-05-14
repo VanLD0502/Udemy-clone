@@ -1,6 +1,6 @@
 import React from "react";
-import { CourseStatus } from "@/types/course";
-import { ReviewStatus } from "@/services/adminService";
+import { CourseStatus } from "@/features/common/types/course";
+import { ReviewStatus } from "@/features/admin";
 
 export const STATUS_LABELS: Record<CourseStatus, string> = {
     [CourseStatus.Draft]: "Draft",

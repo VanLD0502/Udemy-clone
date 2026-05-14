@@ -7,7 +7,7 @@ import {
 	ArrowLeft,
 	PlusCircle,
 } from "lucide-react";
-import type { Chapter } from "@/types/course";
+import type { Chapter } from "@/features/common/types/course";
 
 export type NewLessonKind = "lecture" | "quiz";
 

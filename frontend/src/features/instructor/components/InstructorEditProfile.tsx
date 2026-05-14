@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import ProfileHeader from "./ProfileHeader";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 
 // --- 1. SCHEMA ĐẦY ĐỦ CÁC TRƯỜNG ---
 const profileSchema = z.object({

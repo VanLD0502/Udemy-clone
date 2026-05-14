@@ -7,10 +7,10 @@ import {
 	CheckCircle2,
 	AlertCircle,
 } from "lucide-react";
-import { assetService } from "@/services/assetService";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { assetService } from "@/features/common";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 import { toast } from "sonner";
-import type { Asset } from "@/types/course";
+import type { Asset } from "@/features/common/types/course";
 
 interface CoursePromoVideoUploaderProps {
 	initialAsset?: Asset | null;
@@ -113,9 +113,9 @@ const CoursePromoVideoUploader: React.FC<CoursePromoVideoUploaderProps> = ({
 
 	return (
 		<div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-			<div className="flex flex-col md:flex-row min-h-[220px]">
+			<div className="flex flex-col md:flex-row gap-8 p-8">
 				{/* LEFT: VIDEO PREVIEW / PLACEHOLDER */}
-				<div className="w-full md:w-2/5 bg-slate-100 dark:bg-slate-800 flex items-center justify-center relative group aspect-video md:aspect-auto">
+				<div className="w-full md:w-2/5 aspect-video bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 relative group flex items-center justify-center">
 					{status === "success" && asset ? (
 						<video
 							src={getMediaUrl("videos", asset.key)}
@@ -136,10 +136,9 @@ const CoursePromoVideoUploader: React.FC<CoursePromoVideoUploaderProps> = ({
 					)}
 
 					{status === "processing" && (
-						<div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center">
+						<div className="absolute inset-0 bg-slate-900/20 backdrop-blur-[4px] flex items-center justify-center">
 							<div className="flex flex-col items-center gap-3 text-white">
-								<Loader2 size={32} className="animate-spin" />
-								<span className="text-[13px] font-bold">
+								<span className="text-[13px] font-black uppercase tracking-widest drop-shadow-md">
 									Đang xử lý...
 								</span>
 							</div>
@@ -148,7 +147,7 @@ const CoursePromoVideoUploader: React.FC<CoursePromoVideoUploaderProps> = ({
 				</div>
 
 				{/* RIGHT: CONTENT & CONTROLS */}
-				<div className="w-full md:w-3/5 p-8 flex flex-col justify-center gap-5">
+				<div className="flex-1 flex flex-col justify-center gap-5">
 					<div className="space-y-2">
 						<h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
 							Video giới thiệu
@@ -209,57 +208,88 @@ const CoursePromoVideoUploader: React.FC<CoursePromoVideoUploaderProps> = ({
 						{(status === "processing" ||
 							status === "success" ||
 							status === "failed") && (
-							<div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl animate-in slide-in-from-bottom-2 duration-300">
-								<div className="flex items-center gap-3 min-w-0">
-									{status === "processing" ? (
-										<Loader2
-											size={20}
-											className="text-amber-500 animate-spin shrink-0"
-										/>
-									) : status === "success" ? (
-										<CheckCircle2
-											size={20}
-											className="text-green-500 shrink-0"
-										/>
-									) : (
-										<AlertCircle
-											size={20}
-											className="text-red-500 shrink-0"
-										/>
-									)}
-									<div className="flex flex-col min-w-0">
-										<span className="text-[13px] font-bold text-slate-700 dark:text-slate-200 truncate">
-											{asset?.title || "Promotion Video"}
-										</span>
-										<span
-											className={`text-[11px] font-bold uppercase tracking-wider ${
-												status === "processing"
-													? "text-amber-500"
+							<div className="space-y-4 animate-in slide-in-from-bottom-2 duration-300">
+								<div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl">
+									<div className="flex items-center gap-3 min-w-0">
+										{status === "processing" ? (
+											<div className="w-5 h-5 rounded-full border-2 border-amber-500/30 flex items-center justify-center shrink-0">
+												<div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+											</div>
+										) : status === "success" ? (
+											<CheckCircle2
+												size={20}
+												className="text-green-500 shrink-0"
+											/>
+										) : (
+											<AlertCircle
+												size={20}
+												className="text-red-500 shrink-0"
+											/>
+										)}
+										<div className="flex flex-col min-w-0">
+											<span className="text-[13px] font-bold text-slate-700 dark:text-slate-200 truncate">
+												{asset?.title || "Promotion Video"}
+											</span>
+											<span
+												className={`text-[11px] font-bold uppercase tracking-wider ${
+													status === "processing"
+														? "text-amber-500"
+														: status === "success"
+															? "text-green-500"
+															: "text-red-500"
+												}`}
+											>
+												{status === "processing"
+													? "Hệ thống đang xử lý..."
 													: status === "success"
-														? "text-green-500"
-														: "text-red-500"
-											}`}
-										>
-											{status === "processing"
-												? "Hệ thống đang xử lý..."
-												: status === "success"
-													? "Đã sẵn sàng"
-													: "Xử lý thất bại"}
-										</span>
+														? "Đã sẵn sàng"
+														: "Xử lý thất bại"}
+											</span>
+										</div>
 									</div>
+									<button
+										onClick={handleCancelOrRemove}
+										className="ml-4 p-2 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-400 hover:text-red-500 rounded-lg transition-all"
+										title="Xóa video"
+									>
+										<X size={18} />
+									</button>
 								</div>
-								<button
-									onClick={handleCancelOrRemove}
-									className="ml-4 p-2 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-400 hover:text-red-500 rounded-lg transition-all"
-									title="Xóa video"
-								>
-									<X size={18} />
-								</button>
 							</div>
 						)}
 					</div>
 				</div>
 			</div>
+
+			{status === "processing" && (
+				<div className="px-8 pb-8 animate-in fade-in slide-in-from-top-2 duration-500">
+					<div className="p-4 bg-amber-50/50 dark:bg-amber-950/10 border border-amber-100 dark:border-amber-900/30 rounded-xl">
+						<div className="flex gap-3">
+							<AlertCircle
+								size={18}
+								className="text-amber-500 shrink-0 mt-0.5"
+							/>
+							<p className="text-[13px] leading-relaxed text-amber-700 dark:text-amber-400 font-medium">
+								Hệ thống đang xử lý có thể mất một khoảng thời
+								gian. Khi cập nhật xong bạn hãy{" "}
+								<span className="font-black text-amber-600 dark:text-amber-300">
+									Reload
+								</span>{" "}
+								lại trang để xem video.
+								<br />
+								<span className="text-red-500 font-black">
+									Lưu ý:
+								</span>{" "}
+								Hãy nhấn{" "}
+								<span className="font-black underline decoration-red-500/30">
+									LƯU
+								</span>{" "}
+								trước khi reload để không mất dữ liệu.
+							</p>
+						</div>
+					</div>
+				</div>
+			)}
 
 			<input
 				type="file"

@@ -5,7 +5,7 @@ import { useMarketingHubStore } from "../../../store/useMarketingHubStore";
 import { useCreateBanner, useUpdateBanner, useCreateGlobalCampaign, useUpdateGlobalCampaign } from "../../../hooks/useMarketing";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { assetService } from "@/services/assetService";
+import { assetService } from "@/features/common";
 
 const bannerSchema = z.object({
   title: z.string().min(1, "Tiêu đề không được để trống"),

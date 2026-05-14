@@ -13,7 +13,7 @@ import {
     useReviewStore, 
     parseStructuredFeedback, 
     type FullFeedbackData 
-} from "@/stores/useReviewStore";
+} from "@/features/admin/store";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { ReviewFeedbackDisplay } from "@/shared/components/utils/ReviewFeedbackDisplay";

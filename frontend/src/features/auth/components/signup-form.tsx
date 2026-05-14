@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
@@ -12,7 +12,7 @@ import { Input } from "@/shared/components/ui/input";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 import { NavLink, useNavigate } from "react-router-dom";
 

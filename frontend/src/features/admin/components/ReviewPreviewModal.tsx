@@ -9,7 +9,7 @@ import {
 import {
 	useReviewStore,
 	parseStructuredFeedback,
-} from "@/stores/useReviewStore";
+} from "@/features/admin/store";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { ReviewFeedbackDisplay } from "@/shared/components/utils/ReviewFeedbackDisplay";
 

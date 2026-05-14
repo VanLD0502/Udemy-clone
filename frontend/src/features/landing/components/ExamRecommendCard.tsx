@@ -1,4 +1,4 @@
-import type { ExamData } from "@/types/recommendProps";
+import type { ExamData } from "@/features/common/types/recommendProps";
 import BaseRecommendCard from "./BaseCard";
 const ExamRecommendCard = ({ data }: { data: ExamData }) => {
 	return (

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Search, Loader2, X, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import api from "@/lib/axios";
-import type { Course, CourseLevel } from "@/types";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import api from "@/shared/lib/axios";
+import type { Course, CourseLevel } from "@/features/common/types";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 import { useDebounce } from "@/hooks/use-debounce";
 import { motion, AnimatePresence } from "framer-motion";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 const SearchSystem = () => {
 	const [searchTerm, setSearchTerm] = useState("");
@@ -92,10 +93,11 @@ const SearchSystem = () => {
                         className="absolute mt-2 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden"
                     >
 						{isLoading ? (
-							<div className="p-8 text-center bg-slate-50/50 dark:bg-slate-800/50">
-								<Loader2 className="size-8 text-primary animate-spin mx-auto mb-2" />
-								<p className="text-sm text-slate-500 font-medium lowercase tracking-tight">Hunting for courses...</p>
-							</div>
+							<LoadingScreen 
+								fullScreen={false} 
+								message="Hunting for courses..." 
+								className="p-8 bg-slate-50/50 dark:bg-slate-800/50"
+							/>
 						) : suggestions.length > 0 ? (
 							<div className="py-2">
                                 <div className="px-4 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 dark:border-slate-800 mb-2">

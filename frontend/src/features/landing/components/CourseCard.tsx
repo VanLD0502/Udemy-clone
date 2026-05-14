@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { getMediaUrl } from "@/lib/mediaUtils";
-import type { Course } from "@/types";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
+import type { Course } from "@/features/common/types";
 
 interface CourseCardProps {
 	course: Course;
@@ -21,10 +21,12 @@ const CourseCard = ({ course }: CourseCardProps) => {
 
 	// Pricing handling - Localized
 	const priceFormatted = course.priceInfo?.formattedPrice || "";
-	
+
 	// Use real discount info from backend if available
 	const hasDiscount = !!course.discountPriceInfo;
-	const displayPrice = hasDiscount ? course.discountPriceInfo?.formattedPrice : priceFormatted;
+	const displayPrice = hasDiscount
+		? course.discountPriceInfo?.formattedPrice
+		: priceFormatted;
 	const originalPrice = hasDiscount ? priceFormatted : null;
 	const discountPercent = course.discountPercent;
 
@@ -35,7 +37,6 @@ const CourseCard = ({ course }: CourseCardProps) => {
 			? getMediaUrl("images", course.thumbnailKey)
 			: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800");
 
-	console.log(thumbnailUrl);
 	const handleCardClick = () => {
 		if (slug) {
 			navigate(`/course/${slug}`);

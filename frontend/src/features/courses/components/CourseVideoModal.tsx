@@ -18,7 +18,7 @@ const CourseVideoModal: React.FC<CourseVideoProps> = ({ onClose, src }) => {
 				onClick={(e) => e.stopPropagation()}
 			>
 				<ReactPlayer
-					src="http://localhost:5011/api/hls/22/master.m3u8"
+					src={src}
 					controls={true}
 					width="100%"
 					height="100%"

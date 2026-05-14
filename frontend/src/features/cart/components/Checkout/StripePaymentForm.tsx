@@ -6,7 +6,7 @@ import {
 	useStripe,
 	useElements,
 } from "@stripe/react-stripe-js";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { Loader2, ShieldCheck } from "lucide-react";
 
 interface StripePaymentFormProps {

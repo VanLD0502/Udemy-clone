@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 interface PermissionProtectedRouteProps {
 	requiredPermission: string;
@@ -20,7 +21,7 @@ const PermissionProtectedRoute = ({
 
 	// 2. Đang fetch thông tin user
 	if (!user) {
-		return <div>Loading...</div>;
+		return <LoadingScreen />;
 	}
 
 	// 3. Đã đăng nhập nhưng không có quyền

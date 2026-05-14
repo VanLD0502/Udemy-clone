@@ -7,8 +7,8 @@ import {
 	type Quiz,
 	type FlatCurriculumItem,
 	CurriculumItemClass,
-} from "@/types/course";
-import { cn } from "@/lib/utils";
+} from "@/features/common/types/course";
+import { cn } from "@/shared/lib/utils";
 
 function formatDurationSeconds(totalSeconds: number): string {
 	if (

@@ -1,15 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useCartStore } from "@/stores/useCartStore";
+import { useCartStore } from "@/features/cart/store";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
-import { 
-    ShieldCheck, 
-    CheckCircle2, 
-    Loader2,
-    Lock,
-    AlertTriangle
-} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ShieldCheck, CheckCircle2, Loader2, Lock } from "lucide-react";
 import Header from "@/shared/components/layouts/Header";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
@@ -17,382 +12,605 @@ import { StripePaymentForm } from "@/features/cart/components/StripePaymentForm"
 import { CheckoutSummary } from "../components/CheckoutSummary";
 import { CheckoutItemsList } from "../components/CheckoutItemsList";
 
-const stripePromise = loadStripe("pk_test_51TE89FRXfT4KzbbDfF3Gzpns58dgCjyaII0tC5dGBzow037LYfPm1SKVTE0Bt8Ckk5zzxOncz996Ev4hdwiXxcMT000kYUjhpc");
+const stripePromise = loadStripe(
+	"pk_test_51TE89FRXfT4KzbbDfF3Gzpns58dgCjyaII0tC5dGBzow037LYfPm1SKVTE0Bt8Ckk5zzxOncz996Ev4hdwiXxcMT000kYUjhpc",
+);
 
-const formatCcy = (num: number) => num.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
-const formatUsd = (num: number) => Number(num / 25450).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const formatCcy = (num: number, currencyCode: string = "VND") =>
+	num.toLocaleString(currencyCode === "VND" ? "vi-VN" : "en-US", {
+		style: "currency",
+		currency: currencyCode,
+	});
+
+interface CheckoutItem {
+	courseId: number;
+	title: string;
+	thumbnail: string;
+	priceBeforeDiscount: number;
+	discountedPrice: number;
+	instructorName: string;
+	basePriceInfo: any;
+	discountedPriceInfo: any;
+}
+
+interface CheckoutInfo {
+	items: CheckoutItem[];
+	originalTotal: number;
+	totalPrice: number;
+	discountAmount: number;
+	currencyCode: string;
+	formattedOriginalTotal: string;
+	formattedTotalPrice: string;
+}
 
 const PaymentPage = () => {
-    const { items, fetchCart } = useCartStore();
-    const [searchParams] = useSearchParams();
-    const isDirect = searchParams.get("direct") === "true";
-    const directCourseId = searchParams.get("courseId");
-    const directCoupon = searchParams.get("coupon");
+	const { fetchCart } = useCartStore();
+	const [searchParams] = useSearchParams();
+	const isDirect = searchParams.get("direct") === "true";
+	const directCourseId = searchParams.get("courseId");
+	const directCoupon = searchParams.get("coupon");
 
-    const [directCourse, setDirectCourse] = useState<any>(null);
-    const [isLoadingDirect, setIsLoadingDirect] = useState(isDirect);
-    
-    const [selectedMethod, setSelectedMethod] = useState<"card" | "paypal" | "vnpay" | "mock">("card");
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [isStripeProcessing, setIsStripeProcessing] = useState(false);
-    const [step, setStep] = useState<"payment" | "processing" | "success">("payment");
-    const [orderInfo, setOrderInfo] = useState<any>(null);
-    const [agreed, setAgreed] = useState(false);
-    const stripeSubmitRef = useRef<HTMLButtonElement>(null);
-    const navigate = useNavigate();
+	// Checkout state from backend
+	const [checkoutData, setCheckoutData] = useState<CheckoutInfo | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
 
-    // Xác định items để hiển thị và thanh toán
-    const [checkoutItems, setCheckoutItems] = useState<any[]>([]);
-    
-    useEffect(() => {
-        if (isDirect && directCourseId) {
-            const fetchDirectCourse = async () => {
-                setIsLoadingDirect(true);
-                try {
-                    // Fetch course info. We need the price after discount/coupon.
-                    // Let's use the coupon apply API or just get course detail and apply coupon logic.
-                    // Better yet, the Backend should have a "GetCheckoutInfo" API.
-                    // For now, let's just get course detail.
-                    const res = await api.get(`/courses/${directCourseId}`);
-                    const course = res.data;
-                    
-                    let price = course.priceInfo?.amount || 0;
-                    let discountedPrice = course.discountPriceInfo?.amount || price;
-                    let formattedDiscountedPrice = course.discountPriceInfo?.formattedPrice || course.priceInfo?.formattedPrice;
+	const [selectedMethod, setSelectedMethod] = useState<
+		"card" | "paypal" | "vnpay" | "mock"
+	>("card");
+	const [isProcessing, setIsProcessing] = useState(false);
+	const [isStripeProcessing, setIsStripeProcessing] = useState(false);
+	const [step, setStep] = useState<"payment" | "processing" | "success">(
+		"payment",
+	);
+	const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
+	const [isLoadingMethods, setIsLoadingMethods] = useState(false);
+	const [agreed, setAgreed] = useState(false);
+	const stripeSubmitRef = useRef<HTMLButtonElement>(null);
+	const navigate = useNavigate();
 
-                    // Apply coupon if provided
-                    if (directCoupon) {
-                        try {
-                            const couponRes = await api.post("/coupon/apply", {
-                                code: directCoupon,
-                                courseId: directCourseId
-                            });
-                            discountedPrice = couponRes.data.discountedPrice;
-                            formattedDiscountedPrice = formatCcy(discountedPrice);
-                        } catch (e) {
-                            console.error("Failed to apply coupon in checkout", e);
-                        }
-                    }
+	// Xử lý thông báo lỗi từ Redirect URL (VNPay/PayPal)
+	useEffect(() => {
+		const status = searchParams.get("status");
+		const message = searchParams.get("message");
 
-                    const directItem = {
-                        id: course.id,
-                        courseId: course.id,
-                        title: course.title,
-                        thumbnail: course.thumbnailUrl || (course.thumbnailKey ? `${import.meta.env.VITE_API_URL}/media/images/${course.thumbnailKey}` : ""),
-                        instructorName: course.instructorName,
-                        price: price,
-                        discountedPrice: discountedPrice,
-                        discountedPriceInfo: { formattedPrice: formattedDiscountedPrice }
-                    };
-                    
-                    setDirectCourse(course);
-                    setCheckoutItems([directItem]);
-                } catch (error) {
-                    console.error("Failed to fetch direct course", error);
-                    toast.error("Không thể tải thông tin khóa học.");
-                    navigate("/cart");
-                } finally {
-                    setIsLoadingDirect(false);
-                }
-            };
-            fetchDirectCourse();
-        } else {
-            // Cart flow
-            const selected = items.filter(item => item.isSelected);
-            setCheckoutItems(selected);
-        }
-    }, [isDirect, directCourseId, directCoupon, items, navigate]);
+		if (status === "failed" && message) {
+			toast.error(message, {
+				id: "payment-error", // Tránh duplicate toast
+			});
+			// Xóa params để nếu user F5 không hiện lại
+			const newParams = new URLSearchParams(searchParams);
+			newParams.delete("status");
+			newParams.delete("message");
+			navigate(`/checkout?${newParams.toString()}`, { replace: true });
+		}
+	}, [searchParams, navigate]);
 
-    const totalPrice = checkoutItems.reduce((sum, item) => sum + item.discountedPrice, 0);
-    const originalTotal = checkoutItems.reduce((sum, item) => sum + (item.price || item.discountedPrice), 0);
-    const discountAmount = originalTotal - totalPrice;
+	// Fetch unified checkout info
+	useEffect(() => {
+		const fetchCheckoutInfo = async () => {
+			setIsLoading(true);
+			try {
+				const currentGlobalCode = useCartStore.getState().globalCode;
+				const params = new URLSearchParams();
+				if (isDirect && directCourseId)
+					params.append("courseId", directCourseId);
+				if (currentGlobalCode)
+					params.append("globalCouponCode", currentGlobalCode);
+				if (isDirect && directCoupon)
+					params.append("courseCouponCode", directCoupon);
 
-    useEffect(() => {
-        // Fetch cart nếu danh sách item trống và không phải direct buy
-        if (!isDirect && items.length === 0) {
-            fetchCart();
-        }
-    }, [items.length, fetchCart, isDirect]);
+				const res = await api.get(
+					`/Checkout/info?${params.toString()}`,
+				);
+				setCheckoutData(res.data);
+			} catch (error) {
+				console.error("Failed to fetch checkout info", error);
+				toast.error("Không thể tải thông tin thanh toán.");
+				navigate(-1);
+			} finally {
+				setIsLoading(false);
+			}
+		};
 
-    useEffect(() => {
-        // Nếu đã fetch xong mà vẫn không có item nào được chọn, chuyển về giỏ hàng
-        if (!isDirect && items.length > 0 && checkoutItems.length === 0 && step === "payment") {
-            navigate("/cart");
-        }
-    }, [items.length, checkoutItems.length, navigate, step, isDirect]);
+		fetchCheckoutInfo();
+	}, [isDirect, directCourseId, directCoupon, navigate]);
 
-    const handleExternalPayment = async (provider: "paypal" | "vnpay") => {
-        if (!agreed) {
-            toast.error("Vui lòng xác nhận đồng ý với Điều khoản dịch vụ");
-            return;
-        }
+	// Fetch payment methods info (conversion, rates, etc.)
+	useEffect(() => {
+		if (!checkoutData) return;
 
-        setIsProcessing(true);
-        try {
-            // Lấy danh sách giá sau giảm (DiscountedPrice) của các item
-            const listPrice = checkoutItems.map(item => item.discountedPrice);
-            
-            // Lấy mã giảm giá toàn cầu (nếu có) từ store
-            const currentGlobalCode = useCartStore.getState().globalCode;
+		const fetchPaymentMethods = async () => {
+			setIsLoadingMethods(true);
+			try {
+				const res = await api.get(
+					`/Checkout/payment-methods?amount=${checkoutData.totalPrice}&currency=${checkoutData.currencyCode}`,
+				);
 
-            const payload: any = {
-                listPrice,
-                providerKey: provider,
-                globalCouponCode: currentGlobalCode || (isDirect ? directCoupon : "") || "" 
-            };
+				// Sort methods: Stripe (card) first
+				const sorted = [...res.data].sort((a, b) => {
+					if (a.providerKey.toLowerCase() === "card") return -1;
+					if (b.providerKey.toLowerCase() === "card") return 1;
+					return 0;
+				});
 
-            if (isDirect && directCourseId) {
-                payload.courseId = directCourseId;
-                payload.type = 1; // OrderType.Direct
-            }
+				setPaymentMethods(sorted);
 
-            const response = await api.post("/Checkout", payload);
+				// Auto select first supported method if current not supported or none selected
+				if (sorted.length > 0) {
+					const supported = sorted.find((m: any) => m.isSupported);
+					const currentSelectedSupported = sorted.find(
+						(m: any) =>
+							m.providerKey.toLowerCase() === selectedMethod,
+					)?.isSupported;
 
-            // Xử lý chuyển hướng thanh toán
-            if (response.data && response.data.redirectUrl) {
-                window.location.href = response.data.redirectUrl;
-            } else if (response.data && response.data.paymentUrl) {
-                window.location.href = response.data.paymentUrl;
-            } else if (typeof response.data === 'string' && response.data.startsWith('http')) {
-                window.location.href = response.data;
-            } else {
-                toast.error("Không nhận được URL thanh toán hợp lệ từ hệ thống.");
-                setIsProcessing(false);
-            }
-        } catch (error: any) {
-            console.error("Payment Error:", error);
-            const errorMessage = error.response?.data || "Khởi tạo thanh toán thất bại. Vui lòng thử lại.";
-            toast.error(errorMessage);
-            setIsProcessing(false);
-        } 
-    };
+					if (supported && !currentSelectedSupported) {
+						setSelectedMethod(
+							supported.providerKey.toLowerCase() as any,
+						);
+					}
+				}
+			} catch (error) {
+				console.error("Failed to fetch payment methods", error);
+			} finally {
+				setIsLoadingMethods(false);
+			}
+		};
 
-    const handleMockPayment = async () => {
-        if (!agreed) {
-            toast.error("Vui lòng xác nhận đồng ý với Điều khoản dịch vụ");
-            return;
-        }
+		fetchPaymentMethods();
+	}, [checkoutData]); // Removed selectedMethod to prevent flicker on switch
 
-        setIsProcessing(true);
-        setStep("processing");
-        try {
-            const listPrice = checkoutItems.map(item => item.discountedPrice);
-            const currentGlobalCode = useCartStore.getState().globalCode;
+	// Summary data from backend
+	const checkoutItems = checkoutData?.items || [];
+	const totalPrice = checkoutData?.totalPrice || 0;
+	const originalTotal = checkoutData?.originalTotal || 0;
+	const discountAmount = checkoutData?.discountAmount || 0;
 
-            const payload: any = {
-                listPrice,
-                providerKey: "mock",
-                globalCouponCode: currentGlobalCode || (isDirect ? directCoupon : "") || "" 
-            };
+	const handleExternalPayment = async (
+		provider: "paypal" | "vnpay" | "mock",
+	) => {
+		if (!agreed) {
+			toast.error("Vui lòng xác nhận đồng ý với Điều khoản dịch vụ");
+			return;
+		}
 
-            if (isDirect && directCourseId) {
-                payload.courseId = directCourseId;
-                payload.type = 1; // OrderType.Direct
-            }
+		setIsProcessing(true);
+		try {
+			const listPrice = checkoutItems.map(
+				(item: any) => item.discountedPrice,
+			);
+			const currentGlobalCode = useCartStore.getState().globalCode;
 
-            const response = await api.post("/Checkout", payload);
+			const payload: any = {
+				listPrice,
+				providerKey: provider,
+				globalCouponCode: currentGlobalCode || "",
+				courseCouponCode: (isDirect ? directCoupon : "") || "",
+			};
 
-            if (response.data) {
-                setOrderInfo(response.data);
-                setStep("success");
-                if (!isDirect) {
-                    fetchCart(); // Xóa giỏ hàng sau khi thành công nếu là cart flow
-                }
-            } else {
-                toast.error("Có lỗi xảy ra khi tạo đơn hàng dùng thử.");
-                setStep("payment");
-            }
-        } catch (error: any) {
-            console.error("Mock Payment Error:", error);
-            toast.error(error.response?.data || "Thanh toán dùng thử thất bại.");
-            setStep("payment");
-        } finally {
-            setIsProcessing(false);
-        }
-    };
+			if (isDirect && directCourseId) {
+				payload.courseId = directCourseId;
+				payload.type = 1; // OrderType.Direct
+			}
 
-    const handleGlobalPayClick = () => {
-        if (!agreed) {
-            toast.error("Vui lòng xác nhận đồng ý với Điều khoản dịch vụ");
-            return;
-        }
+			const response = await api.post("/Checkout", payload);
+			const data = response.data;
+			const redirectUrl =
+				data?.redirectUrl ||
+				data?.RedirectUrl ||
+				data?.paymentUrl ||
+				data?.PaymentUrl;
 
-        if (selectedMethod === "card") {
-            setIsStripeProcessing(true);
-            stripeSubmitRef.current?.click();
-        } else if (selectedMethod === "mock") {
-            handleMockPayment();
-        } else {
-            handleExternalPayment(selectedMethod);
-        }
-    };
+			if (redirectUrl) {
+				window.location.href = redirectUrl;
+			} else if (typeof data === "string" && data.startsWith("http")) {
+				window.location.href = data;
+			} else {
+				console.error("Invalid checkout response:", data);
+				toast.error(
+					"Không nhận được URL thanh toán hợp lệ từ hệ thống.",
+				);
+				setIsProcessing(false);
+			}
+		} catch (error: any) {
+			console.error("Payment Error:", error);
+			const errorMessage =
+				error.response?.data ||
+				"Khởi tạo thanh toán thất bại. Vui lòng thử lại.";
+			toast.error(errorMessage);
+			setIsProcessing(false);
+		}
+	};
 
-    const handleStripeError = () => {
-        setIsStripeProcessing(false);
-    };
+	const handleGlobalPayClick = () => {
+		if (!agreed) {
+			toast.error("Vui lòng xác nhận đồng ý với Điều khoản dịch vụ");
+			return;
+		}
 
-    if (step === "processing") {
-        return (
-            <div className="min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center">
-                <div className="text-center space-y-3">
-                    <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto" />
-                    <p className="text-xs font-medium text-slate-500">Đang xử lý kết nối an toàn...</p>
-                </div>
-            </div>
-        );
-    }
+		if (selectedMethod === "card") {
+			setIsStripeProcessing(true);
+			stripeSubmitRef.current?.click();
+		} else {
+			handleExternalPayment(selectedMethod as any);
+		}
+	};
 
-    if (step === "success") {
-        return (
-            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
-                <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-none p-8 text-center border border-slate-200 dark:border-slate-800">
-                    <CheckCircle2 size={40} className="text-emerald-500 mx-auto mb-4" />
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Thanh toán hoàn tất!</h2>
-                    <p className="text-slate-500 text-xs mb-6">Bạn đã có thể tham gia khóa học ngay bây giờ.</p>
-                    <button 
-                        onClick={() => navigate("/my-courses")}
-                        className="w-full bg-primary text-white font-bold py-3 rounded-none hover:bg-blue-700 transition-colors text-sm"
-                    >
-                        Vào học ngay
-                    </button>
-                </div>
-            </div>
-        );
-    }
+	const handleStripeError = () => {
+		setIsStripeProcessing(false);
+	};
 
-    return (
-        <div className="min-h-screen bg-[#fcfcfc] dark:bg-slate-950 transition-colors duration-300 font-sans">
-            <Header />
-            
-            <main className="max-w-5xl mx-auto px-4 py-8">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Thanh toán</h1>
-                
-                <div className="grid lg:grid-cols-12 gap-8 items-start">
-                    {/* Cột Trái: Phương thức & Items */}
-                    <div className="lg:col-span-8 space-y-6">
-                        
-                        {/* 1. Payment Methods List (Sharp Stacked) */}
-                        <div className="bg-white dark:bg-slate-900 rounded-none border border-slate-200 dark:border-slate-800 overflow-hidden shadow-none">
-                            
-                            {/* Stripe - Card */}
-                            <div className={`border-b border-slate-200 dark:border-slate-800 transition-colors ${selectedMethod === 'card' ? 'bg-blue-50/30' : ''}`}>
-                                <label className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => setSelectedMethod('card')}>
-                                    <input type="radio" checked={selectedMethod === 'card'} readOnly className="w-4 h-4 accent-primary cursor-pointer mt-0.5" />
-                                    <div className="flex-1 flex items-center justify-between">
-                                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Thẻ tín dụng (Stripe)</span>
-                                        <div className="flex gap-1 items-center">
-                                            <span className="text-[9px] px-1 py-0.5 border border-slate-300 text-slate-500 font-black rounded-[2px] tracking-tighter bg-white shadow-sm">VISA</span>
-                                            <span className="text-[9px] px-1 py-0.5 border border-slate-300 text-slate-500 font-black rounded-[2px] tracking-tighter bg-white shadow-sm">MASTER</span>
-                                            <span className="text-[9px] px-1 py-0.5 border border-slate-600 bg-slate-900 text-white font-black rounded-[2px] tracking-tighter">STRIPE</span>
-                                        </div>
-                                    </div>
-                                </label>
-                                {selectedMethod === 'card' && (
-                                    <div className="px-10 pb-5">
-                                        <div className="max-w-sm pt-2">
-                                            <Elements stripe={stripePromise}>
-                                                <StripePaymentForm 
-                                                    listPrice={checkoutItems.map(item => item.discountedPrice)}
-                                                    globalCouponCode={useCartStore.getState().globalCode || (isDirect ? directCoupon : "") || ""}
-                                                    courseId={isDirect ? directCourseId || undefined : undefined}
-                                                    type={isDirect ? 1 : undefined}
-                                                    formattedAmount={formatCcy(totalPrice)}
-                                                    onSuccess={(info) => {
-                                                        setIsStripeProcessing(false);
-                                                        setOrderInfo(info);
-                                                        setStep("success");
-                                                        if (!isDirect) {
-                                                            fetchCart();
-                                                        }
-                                                    }}
-                                                    onError={handleStripeError}
-                                                    submitButtonRef={stripeSubmitRef}
-                                                    hideButton={true}
-                                                />
-                                            </Elements>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
+	if (isLoading || step === "processing") {
+		return (
+			<div className="min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center">
+				<div className="text-center space-y-3">
+					<Loader2 className="w-8 h-8 text-primary animate-spin mx-auto" />
+					<p className="text-xs font-medium text-slate-500">
+						{isLoading
+							? "Đang tải thông tin thanh toán..."
+							: "Đang xử lý kết nối an toàn..."}
+					</p>
+				</div>
+			</div>
+		);
+	}
 
-                            {/* PayPal */}
-                            <div className={`border-b border-slate-200 dark:border-slate-800 transition-colors ${selectedMethod === 'paypal' ? 'bg-blue-50/30' : ''}`}>
-                                <label className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => setSelectedMethod('paypal')}>
-                                    <input type="radio" checked={selectedMethod === 'paypal'} readOnly className="w-4 h-4 accent-primary cursor-pointer mt-0.5" />
-                                    <div className="flex-1 flex items-center justify-between">
-                                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200">PayPal</span>
-                                        <span className="text-[9px] px-1.5 py-0.5 bg-[#003087] text-white font-black rounded-[2px] tracking-tighter">PAYPAL</span>
-                                    </div>
-                                </label>
-                                {selectedMethod === 'paypal' && (
-                                    <div className="px-10 pb-6 pt-1 space-y-3">
-                                        <p className="text-[11px] text-slate-500 leading-relaxed max-w-sm">
-                                            Lưu ý: Bạn chọn PayPal, chúng tôi sẽ điều hướng bạn sang trang thanh toán bảo mật của họ để hoàn tất.
-                                        </p>
-                                        <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20 p-3 flex gap-2">
-                                            <AlertTriangle size={14} className="text-amber-500 flex-shrink-0 mt-0.5" />
-                                            <div className="space-y-1">
-                                                <p className="text-[10px] font-medium text-amber-700 dark:text-amber-400 leading-tight">PayPal không hỗ trợ VND. Số tiền sẽ được quy đổi sang USD.</p>
-                                                <p className="text-xs font-black text-slate-700 dark:text-slate-200">USD tương đương: <span className="text-primary">{formatUsd(totalPrice)}</span></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
+	if (step === "success") {
+		return (
+			<div className="min-h-screen bg-[#fcfcfc] dark:bg-slate-950 flex items-center justify-center p-4 font-sans">
+				<div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-none p-10 text-center border border-slate-200 dark:border-slate-800 shadow-sm">
+					<div className="relative mb-6">
+						<CheckCircle2
+							size={60}
+							className="text-emerald-500 mx-auto"
+						/>
+						<motion.div 
+							initial={{ scale: 0 }}
+							animate={{ scale: 1 }}
+							className="absolute -top-1 -right-1"
+						>
+							<div className="size-4 bg-emerald-500 rounded-full border-4 border-white dark:border-slate-900" />
+						</motion.div>
+					</div>
+					
+					<h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3 uppercase tracking-tight">
+						Hệ thống đã tiếp nhận yêu cầu
+					</h2>
+					<p className="text-slate-500 text-sm mb-8 leading-relaxed">
+						Cảm ơn bạn! Quá trình ghi danh khóa học có thể mất một vài phút để hệ thống xác nhận. Bạn sẽ thấy khóa học trong danh sách của mình sớm thôi.
+					</p>
 
-                            {/* VNPAY */}
-                            <div className={`border-b border-slate-200 dark:border-slate-800 transition-colors ${selectedMethod === 'vnpay' ? 'bg-blue-50/30' : ''}`}>
-                                <label className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => setSelectedMethod('vnpay')}>
-                                    <input type="radio" checked={selectedMethod === 'vnpay'} readOnly className="w-4 h-4 accent-primary cursor-pointer mt-0.5" />
-                                    <div className="flex-1 flex items-center justify-between">
-                                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200">VNPAY</span>
-                                        <span className="text-[9px] px-1.5 py-0.5 bg-red-600 text-white font-black rounded-[2px] tracking-tighter">VNPAY-QR</span>
-                                    </div>
-                                </label>
-                                {selectedMethod === 'vnpay' && (
-                                    <div className="px-10 pb-6 pt-1">
-                                        <p className="text-[11px] text-slate-500 max-w-sm">Sử dụng ứng dụng ngân hàng quét mã QR hoặc thẻ ATM nội địa.</p>
-                                    </div>
-                                )}
-                            </div>
+					<div className="space-y-3">
+						<button
+							onClick={() => navigate("/transactions")}
+							className="w-full bg-primary text-white font-bold py-3.5 rounded-none hover:bg-blue-700 transition-all text-[11px] uppercase tracking-widest"
+						>
+							Xem lịch sử thanh toán
+						</button>
+						<button
+							onClick={() => navigate("/")}
+							className="w-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold py-3.5 border border-slate-200 dark:border-slate-700 rounded-none hover:bg-slate-50 transition-all text-[11px] uppercase tracking-widest"
+						>
+							Về trang chủ
+						</button>
+					</div>
+				</div>
+			</div>
+		);
+	}
 
-                            {/* Mock */}
-                            <div className={`transition-colors ${selectedMethod === 'mock' ? 'bg-blue-50/30' : ''}`}>
-                                <label className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => setSelectedMethod('mock')}>
-                                    <input type="radio" checked={selectedMethod === 'mock'} readOnly className="w-4 h-4 accent-primary cursor-pointer mt-0.5" />
-                                    <div className="flex-1 flex items-center justify-between">
-                                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Dùng thử (Test)</span>
-                                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Sandbox</span>
-                                    </div>
-                                </label>
-                                {selectedMethod === 'mock' && (
-                                    <div className="px-10 pb-6 pt-1">
-                                        <p className="text-[11px] font-bold text-orange-600 italic">Đây là môi trường kiểm thử. Không tốn phí thật.</p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+	return (
+		<div className="min-h-screen bg-[#fcfcfc] dark:bg-slate-950 font-sans">
+			<Header />
 
-                        {/* 2. Compact Order Details */}
-                        <CheckoutItemsList selectedItems={checkoutItems} formatCcy={formatCcy} />
-                    </div>
+			<Elements stripe={stripePromise}>
+				<main className="max-w-5xl mx-auto px-4 py-8">
+				<h1 className="text-xl font-bold text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
+					Thanh toán
+				</h1>
 
-                    {/* Cột Phải: Order Summary Tinh gọn */}
-                    <CheckoutSummary 
-                        originalTotal={originalTotal}
-                        discountAmount={discountAmount}
-                        totalPrice={totalPrice}
-                        agreed={agreed}
-                        setAgreed={setAgreed}
-                        isProcessing={isProcessing}
-                        isStripeProcessing={isStripeProcessing}
-                        handleGlobalPayClick={handleGlobalPayClick}
-                        formatCcy={formatCcy}
-                    />
-                </div>
-            </main>
-        </div>
-    );
+				<div className="lg:flex lg:gap-8 items-start">
+					<div className="lg:w-2/3 space-y-6 min-w-0 flex-shrink-0">
+						<motion.div
+							layout
+							className="bg-white dark:bg-slate-900 rounded-none border border-slate-200 dark:border-slate-800 overflow-hidden shadow-none"
+						>
+							{isLoadingMethods ? (
+								<div className="p-12 text-center">
+									<Loader2 className="w-6 h-6 text-primary animate-spin mx-auto mb-2" />
+									<p className="text-[10px] text-slate-400">
+										Đang kiểm tra các phương thức khả
+										dụng...
+									</p>
+								</div>
+							) : (
+								paymentMethods.map((method) => (
+									<motion.div
+										layout
+										key={method.providerKey}
+										className={`border-b border-slate-200 dark:border-slate-800 last:border-0 transition-colors duration-200 ${
+											selectedMethod ===
+											method.providerKey.toLowerCase()
+												? "bg-blue-50/30"
+												: ""
+										} ${!method.isSupported ? "opacity-60 grayscale-[0.5]" : ""}`}
+									>
+										<label
+											className={`flex items-center gap-3 p-4 transition-all ${
+												method.isSupported
+													? "cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50"
+													: "cursor-not-allowed"
+											}`}
+											onClick={() => {
+												if (method.isSupported) {
+													setSelectedMethod(
+														method.providerKey.toLowerCase() as any,
+													);
+												} else {
+													toast.info(
+														method.description ||
+															method.message ||
+															"Phương thức này không khả dụng cho đơn hàng này.",
+													);
+												}
+											}}
+										>
+											<input
+												type="radio"
+												name="paymentMethod"
+												checked={
+													selectedMethod ===
+													method.providerKey.toLowerCase()
+												}
+												disabled={!method.isSupported}
+												readOnly
+												className="w-4 h-4 accent-primary cursor-pointer mt-0.5"
+											/>
+											<div className="flex-1 flex items-center justify-between">
+												<div className="flex flex-col">
+													<span className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+														{method.displayName}
+														{!method.isSupported && (
+															<span className="text-[8px] px-1 py-0 bg-slate-100 text-slate-500 rounded uppercase">
+																Không hỗ trợ
+															</span>
+														)}
+													</span>
+													{method.isSupported &&
+														method.originalCurrency !==
+															method.convertedCurrency && (
+															<span className="text-[10px] text-slate-500 font-medium">
+																Quy đổi sang{" "}
+																{
+																	method.convertedCurrency
+																}
+															</span>
+														)}
+												</div>
+												<div className="flex gap-1 items-center">
+													{method.providerKey.toLowerCase() ===
+														"card" && (
+														<>
+															<span className="text-[9px] px-1 py-0.5 border border-slate-200 text-slate-400 font-bold rounded-[2px] tracking-tighter bg-white">
+																VISA
+															</span>
+															<span className="text-[9px] px-1 py-0.5 border border-slate-200 text-slate-400 font-bold rounded-[2px] tracking-tighter bg-white">
+																MASTER
+															</span>
+														</>
+													)}
+													<span
+														className={`text-[9px] px-1.5 py-0.5 text-white font-black rounded-[2px] tracking-tight ${
+															method.providerKey.toLowerCase() ===
+															"paypal"
+																? "bg-[#003087]"
+																: method.providerKey.toLowerCase() ===
+																	  "vnpay"
+																	? "bg-red-600"
+																	: method.providerKey.toLowerCase() ===
+																		  "card"
+																		? "bg-[#635bff]"
+																		: "bg-slate-500"
+														}`}
+													>
+														{method.providerKey.toUpperCase()}
+													</span>
+												</div>
+											</div>
+										</label>
+
+										<AnimatePresence initial={false}>
+											{selectedMethod ===
+												method.providerKey.toLowerCase() && (
+												<motion.div
+													initial={{
+														height: 0,
+														opacity: 0,
+													}}
+													animate={{
+														height: "auto",
+														opacity: 1,
+													}}
+													exit={{
+														height: 0,
+														opacity: 0,
+													}}
+													transition={{
+														duration: 0.3,
+														ease: "easeInOut",
+													}}
+													className="overflow-hidden"
+												>
+													<div className="px-6 md:px-10 pb-1 pt-2 space-y-4">
+														{method.providerKey.toLowerCase() ===
+															"card" && (
+															<div className="max-w-sm w-full">
+																<StripePaymentForm
+																		listPrice={checkoutItems.map(
+																			(
+																				item: any,
+																			) =>
+																				item.discountedPrice,
+																		)}
+																		globalCouponCode={
+																			useCartStore.getState()
+																				.globalCode ||
+																			""
+																		}
+																		courseCouponCode={
+																			(isDirect
+																				? directCoupon
+																				: "") ||
+																			""
+																		}
+																		courseId={
+																			isDirect
+																				? Number(
+																						directCourseId,
+																					) ||
+																					undefined
+																				: undefined
+																		}
+																		type={
+																			isDirect
+																				? 1
+																				: undefined
+																		}
+																		formattedAmount={formatCcy(
+																			totalPrice,
+																			checkoutData?.currencyCode,
+																		)}
+																		onSuccess={async (info) => {
+																			setIsStripeProcessing(
+																				false,
+																			);
+																			
+																			// GỌI BACKEND XÁC NHẬN VÀ GHI DANH
+																			try {
+																				await api.post("/checkout/stripe/confirm", {
+																					paymentIntentId: info.transactionId
+																				});
+																				console.log("---> Stripe payment confirmed & enrolled");
+																			} catch (err) {
+																				console.error("Failed to confirm stripe payment on backend:", err);
+																			}
+
+																			setStep(
+																				"success",
+																			);
+																			if (
+																				!isDirect
+																			)
+																				fetchCart();
+																		}}
+																		onError={
+																			handleStripeError
+																		}
+																		submitButtonRef={
+																			stripeSubmitRef
+																		}
+																		hideButton={
+																			true
+																		}
+																	/>
+															</div>
+														)}
+
+														<div className="space-y-3">
+															{method.providerKey.toLowerCase() !==
+																"card" &&
+																method.description && (
+																	<p className="text-[11px] text-slate-500 leading-relaxed max-w-sm italic">
+																		{
+																			method.description
+																		}
+																	</p>
+																)}
+
+															{method.originalCurrency !==
+																method.convertedCurrency && (
+																<div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 p-3 flex gap-2">
+																	<ShieldCheck
+																		size={
+																			14
+																		}
+																		className="text-blue-500 flex-shrink-0 mt-0.5"
+																	/>
+																	<div className="space-y-1">
+																		<p className="text-[10px] font-medium text-blue-700 dark:text-blue-400 leading-tight">
+																			Giá
+																			trị
+																			quy
+																			đổi
+																			chính
+																			thức
+																			(Tỷ
+																			giá:
+																			1{" "}
+																			{
+																				method.originalCurrency
+																			}{" "}
+																			≈{" "}
+																			{
+																				method.exchangeRate
+																			}{" "}
+																			{
+																				method.convertedCurrency
+																			}
+																			)
+																		</p>
+																		<p className="text-xs font-black text-slate-700 dark:text-slate-200">
+																			Số
+																			tiền
+																			thanh
+																			toán:{" "}
+																			<span className="text-primary">
+																				{formatCcy(
+																					method.convertedAmount,
+																					method.convertedCurrency,
+																				)}
+																			</span>
+																		</p>
+																	</div>
+																</div>
+															)}
+														</div>
+													</div>
+												</motion.div>
+											)}
+										</AnimatePresence>
+									</motion.div>
+								))
+							)}
+						</motion.div>
+
+						<CheckoutItemsList
+							selectedItems={checkoutItems}
+							formatCcy={(num) =>
+								formatCcy(num, checkoutData?.currencyCode)
+							}
+						/>
+					</div>
+
+					<div className="lg:w-1/3 min-w-0 flex-shrink-0">
+						<CheckoutSummary
+							originalTotal={originalTotal}
+							discountAmount={discountAmount}
+							totalPrice={totalPrice}
+							agreed={agreed}
+							setAgreed={setAgreed}
+							isProcessing={isProcessing}
+							isStripeProcessing={isStripeProcessing}
+							handleGlobalPayClick={handleGlobalPayClick}
+							formatCcy={(num) =>
+								formatCcy(num, checkoutData?.currencyCode)
+							}
+						/>
+					</div>
+				</div>
+			</main>
+			</Elements>
+		</div>
+	);
 };
 
 export default PaymentPage;

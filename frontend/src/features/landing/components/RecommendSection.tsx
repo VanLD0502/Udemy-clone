@@ -4,7 +4,7 @@ import RecommendList from "./RecommendList";
 import RecommendCard from "./RecommendCard";
 
 // types/recommend.ts
-import type { CourseData, QuizData } from "@/types/data";
+import type { CourseData, QuizData } from "@/features/common/types/data";
 import ExamRecommendCard from "./ExamRecommendCard";
 
 type RecommendSectionProps<T> = {

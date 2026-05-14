@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { discussionService } from "@/services/discussionService";
+import { discussionService } from "@/features/discussions/service";
 import { ArrowUpCircle, MoreVertical } from "lucide-react";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
 
 type QADetailProps = {
     questionId: string;

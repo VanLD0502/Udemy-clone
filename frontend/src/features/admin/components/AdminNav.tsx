@@ -5,11 +5,13 @@ import {
 	BookCheck,
 	BarChart3,
 	Megaphone,
+	DollarSign,
 } from "lucide-react";
 
 // ── Nav config ───────────────────────────────────────────────────────
 const ADMIN_NAV_ITEMS = [
 	{ label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
+	{ label: "Financials", to: "/admin/financials", icon: DollarSign },
 	{ label: "Users", to: "/admin/users", icon: UsersIcon },
 	{ label: "Categories", to: "/admin/categories", icon: BarChart3 },
 	{ label: "Marketing Hub", to: "/admin/marketing", icon: Megaphone },

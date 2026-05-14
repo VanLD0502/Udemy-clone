@@ -9,9 +9,9 @@ import {
 	Edit,
 	GripVertical,
 } from "lucide-react";
-import { quizService, type QuizQuestionRequest } from "@/services/quizService";
+import { quizService, type QuizQuestionRequest } from "@/features/quiz/service";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import { Reorder, useDragControls } from "framer-motion";
 
 interface InlineQuizEditorProps {

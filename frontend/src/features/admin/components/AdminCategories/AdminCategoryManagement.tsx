@@ -12,8 +12,8 @@ import {
 	Clock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { categoryService } from "@/services/categoryService";
-import type { AdminCategory } from "@/types/category";
+import { categoryService } from "@/features/common";
+import type { AdminCategory } from "@/features/common/types/category";
 import { toast } from "sonner";
 import CategoryModal from "./CategoryModal";
 

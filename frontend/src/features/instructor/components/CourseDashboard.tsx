@@ -1,9 +1,9 @@
-import type { CourseViewData } from "@/types/course";
+import type { CourseViewData } from "@/features/common/types/course";
 import { Bell, Plus, Search } from "lucide-react";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 import InstructorCourseCard from "./InstructorCourseCard";
 

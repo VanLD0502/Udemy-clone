@@ -1,20 +1,19 @@
-import React from "react";
-import { CourseStatus } from "@/types/course";
-import { ReviewStatus } from "@/services/adminService";
+import { CourseStatus } from "@/features/common/types/course";
+import { ReviewStatus } from "@/features/admin";
 
 export const STATUS_LABELS: Record<CourseStatus, string> = {
-    [CourseStatus.Draft]: "Draft",
-    [CourseStatus.PendingReview]: "Pending Review",
-    [CourseStatus.Published]: "Published",
-    [CourseStatus.Archived]: "Archived",
-    [CourseStatus.Rejected]: "Rejected",
-    [CourseStatus.Reviewing]: "Reviewing",
+	[CourseStatus.Draft]: "Draft",
+	[CourseStatus.PendingReview]: "Pending Review",
+	[CourseStatus.Published]: "Published",
+	[CourseStatus.Archived]: "Archived",
+	[CourseStatus.Rejected]: "Rejected",
+	[CourseStatus.Reviewing]: "Reviewing",
 };
 
 export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
-    [ReviewStatus.Reviewing]: "Reviewing",
-    [ReviewStatus.Accepted]: "Accepted",
-    [ReviewStatus.Rejected]: "Rejected",
+	[ReviewStatus.Reviewing]: "Reviewing",
+	[ReviewStatus.Accepted]: "Accepted",
+	[ReviewStatus.Rejected]: "Rejected",
 };
 
 export const StatusBadge = ({ status }: { status: CourseStatus }) => {

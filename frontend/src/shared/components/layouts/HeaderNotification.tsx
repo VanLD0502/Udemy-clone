@@ -2,8 +2,8 @@ import React from "react";
 import { Bell, BookOpen, CheckCircle, Tag, MessageSquare, ShieldCheck, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import BaseDropdown from "@/features/auth/components/BaseDropDown";
-import { useNotificationStore } from "@/stores/useNotificationStore";
-import { adminService } from "@/services/adminService";
+import { useNotificationStore } from "@/features/notifications/store";
+import { adminService } from "@/features/admin";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 

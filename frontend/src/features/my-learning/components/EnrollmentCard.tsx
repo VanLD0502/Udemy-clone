@@ -62,7 +62,7 @@ const EnrollmentCard = ({ enrollment }: EnrollmentCardProps) => {
 					</div>
 					<div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
 						<div
-							className="h-full bg-primary transition-all duration-1000 ease-out"
+							className="h-full bg-primary"
 							style={{ width: `${enrollment.progress}%` }}
 						/>
 					</div>

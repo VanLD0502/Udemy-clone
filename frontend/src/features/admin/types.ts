@@ -2,7 +2,7 @@
  * Admin feature type definitions.
  * Extracted from services/adminService.ts.
  */
-import { CourseStatus } from "@/types/course";
+import { CourseStatus } from "@/features/common/types/course";
 
 export { CourseStatus };
 

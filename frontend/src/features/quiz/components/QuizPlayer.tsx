@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Send, Clock, AlertCircle } from "lucide-react";
-import { quizService } from "@/services/quizService";
+import { quizService } from "@/features/quiz/service";
 import { Button } from "@/shared/components/ui/button"; // Giả định có shadcn/ui button
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 interface Question {
     content: string;
@@ -99,7 +100,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quizId, onComplete }) => {
         }
     };
 
-    if (loading) return <div className="p-10 text-center">Loading quiz...</div>;
+    if (loading) return <LoadingScreen />;
     if (!quiz) return <div className="p-10 text-center text-red-500">Quiz not found.</div>;
 
     const currentQuestion = quiz.questions[currentIdx];

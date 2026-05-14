@@ -1,7 +1,7 @@
 import React from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import { ChevronRight } from "lucide-react";
-import { type StructuredFeedbackItem, type StructuredFeedback } from "@/stores/useReviewStore";
+import { type StructuredFeedbackItem, type StructuredFeedback } from "@/features/admin/store";
 
 interface FeedbackSectionProps {
     title: string;

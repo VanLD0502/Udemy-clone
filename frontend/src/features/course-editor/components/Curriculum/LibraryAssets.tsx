@@ -5,7 +5,8 @@ import {
 	Trash2,
 	MousePointerClick,
 } from "lucide-react";
-import api from "@/lib/axios";
+import LoadingScreen from "@/shared/components/LoadingScreen";
+import api from "@/shared/lib/axios";
 
 type AssetStatus = "Processing" | "Success" | "Failed";
 
@@ -101,9 +102,9 @@ export default function LibraryAssets({
 							<tr className="border-b border-slate-50">
 								<td
 									colSpan={5}
-									className="p-4 text-sm text-slate-500"
+									className="p-4 text-sm text-slate-500 text-center"
 								>
-									Loading...
+									<LoadingScreen fullScreen={false} />
 								</td>
 							</tr>
 						)}

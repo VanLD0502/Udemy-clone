@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import Header from "@/shared/components/layouts/Header";
 import LandingFooter from "@/features/landing/components/LandingFooter";
-import api from "@/lib/axios";
-import { type Course, CourseLevel } from "@/types";
+import api from "@/shared/lib/axios";
+import { type Course, CourseLevel } from "@/features/common/types";
 import CourseSearchItem from "@/features/search/components/CourseSearchItem";
 import FilterSection from "@/features/search/components/FilterSection";
 import {
@@ -16,6 +16,7 @@ import {
 	Star,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 const SearchPage = () => {
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -239,12 +240,12 @@ const SearchPage = () => {
 									initial={{ opacity: 0 }}
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
-									className="py-32 flex flex-col items-center justify-center text-slate-400"
+									className="py-32"
 								>
-									<Loader2 className="size-12 animate-spin mb-6 text-primary" />
-									<p className="font-black uppercase tracking-widest text-xs">
-										Analyzing the hive mind...
-									</p>
+									<LoadingScreen
+										fullScreen={false}
+										message="Analyzing the hive mind..."
+									/>
 								</motion.div>
 							) : courses.length > 0 ? (
 								<motion.div

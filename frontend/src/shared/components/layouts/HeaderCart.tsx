@@ -2,8 +2,8 @@ import React, { useEffect } from "react";
 import { ShoppingCart, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import BaseDropdown from "@/features/auth/components/BaseDropDown";
-import { useCartStore } from "@/stores/useCartStore";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { useCartStore } from "@/features/cart/store";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 
 const HeaderCart = () => {
 	const { items, fetchCart, removeItem, allItemsTotalInfo } = useCartStore();

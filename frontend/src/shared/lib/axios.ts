@@ -1,5 +1,5 @@
-import { authService } from "@/services/authService";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { authService } from "@/features/auth/service";
+import { useAuthStore } from "@/features/auth/store";
 import axios from "axios";
 import { config } from "zod";
 

@@ -1,5 +1,6 @@
 import { ChevronRight, User, AlertCircle, Globe, Star } from "lucide-react";
-import type { Course } from "@/types";
+import { Link } from "react-router-dom";
+import type { Course } from "@/features/common/types";
 
 const CourseDescription = ({ course }: { course: Course }) => {
 	const avgRating = course.rating ?? 0;
@@ -44,7 +45,7 @@ const CourseDescription = ({ course }: { course: Course }) => {
 
 	return (
 		<div className="bg-[#1c1d1f] text-white pb-12 md:pb-16 pt-3 font-sans">
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-12">
+			<div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 flex flex-col lg:flex-row gap-12">
 				<div className="lg:w-2/3 lg:pr-8">
 					{/* Breadcrumbs */}
 					<div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#cec0fc] mb-6">
@@ -100,12 +101,12 @@ const CourseDescription = ({ course }: { course: Course }) => {
 							<User size={18} />
 							<span>
 								Created by{" "}
-								<a
-									className="text-[#cec0fc] underline"
-									href="#"
+								<Link
+									className="text-[#cec0fc] underline hover:text-[#b39ff7] transition-colors"
+									to={`/instructor/${course.instructorId}`}
 								>
 									{instructorName}
-								</a>
+								</Link>
 							</span>
 						</div>
 						<div className="flex items-center gap-2">

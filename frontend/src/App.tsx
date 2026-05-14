@@ -3,6 +3,7 @@ import {
 	Navigate,
 	RouterProvider,
 } from "react-router-dom";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 import LoginPage from "./features/auth/pages/LoginPage.tsx";
 import RegisterPage from "./features/auth/pages/RegisterPage.tsx";
 import LandingPage from "./features/landing/pages/LandingPage.tsx";
@@ -13,16 +14,8 @@ import { useEffect, useState } from "react";
 import { authService } from "./features/auth/service.ts";
 import { useAuthStore } from "./features/auth/store.ts";
 import Profile from "./features/landing/pages/Profile.tsx";
-import CreateExamPage from "./features/workspace/components/Exam/WorkspaceCreateExam.tsx";
-import Workspace from "./features/landing/pages/Workspace.tsx";
-import { SidebarProvider } from "./shared/components/ui/sidebar.tsx";
-import WorkspaceCourses from "./features/workspace/components/WorkspaceCourses.tsx";
-import WorkspaceExam from "./features/workspace/components/Exam/WorkspaceExam.tsx";
 import QuizEditPage from "./features/quiz/pages/QuizEditPage.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import ExamDetailPage from "./features/exam/pages/ExamDetailPage.tsx";
-import ExamDoInfoPage from "./features/landing/pages/ExamDoInfoPage.tsx";
-import ExamDoPage from "./features/exam/pages/ExamDoPage.tsx";
 import ProtectedRoute from "./shared/components/ProtectedRoute.tsx";
 import PermissionProtectedRoute from "./shared/components/PermissionProtectedRoute.tsx";
 import { Dashboard } from "./features/landing/pages/Dashboard.tsx";
@@ -33,12 +26,14 @@ import Forbidden from "./features/landing/pages/ForbiddenPage.tsx";
 import CheckoutPage from "./features/cart/pages/CheckoutPage.tsx";
 import CourseDashboard from "./features/instructor/components/CourseDashboard.tsx";
 import InstructorEditProfile from "./features/instructor/components/InstructorEditProfile.tsx";
-import CourseEdit from "./features/course-editor/components/CourseSubEditPage/CourseEdit.tsx";
-import CourseEditBasicInfo from "./features/course-editor/components/CourseSubEditPage/CourseEditBasicInfo.tsx";
-import CourseCurriculum from "./features/course-editor/components/CourseSubEditPage/CourseCurriculum.tsx";
-import CourseEditPricing from "./features/course-editor/components/CourseSubEditPage/CourseEditPricing.tsx";
-import CourseEditPromotion from "./features/course-editor/components/CourseSubEditPage/CourseEditPromotion.tsx";
-import CourseIntendedLearners from "./features/course-editor/components/CourseSubEditPage/CourseIntendedLearners.tsx";
+import {
+	CourseEditPage,
+	CourseEditBasicInfoPage,
+	CourseCurriculumPage,
+	CourseEditPricingPage,
+	CourseEditPromotionPage,
+	CourseIntendedLearnersPage,
+} from "./features/course-editor";
 import NotFound from "./features/landing/pages/NotFound.tsx";
 import CourseViewPage from "./features/courses/pages/CourseViewPage.tsx";
 import SearchPage from "./features/landing/pages/SearchPage.tsx";
@@ -56,6 +51,13 @@ import ExplorePage from "./features/courses/pages/ExplorePage.tsx";
 import QuizPlayerPage from "./features/quiz/pages/QuizPlayerPage.tsx";
 import MyLearningPage from "./features/my-learning/pages/MyLearningPage.tsx";
 import MarketingHubPage from "./features/admin/pages/MarketingHub/MarketingHubPage.tsx";
+import PaymentSuccessPage from "./features/cart/pages/PaymentSuccessPage.tsx";
+import PaymentFailedPage from "./features/cart/pages/PaymentFailedPage.tsx";
+import InstructorProfilePage from "./features/instructor/pages/InstructorProfilePage.tsx";
+import MockPaymentPage from "./features/cart/pages/MockPaymentPage.tsx";
+import RevenuePage from "./features/instructor/pages/RevenuePage.tsx";
+import { Reports } from "./features/instructor/pages/Reports.tsx";
+import FinancialDashboard from "./features/admin/pages/FinancialDashboard.tsx";
 
 const router = createBrowserRouter([
 	// --- PUBLIC ROUTES (Ai cũng vào được) ---
@@ -64,9 +66,13 @@ const router = createBrowserRouter([
 	{ path: "/login", element: <LoginPage /> },
 	{ path: "/register", element: <RegisterPage /> },
 	{ path: "/search", element: <SearchPage /> },
-	{ path: "/courses/:categorySlug/:subCategorySlug?", element: <ExplorePage /> },
+	{
+		path: "/courses/:categorySlug/:subCategorySlug?",
+		element: <ExplorePage />,
+	},
 	{ path: "/courses/", element: <Dashboard /> },
 	{ path: "/course/:courseSlug", element: <CourseDetailPage /> },
+	{ path: "/instructor/:id", element: <InstructorProfilePage /> },
 	{ path: "/course/quiz/:quizId", element: <QuizPlayerPage /> }, // New Quiz Route
 	{
 		path: "/instructor",
@@ -78,6 +84,8 @@ const router = createBrowserRouter([
 			},
 			{ path: "courses", element: <CourseDashboard /> },
 			{ path: "profile", element: <InstructorEditProfile /> },
+			{ path: "revenue", element: <RevenuePage /> },
+			{ path: "reports", element: <Reports /> },
 		],
 	},
 	{
@@ -93,37 +101,34 @@ const router = createBrowserRouter([
 		element: <CourseViewPage />,
 	},
 	{
-		path: "test",
+		path: "/payment/success",
+		element: <PaymentSuccessPage />,
+	},
+	{
+		path: "/payment/failed",
+		element: <PaymentFailedPage />,
+	},
+	{
+		path: "/payment/mock",
+		element: <MockPaymentPage />,
+	},
+	{
+		path: "/test",
 		element: <TestPage />,
 	},
-
 	// --- PROTECTED ROUTES (Cần đăng nhập) ---
 	{
 		element: <ProtectedRoute />,
 		children: [
-			{
-				path: "/workspace",
-				element: (
-					<SidebarProvider>
-						<Workspace />
-					</SidebarProvider>
-				),
-				children: [
-					{ index: true, element: <WorkspaceExam /> },
-					{ path: "courses", element: <WorkspaceCourses /> },
-					{ path: "exams", element: <WorkspaceExam /> },
-					{ path: "exams/create", element: <CreateExamPage /> },
-				],
-			},
 			{ path: "/profile", element: <Profile /> },
 			{ path: "/my-learning", element: <MyLearningPage /> },
-			{ path: "/instructor/course/:courseId/quiz/:quizId/edit", element: <QuizEditPage /> },
-			{ path: "exams/:examId/details", element: <ExamDetailPage /> },
-			{ path: "exams/:examId/prepare", element: <ExamDoInfoPage /> },
-			{ path: "exams/:examId/do", element: <ExamDoPage /> },
+			{
+				path: "/instructor/course/:courseId/quiz/:quizId/edit",
+				element: <QuizEditPage />,
+			},
 			{
 				path: "/instructor/course/:courseId/manage",
-				element: <CourseEdit />, // Đây là Layout chứa Sidebar và <Outlet />
+				element: <CourseEditPage />, // Đây là Layout chứa Sidebar và <Outlet />
 				children: [
 					// Khi vào link manage, tự động nhảy vào intended-learners
 					{
@@ -132,16 +137,19 @@ const router = createBrowserRouter([
 					},
 					{
 						path: "intended-learners",
-						element: <CourseIntendedLearners />,
+						element: <CourseIntendedLearnersPage />,
 					},
-					{ path: "basic-info", element: <CourseEditBasicInfo /> },
+					{
+						path: "basic-info",
+						element: <CourseEditBasicInfoPage />,
+					},
 					{
 						path: "curriculum",
-						element: <CourseCurriculum />,
+						element: <CourseCurriculumPage />,
 					},
 					{
 						path: "pricing",
-						element: <CourseEditPricing />,
+						element: <CourseEditPricingPage />,
 					},
 					{
 						path: "publish",
@@ -149,7 +157,7 @@ const router = createBrowserRouter([
 					},
 					{
 						path: "promotions",
-						element: <CourseEditPromotion />,
+						element: <CourseEditPromotionPage />,
 					},
 				],
 			},
@@ -192,6 +200,10 @@ const router = createBrowserRouter([
 								path: "marketing",
 								element: <MarketingHubPage />,
 							},
+							{
+								path: "financials",
+								element: <FinancialDashboard />,
+							},
 							// { path: "dashboard", element: <AdminDashboard /> },
 							// { path: "users", element: <AdminUsers /> },
 							// { path: "reports", element: <AdminReports /> },
@@ -227,10 +239,7 @@ const router = createBrowserRouter([
 
 	// 404
 	{ path: "/forbidden", element: <Forbidden /> },
-	{
-		path: "*",
-		element: <NotFound />,
-	},
+	{ path: "*", element: <NotFound /> },
 ]);
 
 const queryClient = new QueryClient();
@@ -267,7 +276,7 @@ function App() {
 	}, []);
 
 	if (isInitializing) {
-		return <div>Loading</div>;
+		return <LoadingScreen />;
 	}
 
 	return (

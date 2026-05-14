@@ -16,8 +16,8 @@ import {
 	BadgeCheck,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuthStore } from "@/stores/useAuthStore";
-import type { User } from "@/types/user";
+import { useAuthStore } from "@/features/auth/store";
+import type { User } from "@/features/common/types/user";
 import HeaderCart from "./HeaderCart";
 import UserDropdown from "@/features/auth/components/UserDropdown";
 import HeaderNavLinks from "./HeaderNavLinks";

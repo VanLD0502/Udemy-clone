@@ -4,7 +4,7 @@ import CourseViewTabs from "./CourseViewTabs";
 import CourseContent from "@/features/courses/components/CourseContent";
 import TabOverview from "./TabOverview";
 import QAMain from "./QA/QAMain";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import { ChevronLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -12,7 +12,7 @@ import {
 	type Lecture,
 	type Course,
 	CurriculumItemClass,
-} from "@/types";
+} from "@/features/common/types";
 
 type CourseViewMainLayoutProps = {
 	lecture: Lecture;

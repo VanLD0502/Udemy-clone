@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import type { Course } from "@/types";
+import type { Course } from "@/features/common/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
 
 type TabOverviewProps = {

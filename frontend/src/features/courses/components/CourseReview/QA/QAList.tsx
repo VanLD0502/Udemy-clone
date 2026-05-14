@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import {
 	Select,
 	SelectContent,
@@ -18,7 +18,7 @@ import { Button } from "@/shared/components/ui/button";
 import { ChevronDown, Check, ArrowUpCircle, MessageSquare, PlayCircle } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { discussionService } from "@/services/discussionService";
+import { discussionService } from "@/features/discussions/service";
 
 type QAListProps = {
 	onSelectQuestion: (id: string) => void;

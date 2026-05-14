@@ -11,7 +11,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Lock, UserCircle2, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { adminService } from "@/services/adminService";
+import { adminService } from "@/features/admin";
 
 interface AdminSessionLockModalProps {
 	isOpen: boolean;

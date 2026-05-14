@@ -1,12 +1,12 @@
 import { useEffect } from "react";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { useNotificationStore, mapBackendTypeToFrontend } from "@/stores/useNotificationStore";
-import { useCartStore } from "@/stores/useCartStore";
+import { useAuthStore } from "@/features/auth/store";
+import { useNotificationStore, mapBackendTypeToFrontend } from "@/features/notifications/store";
+import { useCartStore } from "@/features/cart/store";
 import {
 	reviewNotificationService,
 	type ReviewAuthorizationPayload,
-} from "@/services/reviewNotificationService";
-import { notificationService } from "@/services/notificationService";
+} from "@/features/notifications";
+import { notificationService } from "@/features/notifications/service";
 import { toast } from "sonner";
 
 export const NotificationManager = () => {

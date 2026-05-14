@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import {
 	Dialog,
 	DialogContent,

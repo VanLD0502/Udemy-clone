@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import Header from "@/shared/components/layouts/Header";
-import { useCartStore } from "@/stores/useCartStore";
+import { useCartStore } from "@/features/cart/store";
 import CartItem from "@/features/cart/components/CartItem";
 import OrderSummary from "@/features/cart/components/OrderSummary";
 import { ShoppingBag, ArrowLeft } from "lucide-react";

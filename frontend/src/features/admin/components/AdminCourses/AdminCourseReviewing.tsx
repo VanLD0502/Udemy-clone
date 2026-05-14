@@ -3,10 +3,11 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
 import CustomPagination from "@/shared/components/utils/CustomPagination";
-import { ReviewStatus } from "@/services/adminService";
+import { ReviewStatus } from "@/features/admin";
 import { ReviewStatusBadge, REVIEW_STATUS_LABELS } from "@/shared/components/utils/StatusBadge";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { useCallback, useEffect, useState } from "react";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 // Types
 export interface ReviewListItem {
@@ -160,7 +161,7 @@ const AdminCourseReviewing = () => {
 										colSpan={6}
 										className="px-6 py-12 text-center text-slate-400"
 									>
-										Loading...
+										<LoadingScreen fullScreen={false} />
 									</td>
 								</tr>
 							) : reviews.length === 0 ? (

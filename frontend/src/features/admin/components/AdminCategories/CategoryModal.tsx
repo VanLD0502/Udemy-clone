@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { X, Image as ImageIcon, Save, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { AdminCategory, BaseCategory } from "@/types/category";
-import { categoryService } from "@/services/categoryService";
+import type { AdminCategory, BaseCategory } from "@/features/common/types/category";
+import { categoryService } from "@/features/common";
 import { toast } from "sonner";
 
 interface CategoryModalProps {

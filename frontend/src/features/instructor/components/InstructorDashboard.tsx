@@ -1,8 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { GraduationCap, LayoutDashboard, User } from "lucide-react";
+import { GraduationCap, LayoutDashboard, User, TrendingUp } from "lucide-react";
 import NavItem from "./InstructorNav";
-import UserInfo from "@/features/auth/components/UserInfo";
-import { useAuthStore } from "@/stores/useAuthStore";
+import { useAuthStore } from "@/features/auth/store";
 
 const InstructorDashboard = () => {
 	const user = useAuthStore((state) => state.user);
@@ -24,12 +23,21 @@ const InstructorDashboard = () => {
 						</NavLink>
 					</div>
 
-					<div className="pt-2"></div>
-					<nav className="flex-1 px-4 space-y-1">
+					<nav className="flex-1 px-4 pt-4 space-y-1">
 						<NavItem
 							icon={<LayoutDashboard size={20} />}
 							label="Courses"
 							href="/instructor/courses"
+						/>
+						<NavItem
+							icon={<TrendingUp size={20} />}
+							label="Revenue"
+							href="/instructor/revenue"
+						/>
+						<NavItem
+							icon={<GraduationCap size={20} />}
+							label="Reports"
+							href="/instructor/reports"
 						/>
 						<NavItem
 							icon={<User size={20} />}

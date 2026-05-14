@@ -6,7 +6,7 @@ import {
 	useGoogleLogin,
 	useGoogleOneTapLogin,
 } from "@react-oauth/google";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import ReviewModal from "./ReviewModal";
 import { Star } from "lucide-react";
 

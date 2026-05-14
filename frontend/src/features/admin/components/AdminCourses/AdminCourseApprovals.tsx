@@ -17,8 +17,9 @@ import {
 	adminService,
 	type AdminCourseListParams,
 	CourseStatus,
-} from "@/services/adminService";
-import api from "@/lib/axios";
+} from "@/features/admin";
+import api from "@/shared/lib/axios";
+import LoadingScreen from "@/shared/components/LoadingScreen";
 
 // Types
 export interface CourseListItem {
@@ -211,7 +212,7 @@ const AdminCourseApprovals = () => {
 										colSpan={6}
 										className="px-6 py-12 text-center text-slate-400"
 									>
-										Loading...
+										<LoadingScreen fullScreen={false} />
 									</td>
 								</tr>
 							) : courses.length === 0 ? (

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Trash2, Heart, Star, StarHalf, ShoppingCart, Loader2 } from "lucide-react";
-import type { CartItemResponse } from "@/types/cart";
-import { useCartStore } from "@/stores/useCartStore";
+import type { CartItemResponse } from "@/features/common/types/cart";
+import { useCartStore } from "@/features/cart/store";
 import { Link } from "react-router-dom";
-import { getMediaUrl } from "@/lib/mediaUtils";
+import { getMediaUrl } from "@/shared/lib/mediaUtils";
 
 interface CartItemProps {
 	item: CartItemResponse;

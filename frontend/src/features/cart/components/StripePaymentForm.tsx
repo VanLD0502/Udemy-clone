@@ -6,14 +6,15 @@ import {
 	useStripe,
 	useElements,
 } from "@stripe/react-stripe-js";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 import { Loader2, ShieldCheck } from "lucide-react";
 
 interface StripePaymentFormProps {
 	listPrice: number[];
 	globalCouponCode?: string;
+	courseCouponCode?: string;
 	formattedAmount: string;
-	courseId?: string;
+	courseId?: number;
 	type?: number;
 	onSuccess: (info: any) => void;
 	onError?: () => void;
@@ -21,16 +22,17 @@ interface StripePaymentFormProps {
 	hideButton?: boolean;
 }
 
-export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({ 
-	listPrice, 
-	globalCouponCode, 
-	formattedAmount, 
+export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
+	listPrice,
+	globalCouponCode,
+	courseCouponCode,
+	formattedAmount,
 	courseId,
 	type,
-	onSuccess, 
-	onError, 
-	submitButtonRef, 
-	hideButton 
+	onSuccess,
+	onError,
+	submitButtonRef,
+	hideButton,
 }) => {
 	const stripe = useStripe();
 	const elements = useElements();
@@ -59,11 +61,12 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 		try {
 			// 1. Tạo đơn hàng và lấy clientSecret
 			const response = await api.post("/Checkout", {
-				listPrice: listPrice, 
+				listPrice: listPrice,
 				providerKey: "card",
 				globalCouponCode: globalCouponCode || "",
+				courseCouponCode: courseCouponCode || "",
 				courseId,
-				type
+				type,
 			});
 
 			const { clientSecret } = response.data;
@@ -83,7 +86,10 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 			}
 
 			if (result.paymentIntent?.status === "succeeded") {
-				onSuccess({ ...response.data, transactionId: result.paymentIntent.id });
+				onSuccess({
+					...response.data,
+					transactionId: result.paymentIntent.id,
+				});
 			}
 		} catch (err: any) {
 			console.error("Payment error:", err);
@@ -94,8 +100,11 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 	};
 
 	return (
-		<form onSubmit={handleSubmit} className="space-y-4">
-			<div className="space-y-4">
+		<form
+			onSubmit={handleSubmit}
+			className="space-y-4 pb-4 w-full overflow-x-hidden"
+		>
+			<div className="space-y-4 w-full">
 				<div>
 					<label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
 						Tên trên thẻ
@@ -104,9 +113,11 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 						type="text"
 						required
 						value={nameOnCard}
-						onChange={(e) => setNameOnCard(e.target.value.toUpperCase())}
+						onChange={(e) =>
+							setNameOnCard(e.target.value.toUpperCase())
+						}
 						placeholder="NGUYEN VAN A"
-						className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus:border-primary outline-none transition-all placeholder:text-slate-300 font-bold text-sm text-slate-900 dark:text-white"
+						className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus:border-primary outline-none placeholder:text-slate-300 font-bold text-sm text-slate-900 dark:text-white"
 					/>
 				</div>
 
@@ -114,8 +125,10 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 					<label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
 						Số thẻ
 					</label>
-					<div className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus-within:border-primary transition-all">
-						<CardNumberElement options={{ ...elementOptions, showIcon: true }} />
+					<div className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus-within:border-primary">
+						<CardNumberElement
+							options={{ ...elementOptions, showIcon: true }}
+						/>
 					</div>
 				</div>
 
@@ -124,7 +137,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 						<label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
 							Hạn dùng
 						</label>
-						<div className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus-within:border-primary transition-all">
+						<div className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus-within:border-primary">
 							<CardExpiryElement options={elementOptions} />
 						</div>
 					</div>
@@ -132,7 +145,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 						<label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
 							CVC
 						</label>
-						<div className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus-within:border-primary transition-all">
+						<div className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none focus-within:border-primary">
 							<CardCvcElement options={elementOptions} />
 						</div>
 					</div>
@@ -143,7 +156,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 				ref={submitButtonRef}
 				type="submit"
 				disabled={!stripe || loading}
-				className={`${hideButton ? 'hidden' : 'w-full bg-primary text-white font-bold py-3 rounded-none transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-4 text-sm'}`}
+				className={`${hideButton ? "hidden" : "w-full bg-primary text-white font-bold py-3 rounded-none flex items-center justify-center gap-2 disabled:opacity-50 mt-4 text-sm"}`}
 			>
 				{loading ? (
 					<Loader2 className="animate-spin size-4" />

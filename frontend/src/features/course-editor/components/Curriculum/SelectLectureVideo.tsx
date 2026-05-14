@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, UploadCloud, Library } from "lucide-react";
 import LibraryAssets, { type LibraryAssetItem } from "./LibraryAssets";
-import api from "@/lib/axios";
+import api from "@/shared/lib/axios";
 
 export default function SelectLectureVideo({
 	onClose,

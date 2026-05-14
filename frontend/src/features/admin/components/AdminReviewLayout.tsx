@@ -3,11 +3,11 @@ import { Outlet, useParams } from "react-router-dom";
 import AdminReviewHeader from "./AdminReviewHeader";
 import { AdminSessionLockModal } from "./AdminSessionLockModal";
 import { Loader2 } from "lucide-react";
-import { adminService, ReviewStatus, type CourseReviewSession } from "@/services/adminService";
+import { adminService, ReviewStatus, type CourseReviewSession } from "@/features/admin";
 import { toast } from "sonner";
-import { reviewNotificationService } from "@/services/reviewNotificationService";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { useReviewStore } from "@/stores/useReviewStore";
+import { reviewNotificationService } from "@/features/notifications";
+import { useAuthStore } from "@/features/auth/store";
+import { useReviewStore } from "@/features/admin/store";
 
 const AdminReviewLayout = () => {
 	const { courseId } = useParams();
