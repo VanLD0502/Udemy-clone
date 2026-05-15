@@ -98,6 +98,12 @@ public static class ApiConfiguration
         {
             var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
             
+            // Sync Market Rates every day at 12:00 AM
+            recurringJobManager.AddOrUpdate<ELearning.Infrastructure.Services.BackgroundJobs.ExchangeRateBackgroundJob>(
+                "sync-market-rates",
+                job => job.SyncMarketRatesAsync(),
+                Cron.Daily(0));
+
             // Release pending balances every day at 1:00 AM
             recurringJobManager.AddOrUpdate<ELearning.Infrastructure.Services.BackgroundJobs.RevenueBackgroundJobs>(
                 "release-pending-balances",

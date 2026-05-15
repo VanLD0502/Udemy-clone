@@ -11,6 +11,8 @@ public class Currency
     public int Id { get; set; }
     public string Code { get; set; } = null!;
     public decimal ExchangeRate { get; set; }
+    public decimal MarketRate { get; set; }
+    public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
     public RoundingType RoundingType { get; set; }
     public string Symbol { get; set; } = null!;
     public decimal Price { get; set; }

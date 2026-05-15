@@ -38,6 +38,7 @@ public class GetPayoutHistoryHandler : IRequestHandler<GetPayoutHistoryQuery, Re
             Amount = pr.Amount,
             Status = pr.Status.ToString(),
             PaymentProvider = pr.InstructorPaymentMethod.Provider.ToString(),
+            ProviderValue = pr.InstructorPaymentMethod.ProviderValue,
             CreatedAt = pr.CreatedAt,
             ProcessedAt = pr.ProcessedAt,
             AdminNote = pr.AdminNote

@@ -8,6 +8,7 @@ public class StatisticsOverviewDto
     public decimal MonthlyEarnings { get; set; }
     public decimal AvailableBalance { get; set; }
     public decimal PendingBalance { get; set; }
+    public decimal TotalRefunded { get; set; }
 }
 
 

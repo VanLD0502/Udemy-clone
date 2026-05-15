@@ -168,4 +168,9 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
         return await query.CountAsync();
     }
+
+    public async Task<decimal> SumAsync(Expression<Func<T, bool>> predicate, Expression<Func<T, decimal>> selector)
+    {
+        return await _dbSet.Where(predicate).SumAsync(selector);
+    }
 }

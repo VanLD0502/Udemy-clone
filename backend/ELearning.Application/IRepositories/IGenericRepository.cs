@@ -27,6 +27,7 @@ namespace ELearning.Application.IRepositories
         void RemoveRange(IEnumerable<T> entities);
 
         Task<int> CountAsync(Expression<Func<T, bool>> predicate);
+        Task<decimal> SumAsync(Expression<Func<T, bool>> predicate, Expression<Func<T, decimal>> selector);
         Task<List<T>> GetPageAsync(int pageNumber, int pageSize, Expression<Func<T, bool>>? predicate = null, Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null, CancellationToken cancellationToken = default, params Expression<Func<T, object>>[] includes);
         Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, string[] includes);
     }

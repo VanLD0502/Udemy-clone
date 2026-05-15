@@ -10,6 +10,7 @@ public class PayoutEligibilityDto
     public bool IsEligible { get; set; }
     public string Reason { get; set; } = string.Empty;
     public decimal AvailableBalance { get; set; }
+    public decimal MinPayoutAmount { get; set; }
 }
 
 public record CheckPayoutEligibilityQuery : IRequest<Result<PayoutEligibilityDto>>;
@@ -36,7 +37,8 @@ public class CheckPayoutEligibilityHandler : IRequestHandler<CheckPayoutEligibil
         {
             IsEligible = eligibility.IsEligible,
             Reason = eligibility.Reason,
-            AvailableBalance = balances.AvailableBalance
+            AvailableBalance = balances.AvailableBalance,
+            MinPayoutAmount = 100.00m // Define your min payout threshold here or get from config
         };
 
         return Result<PayoutEligibilityDto>.Success(dto);

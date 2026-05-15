@@ -3,6 +3,7 @@ using ELearning.Application.Common;
 using ELearning.Application.Interfaces;
 using ELearning.Application.IRepositories;
 using ELearning.Domain.Entities;
+using ELearning.Domain.Enums;
 using MediatR;
 
 namespace ELearning.Application.Features.Instructors.Queries.GetStatisticsOverview;
@@ -37,13 +38,18 @@ public class GetStatisticsOverviewHandler : IRequestHandler<GetStatisticsOvervie
         var courses = await _unitOfWork.Repository<Course>().GetAllAsync(c => c.InstructorId == instructorId);
         var courseIds = courses.Select(c => c.Id).ToList();
         
-        var enrollments = await _unitOfWork.Repository<Enrollment>().GetAllAsync(e => courseIds.Contains(e.CourseId));
-        var totalStudents = enrollments.Select(e => e.UserId).Distinct().Count();
+        var enrollmentsCount = await _unitOfWork.Repository<Enrollment>().CountAsync(e => courseIds.Contains(e.CourseId));
+        var totalStudents = enrollmentsCount;
 
         // Revenue calculations
         var balances = await _revenueService.GetBalancesAsync(instructorId);
         var now = DateTime.UtcNow;
         var monthlyEarnings = await _revenueService.CalculateMonthlyEarningsAsync(instructorId, now.Year, now.Month);
+
+        // Total Refunded
+        var totalRefunded = await _unitOfWork.Repository<WalletTransaction>()
+            .GetAllAsync(t => t.Wallet.InstructorId == instructorId && t.Type == TransactionType.Refund);
+        var totalRefundedAmount = totalRefunded.Sum(t => t.Amount);
 
         var dto = new StatisticsOverviewDto
         {
@@ -52,6 +58,7 @@ public class GetStatisticsOverviewHandler : IRequestHandler<GetStatisticsOvervie
             TotalEarnings = balances.TotalEarnings,
             AvailableBalance = balances.AvailableBalance,
             PendingBalance = balances.PendingBalance,
+            TotalRefunded = Math.Abs(totalRefundedAmount), // Refund amount might be negative in some systems, but we want positive for display
             MonthlyEarnings = monthlyEarnings
         };
 

@@ -23,7 +23,7 @@ public class InstructorRevenueService : IInstructorRevenueService
             var order = await _unitOfWork.Repository<Order>()
                 .GetByIdAsync(orderId, includes: [o => o.OrderItems]);
 
-            if (order == null || order.Status != OrderStatus.Paid)
+            if (order == null || (order.Status != OrderStatus.Paid && order.Status != OrderStatus.Processing && order.Status != OrderStatus.Completed))
                 return;
 
             foreach (var item in order.OrderItems)
@@ -32,16 +32,20 @@ public class InstructorRevenueService : IInstructorRevenueService
                 if (course == null) continue;
 
                 var instructorId = course.InstructorId;
-                var totalAmount = item.FinalPrice;
-                var instructorEarning = totalAmount * InstructorShare;
-                var platformFee = totalAmount - instructorEarning;
+                
+                // Quy đổi về USD dựa trên tỷ giá lúc thanh toán
+                var exchangeRate = order.ExchangeRateAtPayment > 0 ? order.ExchangeRateAtPayment : 1.0m;
+                var totalAmountInUsd = item.FinalPrice / exchangeRate;
+                
+                var instructorEarning = totalAmountInUsd * InstructorShare;
+                var platformFee = totalAmountInUsd - instructorEarning;
 
-                // Update OrderItem with calculated fees
+                // Update OrderItem with calculated fees (Stored in USD)
                 item.InstructorEarning = instructorEarning;
                 item.PlatformFee = platformFee;
                 _unitOfWork.Repository<OrderItem>().Update(item);
 
-                // Update Instructor Wallet
+                // Update Instructor Wallet (Balances are strictly in USD)
                 var wallet = await GetOrCreateWalletAsync(instructorId);
                 wallet.PendingBalance += instructorEarning;
                 wallet.TotalEarned += instructorEarning;
@@ -56,7 +60,7 @@ public class InstructorRevenueService : IInstructorRevenueService
                     Status = TransactionStatus.Pending,
                     ReferenceId = order.Id,
                     ReferenceType = "Order",
-                    Note = $"Earnings from course: {course.Title}"
+                    Note = $"Earnings from course: {course.Title} ({item.FinalPrice:N0} {order.PaymentCurrencyCode})"
                 };
                 _unitOfWork.Repository<WalletTransaction>().Add(transaction);
             }

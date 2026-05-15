@@ -11,5 +11,6 @@ public class RevenuePointDto
 {
     public string Date { get; set; } = string.Empty; // Format YYYY-MM-DD or Month Name
     public decimal Amount { get; set; }
+    public decimal RefundAmount { get; set; }
     public int SalesCount { get; set; }
 }

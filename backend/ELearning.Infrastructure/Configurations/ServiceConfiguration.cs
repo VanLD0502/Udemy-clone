@@ -52,9 +52,12 @@ public static class ServiceConfiguration
         services.AddScoped<IAIService, GeminiAIService>();
         services.AddScoped<IReviewNotificationService, ReviewNotificationService>();
         services.AddScoped<IAssetService, AssetService>();
+        services.AddScoped<IExchangeRateService, ExchangeRateService>();
+        services.AddMemoryCache();
 
         services.AddScoped<ICertificateGenerator, CertificatePdfGenerator>();
         services.AddScoped<ELearning.Infrastructure.Services.BackgroundJobs.RevenueBackgroundJobs>();
+        services.AddScoped<ELearning.Infrastructure.Services.BackgroundJobs.ExchangeRateBackgroundJob>();
 
         var config = TypeAdapterConfig.GlobalSettings;
         // Quét assembly chứa MappingRegister (ELearning.Application)
