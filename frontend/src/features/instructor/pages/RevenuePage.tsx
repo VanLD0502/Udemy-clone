@@ -6,7 +6,7 @@ import {
     Wallet, TrendingUp, Clock, CheckCircle2, AlertCircle, 
     ArrowUpRight, Landmark, History, Plus
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { instructorService } from "../service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
@@ -16,9 +16,10 @@ import { toast } from "sonner";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/shared/components/ui/pagination";
 import { motion } from "framer-motion";
 
-import { PayoutRequestModal } from "../components/PayoutRequestModal";
+import { useFormatMoney } from "@/shared/stores/useCurrencyStore";
 
 export default function RevenuePage() {
+    const formatMoney = useFormatMoney();
     const [timeRange, setTimeRange] = useState(30);
     const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
     const [page, setPage] = useState(1);
@@ -29,9 +30,10 @@ export default function RevenuePage() {
         queryFn: () => instructorService.getStatisticsOverview()
     });
 
-    const { data: analytics, isLoading: isAnalyticsLoading } = useQuery({
+    const { data: analytics, isFetching: isAnalyticsFetching } = useQuery({
         queryKey: ["instructor-revenue-analytics", timeRange],
-        queryFn: () => instructorService.getRevenueAnalytics(timeRange)
+        queryFn: () => instructorService.getRevenueAnalytics(timeRange),
+        placeholderData: keepPreviousData
     });
 
     const { data: payoutHistory } = useQuery({
@@ -39,7 +41,9 @@ export default function RevenuePage() {
         queryFn: () => instructorService.getPayoutHistory()
     });
 
-    if (isOverviewLoading || isAnalyticsLoading) {
+    const isInitialLoading = (isOverviewLoading && !overview) || (!analytics && isAnalyticsFetching);
+
+    if (isInitialLoading) {
         return (
             <div className="p-8 space-y-8 animate-in fade-in duration-500">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -50,9 +54,6 @@ export default function RevenuePage() {
         );
     }
 
-    const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-    };
 
     return (
         <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -91,26 +92,26 @@ export default function RevenuePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatsCard 
                     title="Available Balance" 
-                    value={formatCurrency(overview?.availableBalance || 0)} 
+                    value={formatMoney(overview?.availableBalance || 0)} 
                     icon={<Wallet className="text-primary" />}
                     description="Ready to be withdrawn"
                     highlight
                 />
                 <StatsCard 
                     title="Total Earned" 
-                    value={formatCurrency(overview?.totalEarned || 0)} 
+                    value={formatMoney(overview?.totalEarned || 0)} 
                     icon={<TrendingUp className="text-emerald-500" />}
                     description="Lifetime platform earnings"
                 />
                 <StatsCard 
                     title="Pending Balance" 
-                    value={formatCurrency(overview?.pendingBalance || 0)} 
+                    value={formatMoney(overview?.pendingBalance || 0)} 
                     icon={<Clock className="text-amber-500" />}
                     description="Held for safety period"
                 />
                 <StatsCard 
                     title="Refunded Total" 
-                    value={formatCurrency(overview?.totalRefunded || 1240.50)} 
+                    value={formatMoney(overview?.totalRefunded || 0)} 
                     icon={<AlertCircle className="text-red-500" />}
                     description="Total refunds processed"
                 />
@@ -119,7 +120,7 @@ export default function RevenuePage() {
             {/* Charts Section */}
             <div className="space-y-8">
                 {/* Revenue Trends Chart */}
-                <Card className="rounded-[2.5rem] border-none bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden">
+                <Card className={`rounded-[2.5rem] border-none bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden transition-opacity duration-300 ${isAnalyticsFetching ? "opacity-60" : "opacity-100"}`}>
                     <CardHeader className="flex flex-row items-center justify-between pb-8 border-b border-slate-50 dark:border-slate-800/50 p-10">
                         <div>
                             <CardTitle className="text-2xl font-bold font-lexend">Revenue Trends</CardTitle>
@@ -163,7 +164,7 @@ export default function RevenuePage() {
                                         axisLine={false} 
                                         tickLine={false} 
                                         tick={{ fill: '#94a3b8', fontSize: 12 }}
-                                        tickFormatter={(val) => `$${val}`}
+                                        tickFormatter={(val) => formatMoney(val)}
                                     />
                                     <Tooltip 
                                         contentStyle={{ 
@@ -175,6 +176,7 @@ export default function RevenuePage() {
                                             padding: '16px'
                                         }}
                                         itemStyle={{ color: '#fff' }}
+                                        formatter={(value: any) => [formatMoney(value), "Earnings"]}
                                     />
                                     <Area 
                                         type="monotone" 
@@ -192,7 +194,7 @@ export default function RevenuePage() {
                 </Card>
 
                 {/* Refund Analytics Chart */}
-                <Card className="rounded-[2.5rem] border-none bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden">
+                <Card className={`rounded-[2.5rem] border-none bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden transition-opacity duration-300 ${isAnalyticsFetching ? "opacity-60" : "opacity-100"}`}>
                     <CardHeader className="p-10 pb-0">
                         <CardTitle className="text-2xl font-bold font-lexend flex items-center gap-2 text-red-500">
                             <AlertCircle className="size-6" />
@@ -222,10 +224,11 @@ export default function RevenuePage() {
                                         axisLine={false} 
                                         tickLine={false} 
                                         tick={{ fill: '#94a3b8', fontSize: 12 }}
-                                        tickFormatter={(val) => `$${val}`}
+                                        tickFormatter={(val) => formatMoney(val)}
                                     />
                                     <Tooltip 
                                         contentStyle={{ borderRadius: '24px', border: 'none', backgroundColor: '#1e293b', color: '#fff' }}
+                                        formatter={(value: any) => [formatMoney(value), "Refunded"]}
                                     />
                                     <Area 
                                         type="monotone" 
@@ -280,7 +283,7 @@ export default function RevenuePage() {
                                                 {new Date(payout.createdAt).toLocaleDateString()}
                                             </td>
                                             <td className="px-10 py-6 text-lg font-black text-slate-900 dark:text-white">
-                                                {formatCurrency(payout.amount)}
+                                                {formatMoney(payout.amount)}
                                             </td>
                                             <td className="px-10 py-6">
                                                 <StatusBadge status={payout.status} />

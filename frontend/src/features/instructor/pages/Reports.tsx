@@ -11,6 +11,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/shared/components/ui/pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { Input } from "@/shared/components/ui/input";
@@ -19,37 +20,51 @@ import { instructorService } from "../service";
 import { useQuery } from "@tanstack/react-query";
 import { Calendar as CalendarIcon, Filter, Check } from "lucide-react";
 
-// Mock Data for Reports
-const REVENUE_TRENDS = [
-    { month: "Jan", revenue: 4500, students: 120 },
-    { month: "Feb", revenue: 5200, students: 150 },
-    { month: "Mar", revenue: 4800, students: 140 },
-    { month: "Apr", revenue: 6100, students: 190 },
-    { month: "May", revenue: 7500, students: 230 },
-    { month: "Jun", revenue: 8900, students: 280 },
-];
+// Types
+interface RevenueTrend {
+  date: string;
+  totalRevenue: number;
+  grossRevenue: number;
+  netProfit: number;
+  enrollments: number;
+}
 
-const COURSE_PERFORMANCE = [
-    { id: 1, name: "Mastering React 19", students: 1240, revenue: 15400, rating: 4.9, color: "#0d7ff2", watchTime: "450h", refundRate: "1.2%" },
-    { id: 2, name: "Node.js Backend Patterns", students: 856, revenue: 9800, rating: 4.7, color: "#10b981", watchTime: "320h", refundRate: "0.8%" },
-    { id: 3, name: "UI/UX Design Masterclass", students: 612, revenue: 7200, rating: 4.8, color: "#8b5cf6", watchTime: "280h", refundRate: "2.1%" },
-    { id: 4, name: "TypeScript Advanced", students: 430, revenue: 4100, rating: 4.6, color: "#f59e0b", watchTime: "150h", refundRate: "1.5%" },
-    { id: 5, name: "Modern CSS Techniques", students: 380, revenue: 3200, rating: 4.5, color: "#ec4899", watchTime: "120h", refundRate: "0.5%" },
-    { id: 6, name: "Fullstack Next.js", students: 310, revenue: 5400, rating: 4.9, color: "#06b6d4", watchTime: "200h", refundRate: "1.1%" },
-];
+import { useFormatMoney } from "@/shared/stores/useCurrencyStore";
 
 export const Reports: React.FC = () => {
-    const [filterMode, setFilterMode] = useState<"default" | "range">("default");
-    const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
-    const [selectedMonth, setSelectedMonth] = useState((new Date().getMonth() + 1).toString());
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
+    const formatMoney = useFormatMoney();
     const [selectedCourses, setSelectedCourses] = useState<number[]>([]);
     const [page, setPage] = useState(1);
-    const itemsPerPage = 4;
+    const [days, setDays] = useState(30);
+    const itemsPerPage = 6;
+
+    const { data: overview, isLoading: isOverviewLoading } = useQuery({
+        queryKey: ["instructor-reports-overview"],
+        queryFn: () => instructorService.getStatisticsOverview()
+    });
+
+    const { data: performance, isLoading: isPerformanceLoading } = useQuery({
+        queryKey: ["instructor-course-performance"],
+        queryFn: () => instructorService.getCoursePerformance()
+    });
+
+    const { data: analytics, isLoading: isAnalyticsLoading } = useQuery({
+        queryKey: ["instructor-revenue-analytics", days],
+        queryFn: () => instructorService.getRevenueAnalytics(days),
+        placeholderData: (previousData) => previousData
+    });
+
+    const COURSE_PERFORMANCE = performance || [];
+    const REVENUE_TRENDS = analytics?.trends || [];
 
     const totalPages = Math.ceil(COURSE_PERFORMANCE.length / itemsPerPage);
     const paginatedCourses = COURSE_PERFORMANCE.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+
+    // Helpers for course colors (since real data doesn't have them)
+    const getCourseColor = (id: number) => {
+        const colors = ["#0d7ff2", "#10b981", "#8b5cf6", "#f59e0b", "#ec4899", "#06b6d4"];
+        return colors[id % colors.length];
+    };
 
     const containerVariants = {
         hidden: { opacity: 0, y: 20 },
@@ -64,6 +79,14 @@ export const Reports: React.FC = () => {
         hidden: { opacity: 0, y: 20 },
         visible: { opacity: 1, y: 0 }
     };
+
+    if (isOverviewLoading) {
+        return (
+            <div className="p-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+                {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-2xl" />)}
+            </div>
+        );
+    }
 
     return (
         <motion.div 
@@ -97,32 +120,32 @@ export const Reports: React.FC = () => {
                 </motion.div>
             </div>
 
-            {/* Overview Stats */}
+            {/* Overview Stats - Mirroring RevenuePage design as requested */}
             <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatsCard 
                     title="Total Enrollments" 
-                    value="2,840" 
-                    icon={<GraduationCap className="text-primary" />}
-                    description="Across all published courses"
+                    value={overview?.totalStudents?.toLocaleString() || "0"} 
+                    icon={<Users className="text-primary" />}
+                    description="Total enrollments across catalog"
                     isActive={false}
                 />
                 <StatsCard 
-                    title="Active Students" 
-                    value="1,420" 
-                    icon={<Users className="text-emerald-500" />}
-                    description="Learners in last 30 days"
+                    title="Total Courses" 
+                    value={overview?.totalCourses?.toLocaleString() || "0"} 
+                    icon={<BookOpen className="text-emerald-500" />}
+                    description="Published catalog size"
                 />
                 <StatsCard 
-                    title="Watch Time" 
-                    value="1,240h" 
-                    icon={<Clock className="text-amber-500" />}
-                    description="Total content consumption"
+                    title="Monthly Revenue" 
+                    value={formatMoney(overview?.monthlyEarnings || 0)} 
+                    icon={<TrendingUp className="text-amber-500" />}
+                    description="Current month performance"
                 />
                 <StatsCard 
-                    title="Avg. Rating" 
-                    value="4.8" 
-                    icon={<Star className="text-primary" />}
-                    description="Student satisfaction score"
+                    title="Total Revenue" 
+                    value={formatMoney(overview?.totalEarned || 0)} 
+                    icon={<DollarSign className="text-primary" />}
+                    description="Lifetime platform impact"
                 />
             </motion.div>
 
@@ -137,58 +160,17 @@ export const Reports: React.FC = () => {
                             </div>
                             <div className="flex items-center gap-4">
                                 <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl items-center gap-1">
-                                    <Select value={filterMode} onValueChange={(val: any) => setFilterMode(val)}>
+                                    <Select value={days.toString()} onValueChange={(val) => setDays(parseInt(val))}>
                                         <SelectTrigger className="w-[140px] h-9 border-none bg-transparent shadow-none text-xs font-bold uppercase tracking-wider focus:ring-0">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent className="rounded-xl border-none shadow-2xl">
-                                            <SelectItem value="default" className="text-xs">Standard</SelectItem>
-                                            <SelectItem value="range" className="text-xs">Custom</SelectItem>
+                                            <SelectItem value="7" className="text-xs">Last 7 Days</SelectItem>
+                                            <SelectItem value="30" className="text-xs">Last 30 Days</SelectItem>
+                                            <SelectItem value="90" className="text-xs">Last 90 Days</SelectItem>
+                                            <SelectItem value="365" className="text-xs">Last Year</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    
-                                    <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-700 mx-1" />
-                                    
-                                    {filterMode === "default" ? (
-                                        <div className="flex items-center gap-1">
-                                            <Select value={selectedYear} onValueChange={setSelectedYear}>
-                                                <SelectTrigger className="w-[85px] h-9 border-none bg-transparent text-xs font-bold focus:ring-0">
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent className="rounded-xl">
-                                                    {["2024", "2025", "2026"].map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
-                                            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                                                <SelectTrigger className="w-[120px] h-9 border-none bg-transparent text-xs font-bold focus:ring-0">
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent className="rounded-xl">
-                                                    {Array.from({length: 12}).map((_, i) => (
-                                                        <SelectItem key={i+1} value={(i+1).toString()}>
-                                                            {new Date(0, i).toLocaleString('default', { month: 'long' })}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    ) : (
-                                        <div className="flex items-center gap-2 px-3 h-9">
-                                            <input 
-                                                type="date" 
-                                                className="bg-transparent border-none text-xs font-bold text-slate-700 dark:text-slate-200 focus:ring-0 w-32 p-0 cursor-pointer"
-                                                value={startDate}
-                                                onChange={(e) => setStartDate(e.target.value)}
-                                            />
-                                            <span className="text-slate-400 text-[10px] font-black tracking-widest px-1">TO</span>
-                                            <input 
-                                                type="date" 
-                                                className="bg-transparent border-none text-xs font-bold text-slate-700 dark:text-slate-200 focus:ring-0 w-32 p-0 cursor-pointer"
-                                                value={endDate}
-                                                onChange={(e) => setEndDate(e.target.value)}
-                                            />
-                                        </div>
-                                    )}
                                 </div>
                             </div>
                         </CardHeader>
@@ -212,10 +194,14 @@ export const Reports: React.FC = () => {
                                         </defs>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.5} />
                                         <XAxis 
-                                            dataKey="month" 
+                                            dataKey="date" 
                                             axisLine={false} 
                                             tickLine={false} 
-                                            tick={{ fill: '#94a3b8', fontSize: 12 }}
+                                            tick={{ fill: '#94a3b8', fontSize: 10 }}
+                                            tickFormatter={(val) => {
+                                                const d = new Date(val);
+                                                return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                                            }}
                                         />
                                         <YAxis 
                                             axisLine={false} 
@@ -232,11 +218,17 @@ export const Reports: React.FC = () => {
                                                 padding: '16px'
                                             }}
                                             itemStyle={{ color: '#fff' }}
+                                            formatter={(value: any, name: string) => {
+                                                if (name.includes("Revenue") || name.includes("Profit") || name.includes("Earnings")) {
+                                                    return [formatMoney(value), name];
+                                                }
+                                                return [value, name];
+                                            }}
                                         />
                                         <Area 
                                             type="monotone" 
-                                            dataKey="students" 
-                                            name="Overall Students"
+                                            dataKey="enrollments" 
+                                            name="Overall Enrollments"
                                             stroke="#0d7ff2" 
                                             strokeWidth={4}
                                             fillOpacity={1} 
@@ -250,8 +242,8 @@ export const Reports: React.FC = () => {
                                                     key={id}
                                                     type="monotone" 
                                                     dataKey={`course_${id}`} 
-                                                    name={course?.name}
-                                                    stroke={course?.color} 
+                                                    name={course?.title}
+                                                    stroke={getCourseColor(id)} 
                                                     strokeWidth={3}
                                                     fill="none"
                                                 />
@@ -262,26 +254,31 @@ export const Reports: React.FC = () => {
                             </div>
                         </CardContent>
 
-                        {/* Detailed Statistics Summary Footer */}
                         <div className="mt-10 p-8 bg-slate-50 dark:bg-slate-800/30 rounded-[2rem] flex flex-wrap items-center justify-around gap-8 border border-slate-100 dark:border-slate-800">
                             <div className="text-center">
                                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Total Period</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white">1,240</p>
-                                <p className="text-xs font-bold text-emerald-500 flex items-center justify-center gap-1 mt-1">
-                                    <ArrowUpRight className="size-3" /> +15.4%
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                                    {REVENUE_TRENDS.reduce((acc, curr) => acc + curr.enrollments, 0).toLocaleString()}
+                                </p>
+                                <p className="text-xs font-bold text-slate-500 flex items-center justify-center gap-1 mt-1">
+                                    Enrollments
                                 </p>
                             </div>
                             <div className="w-[1px] h-10 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
-                            <div className="text-center">
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Avg. Monthly</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white">207</p>
-                                <p className="text-[10px] font-medium text-slate-500 mt-1">Consistent Growth</p>
+                             <div className="text-center">
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Total Revenue</p>
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                                    {formatMoney(REVENUE_TRENDS.reduce((acc, curr) => acc + curr.totalRevenue, 0))}
+                                </p>
+                                <p className="text-[10px] font-medium text-slate-500 mt-1">Gross Earnings</p>
                             </div>
                             <div className="w-[1px] h-10 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
                             <div className="text-center">
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Peak Performance</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white">45</p>
-                                <p className="text-[10px] font-medium text-slate-500 mt-1">Students / Day</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Avg. Per Day</p>
+                                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                                    {(REVENUE_TRENDS.reduce((acc, curr) => acc + curr.enrollments, 0) / days).toFixed(1)}
+                                </p>
+                                <p className="text-[10px] font-medium text-slate-500 mt-1">New Students / Day</p>
                             </div>
                         </div>
                     </Card>
@@ -324,25 +321,23 @@ export const Reports: React.FC = () => {
                                             >
                                                 <td className="px-10 py-6">
                                                     <div className="flex items-center gap-5">
-                                                        <div className="size-14 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-xl shadow-slate-200/50 dark:shadow-none transition-transform group-hover:scale-110" style={{ backgroundColor: course.color }}>
-                                                            {course.name.charAt(0)}
-                                                        </div>
+                                                         {/* Removed initials circle */}
                                                         <div>
-                                                            <p className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors text-base">{course.name}</p>
-                                                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">ID: #LS-{course.id} <span className="mx-1 text-slate-300">|</span> {course.watchTime}</p>
+                                                            <p className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors text-base">{course.title}</p>
+                                                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">{course.status}</p>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className="px-10 py-6 text-center">
-                                                    <p className="font-lexend font-bold text-slate-700 dark:text-slate-300">{course.students.toLocaleString()}</p>
+                                                    <p className="font-lexend font-bold text-slate-700 dark:text-slate-300">{course.studentCount.toLocaleString()}</p>
                                                 </td>
                                                 <td className="px-10 py-6 text-center">
-                                                    <p className="font-lexend font-black text-slate-900 dark:text-white">${course.revenue.toLocaleString()}</p>
+                                                    <p className="font-lexend font-black text-slate-900 dark:text-white">{formatMoney(course.totalRevenue)}</p>
                                                 </td>
                                                 <td className="px-10 py-6 text-center">
                                                     <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 dark:bg-amber-900/20 text-amber-500 rounded-lg font-black text-sm">
                                                         <Star className="size-3.5 fill-current" />
-                                                        {course.rating}
+                                                        {course.rating.toFixed(1)}
                                                     </div>
                                                 </td>
                                                 <td className="px-10 py-6 text-center">

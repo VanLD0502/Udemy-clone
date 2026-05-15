@@ -19,7 +19,10 @@ interface PayoutRequestModalProps {
     onOpenChange: (open: boolean) => void;
 }
 
+import { useFormatMoney } from "@/shared/stores/useCurrencyStore";
+
 export function PayoutRequestModal({ open, onOpenChange }: PayoutRequestModalProps) {
+    const formatMoney = useFormatMoney();
     const queryClient = useQueryClient();
     const [amount, setAmount] = useState<string>("");
     const [paymentMethodId, setPaymentMethodId] = useState<string>("");
@@ -98,7 +101,7 @@ export function PayoutRequestModal({ open, onOpenChange }: PayoutRequestModalPro
                                     <div>
                                         <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Available Balance</p>
                                         <p className="text-2xl font-black text-slate-900 dark:text-white font-lexend">
-                                            ${availableBalance.toLocaleString()}
+                                            {formatMoney(availableBalance)}
                                         </p>
                                     </div>
                                     <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 rounded-lg">
@@ -119,7 +122,7 @@ export function PayoutRequestModal({ open, onOpenChange }: PayoutRequestModalPro
                                             onChange={(e) => setAmount(e.target.value)}
                                         />
                                     </div>
-                                    <p className="text-[10px] text-slate-400">Minimum withdrawal amount: ${minAmount}</p>
+                                    <p className="text-[10px] text-slate-400">Minimum withdrawal amount: {formatMoney(minAmount)}</p>
                                 </div>
 
                                 <div className="space-y-2">

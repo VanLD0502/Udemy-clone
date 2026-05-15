@@ -58,6 +58,7 @@ import MockPaymentPage from "./features/cart/pages/MockPaymentPage.tsx";
 import RevenuePage from "./features/instructor/pages/RevenuePage.tsx";
 import { Reports } from "./features/instructor/pages/Reports.tsx";
 import FinancialDashboard from "./features/admin/pages/FinancialDashboard.tsx";
+import { useCurrencyStore } from "./shared/stores/useCurrencyStore";
 
 const router = createBrowserRouter([
 	// --- PUBLIC ROUTES (Ai cũng vào được) ---
@@ -246,10 +247,14 @@ const queryClient = new QueryClient();
 
 function App() {
 	const [isInitializing, setIsInitializing] = useState(true); // Thêm state này
+	const { fetchMarketRates } = useCurrencyStore();
 	const { fetchMe, clearState, setAccessToken } = useAuthStore();
 
 	useEffect(() => {
 		const initializeApp = async () => {
+			// Sync exchange rates
+			fetchMarketRates();
+			
 			try {
 				const currentToken = useAuthStore.getState().accessToken;
 				if (currentToken) {
